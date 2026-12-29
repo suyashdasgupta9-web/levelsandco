@@ -49,7 +49,7 @@ h3 { font-size: 1rem; font-weight: 600; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.98rem; font-stretch: 105%; }
 .brand svg { width: 26px; height: 20px; }
 .site-nav { display: flex; gap: 26px; }
-.site-nav a { color: var(--text-3); text-decoration: none; font-size: 0.92rem; padding: 4px 0; }
+.site-nav a { color: var(--text-3); text-decoration: none; font-size: 0.92rem; padding: 4px 0; white-space: nowrap; }
 .site-nav a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -1px 0 var(--text); }
 .site-nav a:hover { color: var(--text); }
 
@@ -275,3 +275,52 @@ dialog.drawer::backdrop { background: rgba(8, 9, 10, 0.6); }
 
 .how-to { margin-top: 0; margin-bottom: 4px; font-size: 0.86rem; color: var(--text-2); }
 .how-to .comp-link { font-size: inherit; }
+
+/* ---------- Super Bowl page ---------- */
+.sb-sec { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--rule); }
+.sb-sec.wrap { width: calc(100% - 64px); max-width: 1256px; padding-left: 0; padding-right: 0; }
+.venn-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: center; margin-top: 10px; }
+.venn svg { display: block; width: 100%; height: auto; overflow: visible; margin: 0 auto; }
+.venn-set { font-size: 13px; fill: var(--text-2); }
+.chip { cursor: default; }
+.chip-t { font-size: 13px; fill: var(--text); font-weight: 500; }
+.chip.core .chip-t { font-weight: 700; }
+.chip:hover rect, .chip:focus rect { stroke: var(--text); }
+.venn-side h3 { font-weight: 500; font-size: 0.95rem; }
+.venn-side .sub { margin: 2px 0 10px; color: var(--text-3); font-size: 0.8rem; }
+table.mini { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+table.mini th { font-weight: 400; color: var(--text-3); font-size: 0.76rem; text-align: right; padding: 0 0 6px; border-bottom: 1px solid var(--text-2); }
+table.mini td { text-align: right; padding: 7px 0; border-bottom: 1px solid var(--rule-2); }
+table.mini .l { text-align: left; }
+table.mini td span { color: var(--text-3); font-size: 0.76rem; margin-left: 4px; }
+table.mini td.in { color: var(--pos); }
+table.mini td.out { color: var(--text-3); }
+.pred svg { display: block; width: 100%; height: auto; }
+.pred .ax { font-size: 11px; fill: var(--text-3); }
+.pred .plbl { font-size: 12.5px; fill: var(--text-2); }
+.pred .plbl.pick { fill: var(--text); font-weight: 600; }
+.pred .pval { font-size: 11.5px; fill: var(--text-2); }
+.pred .prow:hover .plbl { fill: var(--text); }
+table.cgrid { border-collapse: separate; border-spacing: 3px; font-size: 0.86rem; margin-left: -3px; }
+table.cgrid th { font-weight: 400; color: var(--text-3); font-size: 0.76rem; text-align: center; padding: 0 4px 6px; }
+table.cgrid th.l, table.cgrid td.l { text-align: left; }
+table.cgrid td { width: 84px; height: 26px; text-align: center; }
+table.cgrid td.yr { width: 64px; color: var(--text-3); }
+table.cgrid td.tm { width: 120px; }
+table.cgrid td.tm span { color: var(--text-3); font-size: 0.76rem; margin-left: 5px; }
+table.cgrid td.in { background: color-mix(in srgb, var(--pos) calc(var(--a) * 85%), #202327); color: var(--text); }
+table.cgrid td.out { background: #1d1f23; color: var(--text-3); }
+table.cgrid td.fit { width: auto; text-align: left; padding-left: 10px; color: var(--text-2); font-size: 0.78rem; }
+@media (max-width: 1000px) { .venn-wrap { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .sb-sec.wrap { width: calc(100% - 36px); }
+  table.cgrid td { width: 56px; }
+  table.cgrid td.tm { width: 90px; }
+}
+@media (max-width: 640px) {
+  table.cgrid td.fit { display: none; }
+  .pred .plbl { font-size: 11px; }
+  .site-nav { gap: 12px; }
+  .site-nav a { font-size: 0.84rem; }
+  .brand { font-size: 0.86rem; gap: 7px; }
+}
