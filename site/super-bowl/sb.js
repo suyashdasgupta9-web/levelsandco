@@ -28,11 +28,13 @@
     $("#m-through").textContent = "Through " + d.meta.through;
     $("#m-n").textContent = d.meta.n_champs;
     callouts(d);
+    odds(d);
+    scorecard(d);
     venn(d);
     pred(d);
     champs(d);
     let t;
-    addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { venn(d); pred(d); }, 150); });
+    addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { venn(d); pred(d); odds(d); }, 150); });
   });
 
   function callouts(d) {
@@ -41,6 +43,41 @@
       `<div><b class="up">${d.meta.champs_in_core} of ${d.meta.n_champs}</b><span>champions since 2000 were top eight in all three stats</span></div>` +
       `<div><b>${d.meta.avg_core}</b><span>teams a season fit all three on average, out of 32</span></div>` +
       `<div><b>${core.length}</b><span>fit all three this season: ${core.join(", ")}</span></div>`;
+  }
+
+  const pc = (v) => (v >= 0.995 ? ">99%" : v > 0 && v < 0.005 ? "<1%" : Math.round(v * 100) + "%");
+  // ---------- Title odds ----------
+  function odds(d) {
+    const box = $("#odds");
+    const list = d.odds.slice().sort((a, b) => b.win - a.win);
+    const max = Math.max(...list.map((o) => Math.max(o.win, o.market)));
+    box.innerHTML = `<table class="otab"><thead><tr><th class="l">Team</th><th>Playoffs</th><th>Bye</th><th>Reach SB</th><th>Win SB</th><th class="l wide"><span class="visually-hidden">Model against market</span></th><th>Market</th></tr></thead><tbody>` +
+      list.map((o) => `<tr data-t="${esc(o.team)}"><td class="l"><b>${esc(o.team)}</b> <span>${o.rec}</span></td>` +
+        `<td>${pc(o.po)}</td><td>${pc(o.bye)}</td><td>${pc(o.sb)}</td>` +
+        `<td class="win">${pc(o.win)}</td><td class="l wide"><div class="obar"><i style="width:${(o.win / max) * 100}%"></i>${o.market ? `<s style="left:${(o.market / max) * 100}%"></s>` : ""}</div></td>` +
+        `<td class="mk">${o.market ? pc(o.market) : "\u2013"}</td></tr>`).join("") + `</tbody></table>`;
+    box.querySelectorAll("tr[data-t]").forEach((tr) => {
+      const o = list.find((x) => x.team === tr.dataset.t);
+      const gap = o.win - o.market;
+      hover(tr, `<b>${esc(o.team)}</b> ${o.rec}<br>Model ${pc(o.win)} to win it all, market ${o.market ? pc(o.market) : "not listed"}<br>${Math.abs(gap) < 0.015 ? "Close to the market" : gap > 0 ? "Model is higher than the market" : "Model is lower than the market"}`);
+    });
+    const sub = $("#odds-sub");
+    if (!sub.dataset.done) { sub.textContent += ` Market prices are from ${d.meta.odds_source}, with the bookmaker's margin removed.`; sub.dataset.done = 1; }
+  }
+
+  // ---------- Model scorecard ----------
+  function scorecard(d) {
+    const nice = { "closing game line (benchmark)": "Vegas line for each game", "spread + net EPA + def ANY/A": "Our model: spread + net EPA + def ANY/A", "Vegas spread": "Season Vegas spread alone",
+      "opp-adj net EPA + def ANY/A": "Opponent-adjusted net EPA + def ANY/A", "net EPA": "Net EPA alone", "win %": "Win % alone", "home field only": "Home field only", "all 22 stats": "All 22 stats together", "point diff": "Point differential alone" };
+    const keep = Object.keys(nice);
+    const rows = d.model.filter((m) => keep.includes(m.name)).sort((a, b) => a.logloss - b.logloss);
+    const lo = 0.63, hi = 0.662;
+    $("#scorecard").innerHTML = rows.map((m) => {
+      const ours = m.name.startsWith("spread +");
+      const w = ((m.logloss - lo) / (hi - lo)) * 100;
+      return `<div class="srow${ours ? " ours" : ""}"><span class="sl">${nice[m.name]}</span><span class="sb"><i style="width:${w}%"></i></span><span class="sv">${m.logloss.toFixed(3)}</span></div>`;
+    }).join("");
+    $("#model-note").textContent = `Home teams won 64% of playoff games since 2000. Win % alone adds almost nothing once home field is known, which is why it isn't in the model. The Vegas line for each game is the bar to beat, since it also knows about injuries and weather. The model gets most of the way there using only the regular season. It was trained on ${d.meta.n_games} playoff games.`;
   }
 
   // ---------- Venn ----------
@@ -103,7 +140,8 @@
         el("rect", { x, y, width: chipW, height: chipH, rx: 2, fill: core ? POS : "#23262b", stroke: core ? POS : "#3a3e45" }, g);
         const tx = el("text", { x: x + chipW / 2, y: y + chipH / 2 + 4.5, "text-anchor": "middle", class: "chip-t" }, g);
         tx.textContent = t.team;
-        hover(g, `<b>${esc(t.team)}</b> ${t.rec}<br>Vegas spread ${ord(t.mkt)} (favored by ${t.spread.toFixed(1)} on average)<br>Net EPA/play ${ord(t.net)} (${t.net_epa >= 0 ? "+" : ""}${t.net_epa.toFixed(3)})<br>Defense ANY/A allowed ${ord(t.deff)} (${t.def_anya.toFixed(2)})`);
+        const od = d.odds.find((o) => o.team === t.team);
+        hover(g, `<b>${esc(t.team)}</b> ${t.rec}${od ? `, ${pc(od.win)} to win the title` : ""}<br>Vegas spread ${ord(t.mkt)} (favored by ${t.spread.toFixed(1)} on average)<br>Net EPA/play ${ord(t.net)} (${t.net_epa >= 0 ? "+" : ""}${t.net_epa.toFixed(3)})<br>Defense ANY/A allowed ${ord(t.deff)} (${t.def_anya.toFixed(2)})`);
       });
     });
     // side list: near misses
@@ -128,12 +166,12 @@
     btn.textContent = predAll ? "Show top 25" : `Show all ${all.length} stats`;
     const H = top + list.length * rowH + 30;
     const x0 = labW, x1 = W - rightW;
-    const xs = (v) => x0 + ((v - 0.3) / (0.8 - 0.3)) * (x1 - x0);
+    const xs = (v) => x0 + ((v - 0.3) / (0.9 - 0.3)) * (x1 - x0);
     box.innerHTML = "";
     const s = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Average percentile of the champion among playoff teams, by stat" }, box);
     const lo = 0.5 - 2 * d.meta.random_sd, hi = 0.5 + 2 * d.meta.random_sd;
     el("rect", { x: xs(lo), y: top - 10, width: xs(hi) - xs(lo), height: list.length * rowH + 6, fill: "#202327" }, s);
-    [0.3, 0.4, 0.5, 0.6, 0.7, 0.8].forEach((v) => {
+    [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].forEach((v) => {
       el("line", { x1: xs(v), x2: xs(v), y1: top - 10, y2: top + list.length * rowH, stroke: v === 0.5 ? "#4a4f57" : RULE, "stroke-dasharray": v === 0.5 ? "3 3" : "" }, s);
       const t = el("text", { x: xs(v), y: H - 8, "text-anchor": "middle", class: "ax" }, s); t.textContent = Math.round(v * 100);
     });
@@ -145,11 +183,12 @@
       const g = el("g", { class: "prow" }, s);
       el("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent" }, g);
       const t = el("text", { x: labW - 12, y: y + 4, "text-anchor": "end", class: "plbl" + (pick ? " pick" : "") }, g); t.textContent = narrow ? (m.label.startsWith("Defense ") ? m.label.replace(" allowed", "") : m.label).replace("Defense ", "Def ").replace("Offense ", "Off ").replace(", opponent adjusted", ", opp adj").replace(" (avg)", "") : m.label;
-      el("line", { x1: xs(0.5), x2: xs(m.avg_pct), y1: y, y2: y, stroke: pick ? POS : "#4a4f57", "stroke-width": 2 }, g);
-      el("circle", { cx: xs(m.avg_pct), cy: y, r: pick ? 5.5 : 4, fill: pick ? POS : T2, stroke: BG, "stroke-width": 2 }, g);
-      const v = el("text", { x: xs(m.avg_pct) + (m.avg_pct >= 0.5 ? 10 : -10), y: y + 4, "text-anchor": m.avg_pct >= 0.5 ? "start" : "end", class: "pval" }, g); v.textContent = Math.round(m.avg_pct * 100);
+      const sig = m.q < 0.05;
+      el("rect", { x: xs(Math.max(0.3, m.lo)), y: y - 3.5, width: xs(Math.min(0.9, m.hi)) - xs(Math.max(0.3, m.lo)), height: 7, rx: 3.5, fill: pick ? "#1d4166" : "#2c3036" }, g);
+      el("circle", { cx: xs(m.avg_pct), cy: y, r: pick ? 5.5 : 4, fill: sig ? (pick ? POS : T2) : BG, stroke: sig ? BG : T2, "stroke-width": sig ? 2 : 1.4 }, g);
+      const v = el("text", { x: xs(Math.min(0.9, m.hi)) + 8, y: y + 4, "text-anchor": "start", class: "pval" }, g); v.textContent = Math.round(m.avg_pct * 100);
       if (!narrow) { const r = el("text", { x: W - 2, y: y + 4, "text-anchor": "end", class: "ax" }, g); r.textContent = `best playoff team ${m.best} of 26`; }
-      hover(g, `<b>${esc(m.label)}</b><br>Score ${Math.round(m.avg_pct * 100)}<br>Champion was the best playoff team ${m.best} times and top 3 ${m.top3} times<br>Champion was top 10 in the league ${m.top10} of 26 times`);
+      hover(g, `<b>${esc(m.label)}</b><br>Score ${Math.round(m.avg_pct * 100)}, plausible range ${Math.round(m.lo * 100)} to ${Math.round(m.hi * 100)}<br>${m.q < 0.05 ? "Beats chance after accounting for testing 59 stats" : "Not clearly better than chance once 59 stats are tested"}<br>Champion was the best playoff team ${m.best} times and top 3 ${m.top3} times<br>Champion was top 10 in the league ${m.top10} of 26 times`);
     });
   }
 

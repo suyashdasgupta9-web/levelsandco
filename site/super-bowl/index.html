@@ -8,7 +8,7 @@
   <title>The Super Bowl profile, 2026 | Levels and Concepts</title>
   <meta name="description" content="Which regular season stats have picked the Super Bowl champion since 2000, and which 2026 teams fit the profile.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=14">
+  <link rel="stylesheet" href="/styles.css?v=15">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -39,6 +39,14 @@
       </dl>
     </section>
 
+
+    <section class="wrap sb-sec" aria-labelledby="odds-title">
+      <div class="sec-head">
+        <h2 id="odds-title">Title odds</h2>
+        <p id="odds-sub">Each game's win chance comes from a model trained on every playoff game since 2000, using the three measures in the circles below plus home field. The last two weeks and the whole bracket, with byes and home games, are played out 20,000 times. The grey tick is the betting market's price for comparison.</p>
+      </div>
+      <div class="odds" id="odds"></div>
+    </section>
     <section class="wrap sb-sec" aria-labelledby="venn-title">
       <div class="sec-head">
         <h2 id="venn-title">Who fits the profile this year</h2>
@@ -54,7 +62,7 @@
     <section class="wrap sb-sec" aria-labelledby="pred-title">
       <div class="sec-head">
         <h2 id="pred-title">Which stats pick the champion</h2>
-        <p>For each stat, where the eventual champion ranked among that year's playoff teams. 100 would mean the champion was the best playoff team on that stat every year, and 50 is what picking at random gives. The shaded band is the range random picks land in 95% of the time.</p>
+        <p>For each stat, where the eventual champion ranked among that year's playoff teams. 100 would mean the champion was the best playoff team on that stat every year, and 50 is what picking at random gives. The shaded band is the range random picks land in 95% of the time. The grey bar behind each dot is its plausible range from resampling the 26 seasons, and a hollow dot means the stat doesn't clear chance once you account for testing this many.</p>
       </div>
       <div class="pred" id="pred"></div>
       <button type="button" class="tune-btn more" id="pred-more">Show all stats</button>
@@ -62,6 +70,15 @@
       <p class="note">Every combination of two to five stats was also searched for the one that catches the most champions. The best ones looked slightly better on paper, but when each season was hidden and predicted from the other 25, they caught fewer champions than the three circles above. With only 26 champions, a search like that mostly finds luck.</p>
     </section>
 
+
+    <section class="wrap sb-sec" aria-labelledby="model-title">
+      <div class="sec-head">
+        <h2 id="model-title">How good is the model</h2>
+        <p>Each season's playoff games were predicted by a model trained only on the other 25 seasons, so it never saw the games it was graded on. The score is prediction error (log loss): lower is better, and it punishes confident misses. Playoff games are close to coin flips, so the gaps are small but meaningful.</p>
+      </div>
+      <div class="scorecard" id="scorecard"></div>
+      <p class="note" id="model-note"></p>
+    </section>
     <section class="wrap sb-sec" aria-labelledby="champ-title">
       <div class="sec-head">
         <h2 id="champ-title">Every champion, ranked</h2>
@@ -83,6 +100,6 @@
       <p>Not affiliated with the NFL or any team.</p>
     </div>
   </footer>
-  <script src="/super-bowl/sb.js?v=14"></script>
+  <script src="/super-bowl/sb.js?v=15"></script>
 </body>
 </html>
