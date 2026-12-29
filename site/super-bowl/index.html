@@ -40,17 +40,10 @@
     </section>
 
 
-    <section class="wrap sb-sec" aria-labelledby="odds-title">
-      <div class="sec-head">
-        <h2 id="odds-title">Title odds</h2>
-        <p id="odds-sub">Each game's win chance comes from a model trained on every playoff game since 2000, using the three measures in the circles below plus home field. The last two weeks and the whole bracket, with byes and home games, are played out 20,000 times. The grey tick is the betting market's price for comparison.</p>
-      </div>
-      <div class="odds" id="odds"></div>
-    </section>
     <section class="wrap sb-sec" aria-labelledby="venn-title">
       <div class="sec-head">
         <h2 id="venn-title">Who fits the profile this year</h2>
-        <p id="venn-sub">Each circle holds the teams ranked in the league's top eight on one measure: how much Vegas favored them on average, how efficient they are overall, and how well they stop the pass. Most champions since 2000 sat where all three overlap.</p>
+        <p id="venn-sub">Each circle holds the teams near the top of the league on one measure: how much Vegas favored them on average (top 8), how efficient they are overall (top 8) and how well they stop the pass (top 12). The pass defense circle is wider because champions have often had a good pass defense without a great one. 20 of 26 champions since 2000 sat where all three overlap.</p>
       </div>
       <div class="callouts" id="sb-callouts"></div>
       <div class="venn-wrap">
@@ -71,18 +64,10 @@
     </section>
 
 
-    <section class="wrap sb-sec" aria-labelledby="model-title">
-      <div class="sec-head">
-        <h2 id="model-title">How good is the model</h2>
-        <p>Each season's playoff games were predicted by a model trained only on the other 25 seasons, so it never saw the games it was graded on. Each bar shows how much of the Vegas game line's edge a method captures, starting from a baseline that only knows who is at home. Home field alone scores 0% and the Vegas line for each game scores 100%. Longer is better. Underneath, the score is log loss, which rewards confident correct picks and punishes confident misses; hover a row for the raw number.</p>
-      </div>
-      <div class="scorecard" id="scorecard"></div>
-      <p class="note" id="model-note"></p>
-    </section>
     <section class="wrap sb-sec" aria-labelledby="champ-title">
       <div class="sec-head">
         <h2 id="champ-title">Every champion, ranked</h2>
-        <p>League rank on each of the three measures in the season they won. Filled cells are top eight. Hover a cell for the number.</p>
+        <p>League rank on each of the three measures in the season they won. Filled cells are inside the circle: top 8 for Vegas and net EPA, top 12 for defense ANY/A allowed. Hover a cell for the number.</p>
       </div>
       <div class="champs" id="champs"></div>
     </section>
@@ -100,6 +85,6 @@
       <p>Not affiliated with the NFL or any team.</p>
     </div>
   </footer>
-  <script src="/super-bowl/sb.js?v=16"></script>
+  <script src="/super-bowl/sb.js?v=17"></script>
 </body>
 </html>
