@@ -329,3 +329,32 @@ table.cgrid td.fit { width: auto; text-align: left; padding-left: 10px; color: v
 
 .tune-btn.more { margin-top: 10px; }
 .tune-btn.more::after { display: none; }
+
+/* title odds + scorecard */
+table.otab { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table.otab th { font-weight: 400; color: var(--text-3); font-size: 0.76rem; text-align: right; padding: 0 10px 8px; border-bottom: 1px solid var(--text-2); }
+table.otab td { text-align: right; padding: 0 10px; height: 34px; border-bottom: 1px solid var(--rule-2); color: var(--text-2); }
+table.otab .l { text-align: left; }
+table.otab td b { color: var(--text); font-weight: 600; }
+table.otab td span { color: var(--text-3); font-size: 0.76rem; margin-left: 5px; }
+table.otab .wide { width: 40%; }
+table.otab td.mk { color: var(--text-3); }
+table.otab tbody tr:hover td { background: var(--bg-3); }
+.obar { position: relative; height: 16px; }
+.obar i { position: absolute; left: 0; top: 3px; height: 10px; background: var(--pos); }
+.obar s { position: absolute; top: -1px; width: 2px; height: 18px; background: var(--text-2); margin-left: -1px; }
+table.otab td.win { color: var(--text); font-weight: 600; }
+.scorecard { display: grid; gap: 8px; margin-top: 8px; max-width: 900px; }
+.srow { display: grid; grid-template-columns: 300px 1fr 60px; gap: 14px; align-items: center; font-size: 0.86rem; color: var(--text-2); }
+.srow .sb { height: 8px; background: #1f2226; position: relative; }
+.srow .sb i { position: absolute; left: 0; top: 0; bottom: 0; background: #4a4f57; }
+.srow.ours { color: var(--text); font-weight: 600; }
+.srow.ours .sb i { background: var(--pos); }
+.srow .sv { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  table.otab th:nth-child(3), table.otab td:nth-child(3) { display: none; }
+  table.otab th, table.otab td { padding: 0 5px; }
+  .srow { grid-template-columns: 1fr 60px; }
+  .srow .sb { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 640px) { table.otab .wide { width: 26%; } table.otab td span { display: block; margin-left: 0; } }
