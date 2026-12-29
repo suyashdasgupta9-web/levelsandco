@@ -5,17 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Passer Value Added, 2026 | Levels and Concepts</title>
   <meta name="description" content="Passer Value Added (PVA): an EPA-based quarterback rating that adjusts for receivers, protection, situation and schedule. Every component is visible and adjustable.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=7">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
   <header class="site-head">
     <div class="wrap">
       <a class="brand" href="/">
-        <svg viewBox="0 0 34 26" aria-hidden="true"><rect x="2" y="17" width="20" height="4" fill="#1f4fd8"/><rect x="12" y="5" width="20" height="4" fill="#15302b"/></svg>
+        <svg viewBox="0 0 34 26" aria-hidden="true"><rect x="2" y="16" width="20" height="5" rx="1" fill="#2557d6"/><rect x="12" y="5" width="20" height="5" rx="1" fill="#0f1b2d"/></svg>
         Levels and Concepts
       </a>
       <nav class="site-nav" aria-label="Main">
@@ -26,22 +25,38 @@
   </header>
 
   <main>
-    <section class="wrap intro">
-      <h1>Passer Value Added</h1>
-      <p>How much value each quarterback adds per dropback once you account for his receivers, his protection, the situations he starts from and the defenses he's faced. Every adjustment is its own column, and you can turn each one up or down.</p>
-      <p class="stamp" id="stamp">2026 regular season</p>
+    <section class="wrap hero">
+      <div class="hero-text">
+        <h1>Passer Value Added</h1>
+        <p class="lede">How much a quarterback adds on each dropback once you take out what his receivers, his line, his situation and his opponents did. Zero is an average quarterback in the same spot.</p>
+        <p class="stamp" id="stamp">2026 regular season</p>
+      </div>
+      <div class="podium" id="podium" aria-live="polite"></div>
     </section>
 
-    <section class="wrap tuner" aria-labelledby="tuner-title">
-      <div class="tuner-head">
-        <h2 id="tuner-title">Weight each adjustment</h2>
-        <p>0 switches an adjustment off. Yards after catch, erased plays and pass interference move in thirds of their full value and start where the model has them. Every other slider starts at 1, the model's fitted setting. Select a name to see how it's calculated.</p>
+    <section class="wrap panel slope-panel" aria-labelledby="slope-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="slope-title">Who context helps, and who it hurts</h2>
+          <p>Each line runs from a quarterback's rank on raw EPA to his rank on PVA. Blue lines climbed once the adjustments went in, orange lines fell. Hover a line to follow it, and select one to open his breakdown.</p>
+        </div>
+      </div>
+      <div class="slope" id="slope"></div>
+    </section>
+
+    <section class="wrap panel tuner" aria-labelledby="tuner-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="tuner-title">Weight each adjustment</h2>
+          <p>Drag a slider to change how much an adjustment counts, or to 0 to switch it off. The chart above and the table below follow along. Select a name to read what it does and how it's calculated.</p>
+        </div>
         <button type="button" class="reset" id="reset">Reset to model</button>
       </div>
-      <div class="sliders" id="sliders"></div>
+      <div class="slider-groups" id="sliders"></div>
     </section>
 
-    <section class="wrap" aria-label="Rankings">
+    <section class="wrap board-top" aria-label="Rankings controls">
+      <h2>The full table</h2>
       <div class="controls">
         <div class="toggle" role="group" aria-label="Show values">
           <button type="button" data-view="db" aria-pressed="true">Per dropback</button>
@@ -49,32 +64,61 @@
         </div>
         <p class="hint" id="changed"></p>
       </div>
+      <div class="scale-key" aria-hidden="true">
+        <span>Worse than the other starters</span>
+        <span class="scale-bar"></span>
+        <span>Better</span>
+      </div>
     </section>
 
     <div class="board-scroll">
-      <table class="board wide" id="board">
+      <table class="board" id="board">
+        <caption class="visually-hidden">Passer Value Added by quarterback, with every component</caption>
         <thead id="board-head"></thead>
         <tbody></tbody>
       </table>
     </div>
 
     <section class="wrap">
-      <p class="legend">Positive numbers add value, and negative numbers take it away. Change shows how many places a quarterback has moved from the model's ranking at your current weights.</p>
+      <p class="legend">Each cell is shaded by how far it sits from the other 30 starters in that column, so a deep blue cell is among the best and a deep orange one among the worst. Columns that move PVA only a little, like fumbles or pass interference, are shaded more lightly. Positive numbers add value and negative numbers take it away. Select a quarterback to see how his number is built.</p>
     </section>
   </main>
 
-  <dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+  <dialog class="drawer" id="comp-drawer" aria-labelledby="comp-title">
     <div class="drawer-inner">
-      <button type="button" class="close" id="drawer-close">Close</button>
-      <p class="drawer-group" id="drawer-group"></p>
-      <h2 id="drawer-title"></h2>
-      <div id="drawer-simple"></div>
-      <details class="nerd" id="drawer-detail-wrap">
+      <button type="button" class="close" data-close>Close</button>
+      <p class="drawer-kicker" id="comp-group"></p>
+      <h2 id="comp-title"></h2>
+      <div class="prose-sm" id="comp-simple"></div>
+      <figure class="dist">
+        <figcaption id="comp-dist-cap">Where the 30 starters land</figcaption>
+        <div id="comp-dist"></div>
+      </figure>
+      <details class="nerd" id="comp-detail-wrap">
         <summary>Full calculation</summary>
-        <dl id="drawer-detail"></dl>
+        <dl id="comp-detail"></dl>
       </details>
     </div>
   </dialog>
+
+  <dialog class="drawer wide" id="qb-drawer" aria-labelledby="qb-title">
+    <div class="drawer-inner">
+      <button type="button" class="close" data-close>Close</button>
+      <p class="drawer-kicker" id="qb-team"></p>
+      <h2 id="qb-title"></h2>
+      <div class="qb-summary" id="qb-summary"></div>
+      <h3>From raw EPA to PVA</h3>
+      <p class="sub">Each step is one adjustment. Blue steps add value, orange steps take it away.</p>
+      <div id="qb-waterfall"></div>
+      <h3>Against the other starters</h3>
+      <p class="sub">Every dot is a starter. His is the larger one.</p>
+      <div id="qb-compare"></div>
+      <h3>His protection inputs</h3>
+      <div id="qb-line"></div>
+    </div>
+  </dialog>
+
+  <div class="tip" id="tip" role="status" hidden></div>
 
   <footer class="site-foot">
     <div class="wrap">
@@ -83,7 +127,7 @@
     </div>
   </footer>
 
-  <script src="/components.js"></script>
-  <script src="/app.js"></script>
+  <script src="/components.js?v=7"></script>
+  <script src="/app.js?v=7"></script>
 </body>
 </html>
