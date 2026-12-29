@@ -503,3 +503,8 @@ table.cgrid2 .gap { border-left: 8px solid transparent; }
   .home-index { grid-template-columns: 1fr; }
   .hi-item, .hi-item + .hi-item { padding: 24px 0; border-right: 0; border-bottom: 1px solid var(--rule); }
 }
+
+/* tiers */
+.board tr.tier-row td { padding: 18px 0 6px 0; border-bottom: 1px solid var(--rule); background: transparent; text-align: left; }
+.board tr.tier-row:first-child td { padding-top: 8px; }
+.board tr.tier-row span { position: sticky; left: 0; font-size: 0.74rem; color: var(--text-3); padding-left: 2px; }

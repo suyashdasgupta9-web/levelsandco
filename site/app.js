@@ -175,7 +175,12 @@
     const lo = Math.min(0, ...pvs), hi = Math.max(0, ...pvs);
     const at = (v) => ((v - lo) / (hi - lo || 1)) * 100;
     const bar = (v) => `<span class="bar" style="--z:${at(0)}%"><i class="${v < 0 ? "neg" : ""}" style="left:${at(Math.min(0, v))}%;width:${Math.abs(at(v) - at(0))}%"></i></span>`;
+    const tierOn = sortKey === "pva" && sortDir === -1;
+    const tiers = tierOn ? tierMap() : null;
+    let lastTier = 0;
     $("#board tbody").innerHTML = sorted.map((r) => {
+      let sep = "";
+      if (tierOn) { const t_ = tiers.get(r.name); if (t_ !== lastTier) { sep = `<tr class="tier-row"><td colspan="${4 + COMPS.length}"><span>Tier ${t_}</span></td></tr>`; lastTier = t_; } }
       const rk = curRank.get(r.name);
       const ch = modelRank.get(r.name) - rk;
       const chg = ch > 0 ? `<span class="chg up" title="Up ${ch} from the model's ranking">\u25B2${ch}</span>` : ch < 0 ? `<span class="chg down" title="Down ${-ch} from the model's ranking">\u25BC${-ch}</span>` : "";
@@ -187,7 +192,7 @@
         const x = value(r, c.key);
         return `<td class="heat${first ? " gap" : ""}"><span style="background:${heat(x, stats[c.key], 0.72 * damp(c.key))}">${sign(x, d)}</span></td>`;
       }).join("");
-      return `<tr data-qb="${esc(r.name)}" tabindex="0">` +
+      return sep + `<tr data-qb="${esc(r.name)}" tabindex="0">` +
         `<td class="s1 sticky">${rk}</td>` +
         `<td class="s2 sticky left"><span class="qb">${esc(r.name)}</span><span class="tm">${esc(r.team)}</span>${chg}</td>` +
         `<td class="pva-cell"><div class="pv"><span class="num" style="background:${heat(pv, stats.pva, 0.85)}">${sign(pv, d)}</span>${bar(pv)}</div></td>` +
@@ -198,6 +203,20 @@
       const th = document.querySelector(`#board-head th[data-col="${c.key}"]`);
       if (th) th.style.opacity = w[c.key] === 0 ? 0.45 : 1;
     });
+  }
+
+  // ---------- Tiers ----------
+  // A new tier starts when a quarterback sits more than one combined standard error below the tier's leader.
+  // Standard errors come from game-to-game variation in his EPA, scaled to the current view.
+  const seOf = (r) => (r.se || 0) / (view === "db" ? r.db : 1);
+  function tierMap() {
+    const s = rows.slice().sort((a, b) => value(b, "pva") - value(a, "pva"));
+    const m = new Map(); let tier = 0, lead = null;
+    s.forEach((r) => {
+      if (!lead || value(lead, "pva") - value(r, "pva") > Math.hypot(seOf(lead), seOf(r))) { tier++; lead = r; }
+      m.set(r.name, tier);
+    });
+    return m;
   }
 
   // ---------- Callouts ----------
@@ -398,7 +417,7 @@
     $("#qb-summary").innerHTML =
       `<div><b>${sign(value(r, "pva"), d)}</b><span>PVA ${view === "db" ? "per dropback" : "season total"}</span></div>` +
       `<div><b>${ordinal(rk)}</b><span>of ${rows.length} starters (raw EPA ${ordinal(rawRk)})</span></div>` +
-      `<div><b>${r.db}</b><span>dropbacks</span></div>`;
+      `<div><b>Tier ${tierMap().get(r.name)}</b><span>\u00b1${seOf(r).toFixed(d)} standard error, ${r.db} dropbacks</span></div>`;
 
     // Waterfall
     const steps = COMPS.map((c) => ({ key: c.key, label: c.label, v: value(r, c.key), off: c.adjustable !== false && w[c.key] === 0 }));
@@ -515,7 +534,7 @@
 
   buildSliders();
   buildHead();
-  fetch("/data/pva_2026.json")
+  fetch("/data/pva_2026.json?v=2")
     .then((r) => r.json())
     .then((j) => {
       rows = j.rows;
