@@ -8,12 +8,12 @@
     ["Luck", "Luck and officiating"],
     ["Context", "Context"],
   ];
-  const POS = "#2557d6", NEG = "#cf6420", NEUTRAL = "#f1f2ee", WHITE = "#ffffff", DOT = "#c3c8ce", INK = "#0f1b2d";
+  const POS = "#3b93e6", NEG = "#e46f3a", NEUTRAL = "#202327", DOT = "#4a4f57", INK = "#eceae4", RULE = "#2d3137", MUTE = "#70757d", PAPER = "#1c1e22";
   const SVGNS = "http://www.w3.org/2000/svg";
 
   // Slider scales. Thirds components sit on the raw scale (1 = full value) and start at the model's share.
   const QUART = { stops: [0, 0.25, 0.5, 0.75, 1], labels: ["0", "¼", "½", "¾", "1"], out: ["0", "0.25", "0.5", "0.75", "1"], model: 4 };
-  const THIRDS = { stops: [0, 1 / 3, 2 / 3, 1], labels: ["0", "⅓", "⅔", "1"], out: ["0", "1/3", "2/3", "1"] };
+  const THIRDS = { stops: [0, 1 / 3, 2 / 3, 1], labels: ["0", "1/3", "2/3", "1"], out: ["0", "1/3", "2/3", "1"] };
   const SCALE = { yac: { ...THIRDS, model: 1 }, erased: { ...THIRDS, model: 2 }, dpi: { ...THIRDS, model: 1 } };
   const scaleOf = (k) => SCALE[k] || QUART;
 
@@ -57,7 +57,7 @@
     const sd = Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length) || 1;
     return { m, sd };
   }
-  function heat(x, st, strength = 0.62) {
+  function heat(x, st, strength = 0.7) {
     const z = (x - st.m) / st.sd;
     const t = Math.min(Math.abs(z) / 2.2, 1);
     const pole = z >= 0 ? POS : NEG;
@@ -123,8 +123,8 @@
     const head = $("#board-head");
     const sortBtn = (key, label) => `<button type="button" class="sort" data-sort="${key}" aria-label="Sort by ${esc(label)}"></button>`;
     const bands =
-      `<tr class="bands"><th class="s1 sticky"></th><th class="s2 sticky"></th><th></th><th></th>` +
-      GROUPS.map(([g, label]) => `<th colspan="${COMPS.filter((c) => c.group === g).length}" class="band" scope="colgroup"><span>${label}</span></th>`).join("") +
+      `<tr class="bands"><th class="s1 sticky blank"></th><th class="s2 sticky blank"></th><th class="blank"></th><th class="blank"></th>` +
+      GROUPS.map(([g, label]) => `<th colspan="${COMPS.filter((c) => c.group === g).length}" class="band gapb" scope="colgroup">${label}</th>`).join("") +
       `</tr>`;
     const cols =
       `<tr class="cols">` +
@@ -171,6 +171,10 @@
     const active = document.querySelector(`#board-head button.sort[data-sort="${sortKey}"]`);
     if (active) active.closest("th").setAttribute("aria-sort", sortDir === -1 ? "descending" : "ascending");
 
+    const pvs = rows.map((r) => value(r, "pva"));
+    const lo = Math.min(0, ...pvs), hi = Math.max(0, ...pvs);
+    const at = (v) => ((v - lo) / (hi - lo || 1)) * 100;
+    const bar = (v) => `<span class="bar" style="--z:${at(0)}%"><i class="${v < 0 ? "neg" : ""}" style="left:${at(Math.min(0, v))}%;width:${Math.abs(at(v) - at(0))}%"></i></span>`;
     $("#board tbody").innerHTML = sorted.map((r) => {
       const rk = curRank.get(r.name);
       const ch = modelRank.get(r.name) - rk;
@@ -186,7 +190,7 @@
       return `<tr data-qb="${esc(r.name)}" tabindex="0">` +
         `<td class="s1 sticky">${rk}</td>` +
         `<td class="s2 sticky left"><span class="qb">${esc(r.name)}</span><span class="tm">${esc(r.team)}</span>${chg}</td>` +
-        `<td class="heat pva-cell"><span style="background:${heat(pv, stats.pva, 0.78)}">${sign(pv, d)}</span></td>` +
+        `<td class="pva-cell"><div class="pv"><span class="num" style="background:${heat(pv, stats.pva, 0.85)}">${sign(pv, d)}</span>${bar(pv)}</div></td>` +
         `<td class="db plain">${r.db}</td>` + cells + `</tr>`;
     }).join("");
 
@@ -196,19 +200,17 @@
     });
   }
 
-  // ---------- Podium ----------
-  function renderPodium() {
-    const d = dec();
-    const top = rows.slice().sort((a, b) => value(b, "pva") - value(a, "pva")).slice(0, 5);
-    const max = Math.max(value(top[0], "pva"), 1e-6);
-    $("#podium").innerHTML =
-      `<h2>${changedList().length ? "Top five at your weights" : "Top five"}</h2><ol>` +
-      top.map((r, i) => {
-        const v = value(r, "pva");
-        return `<li data-qb="${esc(r.name)}"><span class="p-rk">${i + 1}</span>` +
-          `<div><div class="p-name">${esc(r.name)}<span>${esc(r.team)}</span></div><span class="p-bar" style="width:${Math.max(0, (v / max) * 100)}%"></span></div>` +
-          `<span class="p-val">${sign(v, d)}</span></li>`;
-      }).join("") + `</ol>`;
+  // ---------- Callouts ----------
+  function renderCallouts() {
+    const raw = rankMap("raw", w), pva = rankMap("pva", w);
+    const moves = rows.map((r) => ({ r, a: raw.get(r.name), b: pva.get(r.name), m: raw.get(r.name) - pva.get(r.name) }));
+    const up = moves.slice().sort((x, y) => y.m - x.m)[0];
+    const dn = moves.slice().sort((x, y) => x.m - y.m)[0];
+    const moved = moves.filter((o) => Math.abs(o.m) >= 2).length;
+    $("#callouts").innerHTML =
+      `<div><b class="up">↑${up.m}</b><span>Biggest climb: ${esc(up.r.name)}, ${ordinal(up.a)} on raw EPA to ${ordinal(up.b)} on PVA</span></div>` +
+      `<div><b class="down">↓${-dn.m}</b><span>Biggest fall: ${esc(dn.r.name)}, ${ordinal(dn.a)} to ${ordinal(dn.b)}</span></div>` +
+      `<div><b>${moved}</b><span>of ${rows.length} starters move two or more places</span></div>`;
   }
 
   // ---------- Slope chart ----------
@@ -246,7 +248,7 @@
     order.forEach((r) => {
       const a = rawRank.get(r.name), b = pvaRank.get(r.name);
       const mv = a - b;
-      const col = mv >= 2 ? POS : mv <= -2 ? NEG : "#aab1ba";
+      const col = mv >= 2 ? POS : mv <= -2 ? NEG : "#4f545c";
       const g = svg("g", { class: "qb", "data-qb": r.name, tabindex: "0", role: "button", "aria-label": `${r.name}: raw EPA rank ${a}, PVA rank ${b}` }, s);
       const ya = y(a), yb = y(b);
       const cx = (x2 - x1) * 0.42;
@@ -300,8 +302,8 @@
     const xs = (v) => padL + ((v - lo) / (hi - lo)) * (W - padL - padR);
     const mid = opts.mid || H / 2;
     const g = document.createElementNS(SVGNS, "g");
-    svg("line", { x1: padL, x2: W - padR, y1: mid, y2: mid, stroke: "#dfe2dc", "stroke-width": 1 }, g);
-    svg("line", { x1: xs(0), x2: xs(0), y1: mid - 12, y2: mid + 12, stroke: "#7c8592", "stroke-width": 1, "stroke-dasharray": "2 2" }, g);
+    svg("line", { x1: padL, x2: W - padR, y1: mid, y2: mid, stroke: RULE, "stroke-width": 1 }, g);
+    svg("line", { x1: xs(0), x2: xs(0), y1: mid - 12, y2: mid + 12, stroke: MUTE, "stroke-width": 1, "stroke-dasharray": "2 2" }, g);
     const st = colStats(key);
     // jitter lightly so ties stay visible
     const sorted = vals.slice().sort((a, b) => a.v - b.v);
@@ -313,12 +315,12 @@
       const yy = mid + [0, -6, 6][lane];
       const isH = highlight && o.r.name === highlight;
       if (isH) return;
-      const c = svg("circle", { cx: x, cy: yy, r: 4.5, fill: opts.colorAll ? heat(o.v, st, 0.9) : DOT, stroke: "#fff", "stroke-width": 1.5 }, g);
+      const c = svg("circle", { cx: x, cy: yy, r: 4.5, fill: opts.colorAll ? heat(o.v, st, 1) : DOT, stroke: PAPER, "stroke-width": 1.5 }, g);
       const t = svg("title", {}, c); t.textContent = `${o.r.name}: ${sign(o.v, dec())}`;
     });
     if (highlight) {
       const o = vals.find((q) => q.r.name === highlight);
-      svg("circle", { cx: xs(o.v), cy: mid, r: 7.5, fill: o.v >= 0 ? POS : NEG, stroke: "#fff", "stroke-width": 2 }, g);
+      svg("circle", { cx: xs(o.v), cy: mid, r: 7.5, fill: o.v >= 0 ? POS : NEG, stroke: PAPER, "stroke-width": 2 }, g);
     }
     return { g, xs, lo, hi, vals };
   }
@@ -350,7 +352,7 @@
       const anchor = x < 70 ? "start" : x > W - 70 ? "end" : "middle";
       const t = svg("text", { x: anchor === "start" ? Math.max(4, x - 6) : anchor === "end" ? Math.min(W - 4, x + 6) : x, y: above ? 24 : 92, "text-anchor": anchor, class: "cmp-name" }, s);
       t.textContent = `${o.r.name.split(" ").slice(-1)[0]} ${sign(o.v, d)}`;
-      svg("line", { x1: xs(o.v), x2: xs(o.v), y1: above ? 30 : 70, y2: above ? 44 : 60, stroke: "#c3c8ce" }, s);
+      svg("line", { x1: xs(o.v), x2: xs(o.v), y1: above ? 30 : 70, y2: above ? 44 : 60, stroke: DOT }, s);
     };
     label(sorted[0], true);
     label(sorted[sorted.length - 1], false);
@@ -398,19 +400,19 @@
     const lo = Math.min(...all), hi = Math.max(...all);
     const xs = (v) => labW + ((v - lo) / (hi - lo || 1)) * (W - labW - valW - 10);
     const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `How ${r.name}'s PVA is built from raw EPA` });
-    svg("line", { x1: xs(0), x2: xs(0), y1: top, y2: H - 18, stroke: "#7c8592", "stroke-dasharray": "2 3" }, s);
+    svg("line", { x1: xs(0), x2: xs(0), y1: top, y2: H - 18, stroke: MUTE, "stroke-dasharray": "2 3" }, s);
     const z = svg("text", { x: xs(0), y: H - 4, "text-anchor": "middle", class: "cmp-rank" }, s); z.textContent = "0";
     segs.forEach((sg, i) => {
       const yy = top + i * rowH;
       const lbl = svg("text", { x: 0, y: yy + 19, class: "wf-lbl" + (i === 0 ? " strong" : "") }, s); lbl.textContent = sg.label;
       const xa = xs(Math.min(sg.a, sg.b)), xb = xs(Math.max(sg.a, sg.b));
-      const fill = i === 0 ? INK : sg.off ? "#e4e6e1" : sg.v >= 0 ? POS : NEG;
+      const fill = i === 0 ? INK : sg.off ? RULE : sg.v >= 0 ? POS : NEG;
       svg("rect", { x: xa, y: yy + 7, width: Math.max(xb - xa, 2), height: rowH - 13, rx: 3, fill }, s);
-      if (i < segs.length - 1) svg("line", { x1: xs(sg.b), x2: xs(sg.b), y1: yy + rowH - 6, y2: yy + rowH + 7, stroke: "#aab1ba", "stroke-width": 1 }, s);
+      if (i < segs.length - 1) svg("line", { x1: xs(sg.b), x2: xs(sg.b), y1: yy + rowH - 6, y2: yy + rowH + 7, stroke: "#4a4f57", "stroke-width": 1 }, s);
       const val = svg("text", { x: W, y: yy + 19, "text-anchor": "end", class: "wf-val" }, s); val.textContent = sg.off ? "off" : sign(sg.v, d);
     });
     const yy = top + segs.length * rowH;
-    svg("line", { x1: 0, x2: W, y1: yy + 2, y2: yy + 2, stroke: "#dfe2dc" }, s);
+    svg("line", { x1: 0, x2: W, y1: yy + 2, y2: yy + 2, stroke: RULE }, s);
     const pl = svg("text", { x: 0, y: yy + 21, class: "wf-lbl strong" }, s); pl.textContent = "PVA";
     svg("rect", { x: xs(Math.min(0, total)), y: yy + 8, width: Math.max(Math.abs(xs(total) - xs(0)), 2), height: rowH - 12, rx: 3, fill: INK }, s);
     const pv = svg("text", { x: W, y: yy + 21, "text-anchor": "end", class: "wf-val", "font-weight": "700" }, s); pv.textContent = sign(total, d);
@@ -455,20 +457,21 @@
   function changedList() { return ADJ.filter((c) => idx[c.key] !== scaleOf(c.key).model); }
   function render() {
     renderTable();
-    renderPodium();
+    renderCallouts();
     renderSlope();
     if (qbDrawer.open) renderQB();
     if (compDrawer.open) renderCompDist();
     const ch = changedList();
     const hint = $("#changed");
     hint.textContent = ch.length ? `Custom weights: ${ch.map((c) => `${c.label} ${scaleOf(c.key).out[idx[c.key]]}`).join(", ")}.` : "Showing the model's weights.";
+    tuneBtn.textContent = ch.length ? `Adjust weights (${ch.length} changed)` : "Adjust weights";
     hint.classList.toggle("custom", ch.length > 0);
   }
 
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".comp-link");
     if (b) { e.stopPropagation(); openComp(b.dataset.comp); return; }
-    const tr = e.target.closest("tr[data-qb], li[data-qb]");
+    const tr = e.target.closest("tr[data-qb]");
     if (tr) openQB(tr.dataset.qb);
   });
   document.addEventListener("keydown", (e) => {
@@ -486,6 +489,12 @@
       render();
     })
   );
+  const tuneBtn = $("#tune-btn");
+  tuneBtn.addEventListener("click", () => {
+    const open = tuneBtn.getAttribute("aria-expanded") !== "true";
+    tuneBtn.setAttribute("aria-expanded", String(open));
+    $("#tuner").hidden = !open;
+  });
   let rz;
   window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => rows.length && renderSlope(), 120); });
 
@@ -496,7 +505,9 @@
     .then((j) => {
       rows = j.rows;
       const upd = new Date(j.meta.updated + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-      $("#stamp").textContent = `2026 regular season through ${j.meta.through}. Updated ${upd}. ${j.meta.note}`;
+      $("#meta-through").textContent = j.meta.through;
+      $("#meta-updated").textContent = upd;
+      $("#stamp").textContent = j.meta.note;
       render();
     })
     .catch(() => {
