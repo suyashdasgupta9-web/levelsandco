@@ -282,3 +282,29 @@
   });
   requestAnimationFrame(frame);
 })();
+
+// Headline: "Between" and "Inside" each get struck through on a slow loop; "behind the numbers" is the answer.
+(function () {
+  const box = document.getElementById("swap"), w = document.getElementById("swap-w");
+  if (!box || !w || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const WORDS = ["Between", "Inside"];
+  let i = 0;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function loop() {
+    for (;;) {
+      await wait(2600);
+      box.classList.add("struck");
+      await wait(1900);
+      w.classList.add("gone");
+      await wait(650);
+      i = (i + 1) % WORDS.length;
+      box.classList.add("reset"); box.classList.remove("struck");
+      w.classList.remove("gone"); w.classList.add("enter");
+      w.textContent = WORDS[i];
+      void w.offsetWidth;
+      box.classList.remove("reset");
+      w.classList.remove("enter");
+    }
+  }
+  loop();
+})();

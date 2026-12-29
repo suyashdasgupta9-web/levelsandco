@@ -8,14 +8,14 @@
   <title>Levels and Concepts | NFL analytics behind the numbers</title>
   <meta name="description" content="NFL analytics built from play-by-play data: quarterback value, receiver route charts and team profiles.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=28">
+  <link rel="stylesheet" href="/styles.css?v=29">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body class="home">
   <header class="site-head">
     <div class="wrap">
       <a class="brand" href="/" aria-current="page">
-        <svg viewBox="0 0 34 26" aria-hidden="true"><rect x="2" y="16" width="20" height="3" fill="#3b93e6"/><rect x="12" y="7" width="20" height="3" fill="#eceae4"/></svg>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 28 V11 Q5.5 6 10.5 6 H27" fill="none" stroke="#eceae4" stroke-width="4" stroke-linecap="round"/><path d="M14 28 V20.5 Q14 16 18.5 16 H27" fill="none" stroke="#3b93e6" stroke-width="4" stroke-linecap="round"/><path d="M22.5 28 V26" fill="none" stroke="#4a4f57" stroke-width="4" stroke-linecap="round"/></svg>
         Levels and Concepts
       </a>
       <nav class="site-nav" aria-label="Main">
@@ -47,7 +47,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <canvas class="hero-play" id="play" aria-hidden="true"></canvas>
       <div class="hero-inner wrap">
-        <h1 id="hero-title"><span class="h-top">Between the numbers, outside the numbers,</span> <span class="h-bot">behind the numbers</span></h1>
+        <h1 id="hero-title" aria-label="Between the numbers, inside the numbers, behind the numbers"><span class="h-top" aria-hidden="true"><span class="swap" id="swap"><span class="w" id="swap-w">Between</span></span><br>the numbers</span> <span class="h-bot" aria-hidden="true">behind the numbers</span></h1>
         <div class="hero-foot">
           <p class="hero-cap" id="hero-cap" aria-live="off">Levels against Cover 2</p>
           <div class="hero-side">
@@ -83,7 +83,7 @@
       <p>Not affiliated with the NFL or any team.</p>
     </div>
   </footer>
-  <script src="/home.js?v=3"></script>
+  <script src="/home.js?v=4"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
