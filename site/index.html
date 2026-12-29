@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passer Value Added, 2026 | Levels and Concepts</title>
+  <meta name="description" content="Passer Value Added (PVA): an EPA-based quarterback rating that adjusts for receivers, protection, situation and schedule.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 34 26" aria-hidden="true"><rect x="2" y="17" width="20" height="4" fill="#1f4fd8"/><rect x="12" y="5" width="20" height="4" fill="#15302b"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/" aria-current="page">Rankings</a>
+        <a href="/methodology/">Method</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Passer Value Added</h1>
+      <p>How much value each quarterback adds per dropback once you account for his receivers, his protection, the situations he's thrown into and the defenses he's faced.</p>
+      <p class="stamp" id="stamp">2026 regular season</p>
+    </section>
+
+    <div class="controls">
+      <div class="toggle" role="group" aria-label="Show values">
+        <button type="button" data-view="db" aria-pressed="true">Per dropback</button>
+        <button type="button" data-view="total" aria-pressed="false">Season total</button>
+      </div>
+      <p class="hint">Select a quarterback to see every adjustment.</p>
+    </div>
+
+    <div class="board-wrap">
+      <table class="board" id="board">
+        <thead>
+          <tr>
+            <th class="left" scope="col">Rk</th>
+            <th class="left" scope="col"><button type="button" data-sort="name">Quarterback</button></th>
+            <th scope="col" aria-sort="descending"><button type="button" data-sort="main">PVA</button></th>
+            <th scope="col"><span class="visually-hidden">Value relative to average</span></th>
+            <th scope="col" class="hide-sm"><button type="button" data-sort="raw">Raw EPA</button></th>
+            <th scope="col" class="hide-sm"><button type="button" data-sort="line">Line credit</button></th>
+            <th scope="col" class="hide-sm"><button type="button" data-sort="db">Dropbacks</button></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="legend" id="legend"><span class="swatch" style="background:#1f4fd8"></span>Above an average quarterback <span class="swatch" style="background:#9a3b6b;margin-left:1rem"></span>Below average. The dark line is average, and each faint line marks 0.05 EPA per dropback.</p>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Play-by-play data from nflverse. Charting data from FTN Data via nflverse. Pass block win rate from ESPN Analytics. See <a href="/methodology/">the method</a> for details.</p>
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
