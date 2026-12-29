@@ -272,3 +272,6 @@ dialog.drawer::backdrop { background: rgba(8, 9, 10, 0.6); }
   .site-nav { gap: 16px; }
   .board td.pva-cell .bar { min-width: 60px; }
 }
+
+.how-to { margin-top: 0; margin-bottom: 4px; font-size: 0.86rem; color: var(--text-2); }
+.how-to .comp-link { font-size: inherit; }
