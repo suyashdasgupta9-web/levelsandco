@@ -4,10 +4,11 @@
   "updated": "2026-12-29",
   "n": 8,
   "seasons": "2000 to 2025",
-  "champs_in_core": 17,
+  "champs_in_core": 16,
   "n_champs": 26,
-  "avg_core": 4.1,
-  "random_sd": 0.062
+  "avg_core": 3.5,
+  "random_sd": 0.062,
+  "n_stats": 59
  },
  "metrics": [
   {
@@ -21,12 +22,21 @@
   },
   {
    "key": "def_anya",
-   "label": "Defense ANY/A",
+   "label": "Defense ANY/A allowed",
    "avg_pct": 0.707,
    "best": 7,
    "top3": 11,
    "top10": 20,
    "med": 6.0
+  },
+  {
+   "key": "pyth",
+   "label": "Pythagorean win %",
+   "avg_pct": 0.705,
+   "best": 7,
+   "top3": 13,
+   "top10": 23,
+   "med": 3.5
   },
   {
    "key": "net_epa",
@@ -38,13 +48,13 @@
    "med": 3.0
   },
   {
-   "key": "pyth",
-   "label": "Pythagorean win %",
-   "avg_pct": 0.705,
-   "best": 7,
-   "top3": 13,
+   "key": "adj_net_epa",
+   "label": "Net EPA, opponent adjusted",
+   "avg_pct": 0.697,
+   "best": 4,
+   "top3": 11,
    "top10": 23,
-   "med": 3.5
+   "med": 4.0
   },
   {
    "key": "pd",
@@ -66,7 +76,7 @@
   },
   {
    "key": "net_pass_epa",
-   "label": "Net pass EPA",
+   "label": "Net pass EPA/dropback",
    "avg_pct": 0.683,
    "best": 5,
    "top3": 12,
@@ -74,8 +84,62 @@
    "med": 4.0
   },
   {
+   "key": "net_early_pass_epa",
+   "label": "Net early-down pass EPA",
+   "avg_pct": 0.682,
+   "best": 5,
+   "top3": 11,
+   "top10": 22,
+   "med": 5.0
+  },
+  {
+   "key": "net_early_epa",
+   "label": "Net early-down EPA",
+   "avg_pct": 0.681,
+   "best": 4,
+   "top3": 13,
+   "top10": 21,
+   "med": 4.0
+  },
+  {
+   "key": "mkt_spread",
+   "label": "Vegas point spread (avg)",
+   "avg_pct": 0.679,
+   "best": 4,
+   "top3": 13,
+   "top10": 22,
+   "med": 4.0
+  },
+  {
+   "key": "net_wp_epa",
+   "label": "Net EPA, no garbage time",
+   "avg_pct": 0.677,
+   "best": 4,
+   "top3": 12,
+   "top10": 23,
+   "med": 4.0
+  },
+  {
+   "key": "def_ppd",
+   "label": "Defense points per drive allowed",
+   "avg_pct": 0.675,
+   "best": 6,
+   "top3": 14,
+   "top10": 19,
+   "med": 4.5
+  },
+  {
+   "key": "def_early_pass_epa",
+   "label": "Defense early-down pass EPA allowed",
+   "avg_pct": 0.674,
+   "best": 5,
+   "top3": 12,
+   "top10": 17,
+   "med": 6.5
+  },
+  {
    "key": "def_epa",
-   "label": "Defense EPA/play",
+   "label": "Defense EPA/play allowed",
    "avg_pct": 0.665,
    "best": 5,
    "top3": 13,
@@ -92,8 +156,17 @@
    "med": 4.0
   },
   {
+   "key": "net_ypp",
+   "label": "Net yards per play",
+   "avg_pct": 0.659,
+   "best": 4,
+   "top3": 11,
+   "top10": 22,
+   "med": 4.0
+  },
+  {
    "key": "def_pass_sr",
-   "label": "Defense pass success rate",
+   "label": "Defense pass success rate allowed",
    "avg_pct": 0.658,
    "best": 3,
    "top3": 15,
@@ -102,12 +175,30 @@
   },
   {
    "key": "def_pass_epa",
-   "label": "Defense pass EPA/dropback",
+   "label": "Defense pass EPA/dropback allowed",
    "avg_pct": 0.655,
    "best": 4,
    "top3": 14,
    "top10": 19,
    "med": 5.5
+  },
+  {
+   "key": "def_expl",
+   "label": "Defense explosive play rate allowed",
+   "avg_pct": 0.655,
+   "best": 6,
+   "top3": 14,
+   "top10": 17,
+   "med": 4.5
+  },
+  {
+   "key": "net_ppd",
+   "label": "Net points per drive",
+   "avg_pct": 0.655,
+   "best": 2,
+   "top3": 11,
+   "top10": 22,
+   "med": 4.5
   },
   {
    "key": "net_sr",
@@ -119,6 +210,42 @@
    "med": 6.0
   },
   {
+   "key": "def_ypp",
+   "label": "Defense yards per play allowed",
+   "avg_pct": 0.645,
+   "best": 5,
+   "top3": 12,
+   "top10": 18,
+   "med": 7.0
+  },
+  {
+   "key": "net_pass_sr",
+   "label": "Net pass success rate",
+   "avg_pct": 0.643,
+   "best": 4,
+   "top3": 12,
+   "top10": 21,
+   "med": 4.5
+  },
+  {
+   "key": "def_wp_epa",
+   "label": "Defense EPA allowed, no garbage time",
+   "avg_pct": 0.641,
+   "best": 4,
+   "top3": 12,
+   "top10": 18,
+   "med": 5.5
+  },
+  {
+   "key": "net_rz_td",
+   "label": "Net red zone TD rate",
+   "avg_pct": 0.639,
+   "best": 0,
+   "top3": 7,
+   "top10": 17,
+   "med": 8.0
+  },
+  {
    "key": "late_net_epa",
    "label": "Net EPA, last 6 weeks",
    "avg_pct": 0.638,
@@ -128,8 +255,26 @@
    "med": 4.5
   },
   {
+   "key": "def_rz_td",
+   "label": "Defense red zone TD rate allowed",
+   "avg_pct": 0.638,
+   "best": 5,
+   "top3": 12,
+   "top10": 15,
+   "med": 8.0
+  },
+  {
+   "key": "def_early_epa",
+   "label": "Defense early-down EPA allowed",
+   "avg_pct": 0.637,
+   "best": 5,
+   "top3": 11,
+   "top10": 19,
+   "med": 7.0
+  },
+  {
    "key": "def_sr",
-   "label": "Defense success rate",
+   "label": "Defense success rate allowed",
    "avg_pct": 0.621,
    "best": 3,
    "top3": 10,
@@ -146,8 +291,35 @@
    "med": 6.5
   },
   {
+   "key": "def_drive_to",
+   "label": "Defense takeaways per drive",
+   "avg_pct": 0.615,
+   "best": 5,
+   "top3": 8,
+   "top10": 17,
+   "med": 8.0
+  },
+  {
+   "key": "def_hit_rate",
+   "label": "Defense QB hit rate",
+   "avg_pct": 0.605,
+   "best": 5,
+   "top3": 9,
+   "top10": 15,
+   "med": 10.0
+  },
+  {
+   "key": "def_sack_rate",
+   "label": "Defense sack rate",
+   "avg_pct": 0.588,
+   "best": 5,
+   "top3": 7,
+   "top10": 13,
+   "med": 9.0
+  },
+  {
    "key": "def_rush_epa",
-   "label": "Defense rush EPA",
+   "label": "Defense rush EPA allowed",
    "avg_pct": 0.583,
    "best": 4,
    "top3": 9,
@@ -164,6 +336,33 @@
    "med": 7.0
   },
   {
+   "key": "def_3d",
+   "label": "Defense third down rate allowed",
+   "avg_pct": 0.575,
+   "best": 2,
+   "top3": 7,
+   "top10": 14,
+   "med": 10.0
+  },
+  {
+   "key": "net_3d",
+   "label": "Net third down rate",
+   "avg_pct": 0.566,
+   "best": 2,
+   "top3": 8,
+   "top10": 18,
+   "med": 6.5
+  },
+  {
+   "key": "net_expl",
+   "label": "Net explosive play rate",
+   "avg_pct": 0.562,
+   "best": 2,
+   "top3": 7,
+   "top10": 17,
+   "med": 8.0
+  },
+  {
    "key": "off_pass_epa",
    "label": "Offense pass EPA/dropback",
    "avg_pct": 0.55,
@@ -171,6 +370,33 @@
    "top3": 6,
    "top10": 18,
    "med": 6.5
+  },
+  {
+   "key": "off_early_pass_epa",
+   "label": "Offense early-down pass EPA",
+   "avg_pct": 0.549,
+   "best": 2,
+   "top3": 7,
+   "top10": 16,
+   "med": 6.5
+  },
+  {
+   "key": "off_early_epa",
+   "label": "Offense early-down EPA",
+   "avg_pct": 0.545,
+   "best": 2,
+   "top3": 5,
+   "top10": 16,
+   "med": 7.0
+  },
+  {
+   "key": "off_hit_rate",
+   "label": "Offense QB hit rate",
+   "avg_pct": 0.544,
+   "best": 4,
+   "top3": 6,
+   "top10": 12,
+   "med": 11.0
   },
   {
    "key": "off_anya",
@@ -209,6 +435,33 @@
    "med": 8.5
   },
   {
+   "key": "off_ppd",
+   "label": "Offense points per drive",
+   "avg_pct": 0.516,
+   "best": 3,
+   "top3": 7,
+   "top10": 17,
+   "med": 9.0
+  },
+  {
+   "key": "off_3d",
+   "label": "Offense third down rate",
+   "avg_pct": 0.514,
+   "best": 2,
+   "top3": 4,
+   "top10": 13,
+   "med": 10.5
+  },
+  {
+   "key": "off_sack_rate",
+   "label": "Offense sack rate",
+   "avg_pct": 0.513,
+   "best": 2,
+   "top3": 7,
+   "top10": 13,
+   "med": 10.0
+  },
+  {
    "key": "off_epa",
    "label": "Offense EPA/play",
    "avg_pct": 0.51,
@@ -218,13 +471,49 @@
    "med": 7.5
   },
   {
-   "key": "off_pass_rate",
-   "label": "Offense pass rate",
+   "key": "adj_off_epa",
+   "label": "Offense EPA, opponent adjusted",
+   "avg_pct": 0.51,
+   "best": 2,
+   "top3": 5,
+   "top10": 16,
+   "med": 7.5
+  },
+  {
+   "key": "off_wp_epa",
+   "label": "Offense EPA, no garbage time",
+   "avg_pct": 0.509,
+   "best": 3,
+   "top3": 5,
+   "top10": 15,
+   "med": 7.5
+  },
+  {
+   "key": "off_rz_td",
+   "label": "Offense red zone TD rate",
    "avg_pct": 0.506,
    "best": 2,
    "top3": 5,
-   "top10": 6,
-   "med": 20.0
+   "top10": 13,
+   "med": 11.0
+  },
+  {
+   "key": "off_drive_to",
+   "label": "Offense turnovers per drive",
+   "avg_pct": 0.501,
+   "best": 2,
+   "top3": 7,
+   "top10": 13,
+   "med": 11.0
+  },
+  {
+   "key": "off_ypp",
+   "label": "Offense yards per play",
+   "avg_pct": 0.497,
+   "best": 2,
+   "top3": 6,
+   "top10": 17,
+   "med": 9.0
   },
   {
    "key": "off_rush_epa",
@@ -234,315 +523,281 @@
    "top3": 3,
    "top10": 11,
    "med": 12.0
+  },
+  {
+   "key": "off_expl",
+   "label": "Offense explosive play rate",
+   "avg_pct": 0.417,
+   "best": 0,
+   "top3": 3,
+   "top10": 9,
+   "med": 15.5
+  },
+  {
+   "key": "adj_def_epa",
+   "label": "Defense EPA, opponent adjusted",
+   "avg_pct": 0.359,
+   "best": 1,
+   "top3": 3,
+   "top10": 2,
+   "med": 26.5
   }
  ],
  "champs": [
   {
    "season": 2000,
    "team": "BAL",
-   "win": 2,
+   "mkt": 3,
    "net": 1,
    "deff": 4,
-   "rec": "12-4",
-   "net_epa": 0.163,
-   "def_anya": 3.88
+   "rec": "12-4"
   },
   {
    "season": 2001,
    "team": "NE",
-   "win": 6,
+   "mkt": 21,
    "net": 8,
    "deff": 13,
-   "rec": "11-5",
-   "net_epa": 0.065,
-   "def_anya": 4.78
+   "rec": "11-5"
   },
   {
    "season": 2002,
    "team": "TB",
-   "win": 1,
+   "mkt": 3,
    "net": 2,
    "deff": 1,
-   "rec": "12-4",
-   "net_epa": 0.146,
-   "def_anya": 2.35
+   "rec": "12-4"
   },
   {
    "season": 2003,
    "team": "NE",
-   "win": 1,
+   "mkt": 14,
    "net": 5,
    "deff": 1,
-   "rec": "14-2",
-   "net_epa": 0.105,
-   "def_anya": 3.32
+   "rec": "14-2"
   },
   {
    "season": 2004,
    "team": "NE",
-   "win": 2,
+   "mkt": 1,
    "net": 2,
    "deff": 7,
-   "rec": "14-2",
-   "net_epa": 0.165,
-   "def_anya": 4.84
+   "rec": "14-2"
   },
   {
    "season": 2005,
    "team": "PIT",
-   "win": 5,
+   "mkt": 3,
    "net": 3,
    "deff": 5,
-   "rec": "11-5",
-   "net_epa": 0.127,
-   "def_anya": 4.69
+   "rec": "11-5"
   },
   {
    "season": 2006,
    "team": "IND",
-   "win": 4,
+   "mkt": 3,
    "net": 8,
    "deff": 9,
-   "rec": "12-4",
-   "net_epa": 0.079,
-   "def_anya": 5.0
+   "rec": "12-4"
   },
   {
    "season": 2007,
    "team": "NYG",
-   "win": 7,
+   "mkt": 11,
    "net": 12,
    "deff": 12,
-   "rec": "10-6",
-   "net_epa": 0.021,
-   "def_anya": 5.49
+   "rec": "10-6"
   },
   {
    "season": 2008,
    "team": "PIT",
-   "win": 2,
+   "mkt": 8,
    "net": 2,
    "deff": 1,
-   "rec": "12-4",
-   "net_epa": 0.139,
-   "def_anya": 3.17
+   "rec": "12-4"
   },
   {
    "season": 2009,
    "team": "NO",
-   "win": 2,
+   "mkt": 1,
    "net": 2,
    "deff": 7,
-   "rec": "13-3",
-   "net_epa": 0.15,
-   "def_anya": 4.77
+   "rec": "13-3"
   },
   {
    "season": 2010,
    "team": "GB",
-   "win": 8,
+   "mkt": 7,
    "net": 3,
    "deff": 1,
-   "rec": "10-6",
-   "net_epa": 0.161,
-   "def_anya": 4.06
+   "rec": "10-6"
   },
   {
    "season": 2011,
    "team": "NYG",
-   "win": 10,
+   "mkt": 15,
    "net": 16,
    "deff": 18,
-   "rec": "9-7",
-   "net_epa": -0.002,
-   "def_anya": 5.86
+   "rec": "9-7"
   },
   {
    "season": 2012,
    "team": "BAL",
-   "win": 9,
+   "mkt": 10,
    "net": 13,
    "deff": 13,
-   "rec": "10-6",
-   "net_epa": 0.033,
-   "def_anya": 5.67
+   "rec": "10-6"
   },
   {
    "season": 2013,
    "team": "SEA",
-   "win": 1,
+   "mkt": 2,
    "net": 1,
    "deff": 1,
-   "rec": "13-3",
-   "net_epa": 0.193,
-   "def_anya": 3.17
+   "rec": "13-3"
   },
   {
    "season": 2014,
    "team": "NE",
-   "win": 1,
+   "mkt": 6,
    "net": 4,
    "deff": 11,
-   "rec": "12-4",
-   "net_epa": 0.105,
-   "def_anya": 5.83
+   "rec": "12-4"
   },
   {
    "season": 2015,
    "team": "DEN",
-   "win": 3,
+   "mkt": 8,
    "net": 9,
    "deff": 2,
-   "rec": "12-4",
-   "net_epa": 0.055,
-   "def_anya": 4.7
+   "rec": "12-4"
   },
   {
    "season": 2016,
    "team": "NE",
-   "win": 1,
+   "mkt": 1,
    "net": 1,
    "deff": 9,
-   "rec": "14-2",
-   "net_epa": 0.152,
-   "def_anya": 5.77
+   "rec": "14-2"
   },
   {
    "season": 2017,
    "team": "PHI",
-   "win": 1,
+   "mkt": 3,
    "net": 2,
    "deff": 5,
-   "rec": "13-3",
-   "net_epa": 0.148,
-   "def_anya": 5.1
+   "rec": "13-3"
   },
   {
    "season": 2018,
    "team": "NE",
-   "win": 6,
+   "mkt": 2,
    "net": 5,
    "deff": 7,
-   "rec": "11-5",
-   "net_epa": 0.112,
-   "def_anya": 5.87
+   "rec": "11-5"
   },
   {
    "season": 2019,
    "team": "KC",
-   "win": 5,
+   "mkt": 4,
    "net": 4,
    "deff": 5,
-   "rec": "12-4",
-   "net_epa": 0.116,
-   "def_anya": 5.16
+   "rec": "12-4"
   },
   {
    "season": 2020,
    "team": "TB",
-   "win": 7,
+   "mkt": 5,
    "net": 2,
    "deff": 7,
-   "rec": "11-5",
-   "net_epa": 0.159,
-   "def_anya": 5.77
+   "rec": "11-5"
   },
   {
    "season": 2021,
    "team": "LA",
-   "win": 3,
+   "mkt": 4,
    "net": 7,
    "deff": 6,
-   "rec": "12-5",
-   "net_epa": 0.086,
-   "def_anya": 5.35
+   "rec": "12-5"
   },
   {
    "season": 2022,
    "team": "KC",
-   "win": 1,
+   "mkt": 1,
    "net": 2,
    "deff": 12,
-   "rec": "14-3",
-   "net_epa": 0.151,
-   "def_anya": 5.8
+   "rec": "14-3"
   },
   {
    "season": 2023,
    "team": "KC",
-   "win": 5,
+   "mkt": 2,
    "net": 6,
    "deff": 6,
-   "rec": "11-6",
-   "net_epa": 0.084,
-   "def_anya": 4.95
+   "rec": "11-6"
   },
   {
    "season": 2024,
    "team": "PHI",
-   "win": 3,
+   "mkt": 4,
    "net": 3,
    "deff": 1,
-   "rec": "14-3",
-   "net_epa": 0.16,
-   "def_anya": 4.8
+   "rec": "14-3"
   },
   {
    "season": 2025,
    "team": "SEA",
-   "win": 1,
+   "mkt": 4,
    "net": 3,
    "deff": 1,
-   "rec": "14-3",
-   "net_epa": 0.12,
-   "def_anya": 4.43
+   "rec": "14-3"
   }
  ],
  "teams": [
   {
    "team": "ARI",
    "sets": [],
-   "win": 26,
+   "mkt": 31,
    "net": 32,
    "deff": 32,
    "rec": "4-11",
-   "win_pct": 0.267,
+   "spread": -6.8,
    "net_epa": -0.176,
    "def_anya": 7.84
   },
   {
    "team": "ATL",
    "sets": [],
-   "win": 26,
+   "mkt": 27,
    "net": 27,
    "deff": 26,
    "rec": "4-11",
-   "win_pct": 0.267,
+   "spread": -3.3,
    "net_epa": -0.11,
    "def_anya": 7.0
   },
   {
    "team": "BAL",
    "sets": [],
-   "win": 23,
+   "mkt": 15,
    "net": 23,
    "deff": 21,
    "rec": "5-10",
-   "win_pct": 0.367,
+   "spread": 0.6,
    "net_epa": -0.032,
    "def_anya": 6.51
   },
   {
    "team": "BUF",
    "sets": [
-    "win",
+    "mkt",
     "net"
    ],
-   "win": 1,
+   "mkt": 2,
    "net": 4,
    "deff": 20,
    "rec": "13-2",
-   "win_pct": 0.867,
+   "spread": 4.9,
    "net_epa": 0.091,
    "def_anya": 6.33
   },
@@ -551,87 +806,83 @@
    "sets": [
     "def"
    ],
-   "win": 11,
+   "mkt": 18,
    "net": 11,
    "deff": 7,
    "rec": "9-6",
-   "win_pct": 0.6,
+   "spread": -0.4,
    "net_epa": 0.048,
    "def_anya": 5.39
   },
   {
    "team": "CHI",
-   "sets": [
-    "win"
-   ],
-   "win": 3,
+   "sets": [],
+   "mkt": 10,
    "net": 9,
    "deff": 15,
    "rec": "12-3",
-   "win_pct": 0.8,
+   "spread": 3.3,
    "net_epa": 0.062,
    "def_anya": 6.07
   },
   {
    "team": "CIN",
    "sets": [
-    "win",
+    "mkt",
     "net"
    ],
-   "win": 7,
+   "mkt": 3,
    "net": 7,
    "deff": 18,
    "rec": "10-5",
-   "win_pct": 0.667,
+   "spread": 4.7,
    "net_epa": 0.08,
    "def_anya": 6.19
   },
   {
    "team": "CLE",
    "sets": [],
-   "win": 14,
+   "mkt": 24,
    "net": 17,
    "deff": 11,
    "rec": "8-7",
-   "win_pct": 0.533,
+   "spread": -2.7,
    "net_epa": -0.003,
    "def_anya": 5.59
   },
   {
    "team": "DAL",
    "sets": [],
-   "win": 24,
+   "mkt": 13,
    "net": 22,
    "deff": 31,
    "rec": "5-10",
-   "win_pct": 0.333,
+   "spread": 1.8,
    "net_epa": -0.019,
    "def_anya": 7.53
   },
   {
    "team": "DEN",
-   "sets": [
-    "win"
-   ],
-   "win": 5,
+   "sets": [],
+   "mkt": 11,
    "net": 13,
    "deff": 13,
    "rec": "11-4",
-   "win_pct": 0.733,
+   "spread": 3.2,
    "net_epa": 0.028,
    "def_anya": 5.79
   },
   {
    "team": "DET",
    "sets": [
-    "win",
+    "mkt",
     "net"
    ],
-   "win": 3,
+   "mkt": 8,
    "net": 8,
    "deff": 12,
    "rec": "12-3",
-   "win_pct": 0.8,
+   "spread": 3.7,
    "net_epa": 0.07,
    "def_anya": 5.76
   },
@@ -640,62 +891,64 @@
    "sets": [
     "def"
    ],
-   "win": 14,
+   "mkt": 14,
    "net": 10,
    "deff": 3,
    "rec": "8-7",
-   "win_pct": 0.533,
+   "spread": 1.2,
    "net_epa": 0.05,
    "def_anya": 4.72
   },
   {
    "team": "HOU",
-   "sets": [],
-   "win": 19,
+   "sets": [
+    "mkt"
+   ],
+   "mkt": 5,
    "net": 12,
    "deff": 14,
    "rec": "6-9",
-   "win_pct": 0.4,
+   "spread": 4.3,
    "net_epa": 0.038,
    "def_anya": 5.9
   },
   {
    "team": "IND",
    "sets": [],
-   "win": 26,
+   "mkt": 28,
    "net": 26,
    "deff": 28,
    "rec": "4-11",
-   "win_pct": 0.267,
+   "spread": -3.3,
    "net_epa": -0.106,
    "def_anya": 7.25
   },
   {
    "team": "JAX",
    "sets": [
-    "win",
+    "mkt",
     "net"
    ],
-   "win": 5,
+   "mkt": 4,
    "net": 3,
    "deff": 10,
    "rec": "11-4",
-   "win_pct": 0.733,
+   "spread": 4.5,
    "net_epa": 0.142,
    "def_anya": 5.45
   },
   {
    "team": "KC",
    "sets": [
-    "win",
+    "mkt",
     "net",
     "def"
    ],
-   "win": 7,
+   "mkt": 7,
    "net": 2,
    "deff": 4,
    "rec": "10-5",
-   "win_pct": 0.667,
+   "spread": 4.1,
    "net_epa": 0.157,
    "def_anya": 4.9
   },
@@ -705,113 +958,112 @@
     "net",
     "def"
    ],
-   "win": 14,
+   "mkt": 9,
    "net": 6,
    "deff": 8,
    "rec": "8-7",
-   "win_pct": 0.533,
+   "spread": 3.5,
    "net_epa": 0.086,
    "def_anya": 5.39
   },
   {
    "team": "LAC",
    "sets": [],
-   "win": 30,
+   "mkt": 23,
    "net": 29,
    "deff": 24,
    "rec": "3-12",
-   "win_pct": 0.2,
+   "spread": -2.7,
    "net_epa": -0.13,
    "def_anya": 6.79
   },
   {
    "team": "LV",
    "sets": [],
-   "win": 19,
+   "mkt": 29,
    "net": 25,
    "deff": 27,
    "rec": "6-9",
-   "win_pct": 0.4,
+   "spread": -4.0,
    "net_epa": -0.081,
    "def_anya": 7.22
   },
   {
    "team": "MIA",
    "sets": [],
-   "win": 32,
+   "mkt": 32,
    "net": 31,
    "deff": 30,
    "rec": "1-14",
-   "win_pct": 0.067,
+   "spread": -9.2,
    "net_epa": -0.158,
    "def_anya": 7.32
   },
   {
    "team": "MIN",
    "sets": [
-    "win",
     "def"
    ],
-   "win": 7,
+   "mkt": 12,
    "net": 15,
    "deff": 2,
    "rec": "10-5",
-   "win_pct": 0.667,
+   "spread": 2.2,
    "net_epa": 0.013,
    "def_anya": 4.47
   },
   {
    "team": "NE",
    "sets": [],
-   "win": 14,
+   "mkt": 19,
    "net": 21,
    "deff": 22,
    "rec": "8-7",
-   "win_pct": 0.533,
+   "spread": -1.1,
    "net_epa": -0.016,
    "def_anya": 6.54
   },
   {
    "team": "NO",
    "sets": [],
-   "win": 24,
+   "mkt": 24,
    "net": 24,
    "deff": 23,
    "rec": "5-10",
-   "win_pct": 0.333,
+   "spread": -2.7,
    "net_epa": -0.039,
    "def_anya": 6.55
   },
   {
    "team": "NYG",
    "sets": [],
-   "win": 12,
+   "mkt": 26,
    "net": 20,
    "deff": 16,
    "rec": "8-7",
-   "win_pct": 0.567,
+   "spread": -2.8,
    "net_epa": -0.013,
    "def_anya": 6.13
   },
   {
    "team": "NYJ",
    "sets": [],
-   "win": 19,
+   "mkt": 20,
    "net": 16,
    "deff": 17,
    "rec": "6-9",
-   "win_pct": 0.4,
+   "spread": -1.7,
    "net_epa": -0.001,
    "def_anya": 6.18
   },
   {
    "team": "PHI",
    "sets": [],
-   "win": 26,
+   "mkt": 22,
    "net": 30,
    "deff": 25,
    "rec": "4-11",
-   "win_pct": 0.267,
+   "spread": -2.3,
    "net_epa": -0.146,
    "def_anya": 6.91
   },
@@ -820,74 +1072,74 @@
    "sets": [
     "def"
    ],
-   "win": 12,
+   "mkt": 16,
    "net": 18,
    "deff": 5,
    "rec": "8-7",
-   "win_pct": 0.567,
+   "spread": -0.1,
    "net_epa": -0.006,
    "def_anya": 5.16
   },
   {
    "team": "SEA",
    "sets": [
-    "win",
+    "mkt",
     "net",
     "def"
    ],
-   "win": 7,
+   "mkt": 1,
    "net": 5,
    "deff": 1,
    "rec": "10-5",
-   "win_pct": 0.667,
+   "spread": 5.3,
    "net_epa": 0.091,
    "def_anya": 3.97
   },
   {
    "team": "SF",
    "sets": [
-    "win",
+    "mkt",
     "net",
     "def"
    ],
-   "win": 1,
+   "mkt": 6,
    "net": 1,
    "deff": 6,
    "rec": "13-2",
-   "win_pct": 0.867,
+   "spread": 4.3,
    "net_epa": 0.181,
    "def_anya": 5.35
   },
   {
    "team": "TB",
    "sets": [],
-   "win": 19,
+   "mkt": 17,
    "net": 14,
    "deff": 9,
    "rec": "6-9",
-   "win_pct": 0.4,
+   "spread": -0.4,
    "net_epa": 0.024,
    "def_anya": 5.45
   },
   {
    "team": "TEN",
    "sets": [],
-   "win": 30,
+   "mkt": 30,
    "net": 28,
    "deff": 29,
    "rec": "3-12",
-   "win_pct": 0.2,
+   "spread": -6.2,
    "net_epa": -0.112,
    "def_anya": 7.26
   },
   {
    "team": "WAS",
    "sets": [],
-   "win": 18,
+   "mkt": 21,
    "net": 19,
    "deff": 19,
    "rec": "8-7",
-   "win_pct": 0.5,
+   "spread": -1.8,
    "net_epa": -0.01,
    "def_anya": 6.32
   }
