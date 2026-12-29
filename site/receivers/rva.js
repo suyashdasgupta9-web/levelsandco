@@ -382,6 +382,10 @@
     const hi = svg("text", { x: W - 10, y: 110, "text-anchor": "end", class: "cmp-rank" }, s); hi.textContent = "Adds value";
     $("#comp-dist").innerHTML = ""; $("#comp-dist").appendChild(s);
     const off = comp(key).adjustable !== false && w[key] === 0;
+    const ends = comp(key).ends, top = sorted[0], bot = sorted[sorted.length - 1];
+    const endRow = (o, txt, cls) => `<li class="${cls}"><span class="who">${o.r.name} <b>${sign(o.v, d)}</b></span><span class="what">${txt}</span></li>`;
+    $("#comp-ends").innerHTML = off || !ends || top.v === bot.v ? "" :
+      `<p class="ends-h">At the extremes</p><ul>${endRow(top, ends.hi, "hi")}${endRow(bot, ends.lo, "lo")}</ul>`;
     $("#comp-dist-cap").textContent = off ? "Switched off at your weights" : `Where the ${posWord()} land, ${viewWord()}, at your weights`;
   }
 

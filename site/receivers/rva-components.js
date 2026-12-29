@@ -2,6 +2,7 @@
 window.RVA_COMPONENTS = [
   {
     key: "raw", short: "Raw EPA", label: "Raw EPA", group: "Ref", ref: true, adjustable: false,
+    ends: { hi: "Passes thrown his way are adding the most expected points, good throws and bad ones together.", lo: "Passes thrown his way are costing points, often through incompletions and interceptions that are partly on the quarterback." },
     simple: [
       "Expected points added on every pass thrown his way: catches, incompletions and interceptions. It's the usual way to rank receivers by EPA.",
       "It's here for comparison only and isn't part of RVA. Raw EPA blames a receiver for his quarterback's bad throws and interceptions, and gives him every yard after the catch, including the ones the play design handed him."
@@ -13,6 +14,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "cnt", short: "Earned", label: "Targets earned", group: "Volume",
+    ends: { hi: "He gets open and earns the ball on far more of his routes than a fringe receiver, even after evening out how much his team throws.", lo: "He runs a lot of routes without the ball coming his way, close to or below a fringe receiver's rate." },
     simple: [
       "Getting open and getting the ball is the most repeatable thing a receiver does. This credits how often he earns a target on the routes he runs, above what a fringe receiver earns.",
       "It's measured per route so playing time counts, and it's evened out for how much his team throws."
@@ -27,6 +29,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "comp", short: "Competition", label: "Target competition", group: "Volume",
+    ends: { hi: "He shares the field with other strong target earners, so he gets back some of the targets they likely took from him.", lo: "He is close to the only real option in his offense, so a little of his target share is put down to having no one else to throw to." },
     simple: [
       "A receiver sharing the field with other strong target earners has to split the ball. This gives back the targets that competition likely cost him, and takes a little from receivers with no one else to throw to.",
       "The effect in the data is real but small, usually a point or two."
@@ -39,6 +42,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "dep", short: "Depth", label: "Target depth", group: "Volume",
+    ends: { hi: "His targets come far downfield, where each throw is worth more before anyone knows if it will be caught.", lo: "His targets come short or behind the line, where each one is worth little on average." },
     simple: [
       "A target 15 yards downfield is worth about three times one at the line of scrimmage, before anyone knows if it'll be caught. Receivers who earn deep targets add more value per target.",
       "Part of that is the receiver beating coverage, and part is the quarterback and play caller choosing to throw deep. So it counts at two-thirds by default."
@@ -52,6 +56,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "deep", short: "Deep catches", label: "Deep catches", group: "Skill",
+    ends: { hi: "He consistently gets open 15 or more yards downfield and comes down with it, week after week.", lo: "He rarely catches anything deep, at or below a fringe receiver's rate." },
     simple: [
       "Getting open 15 or more yards downfield and coming down with it, week after week, is one of the hardest things a receiver does.",
       "This credits his deep catches per game above what a fringe receiver manages. It's a bonus on top of the value those catches already add elsewhere, so catches charted as created get their own column instead."
@@ -65,6 +70,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "bigyac", short: "Big YAC", label: "Big YAC plays", group: "Skill",
+    ends: { hi: "He turns short catches into 20-plus-yard gains more often than anyone.", lo: "Few or none of his short catches turn into long gains." },
     simple: [
       "A short catch turned into 20 or more yards is a different skill from a deep catch: breaking a tackle or outrunning the angle.",
       "It counts at one-third by default. How much he gains after the catch over expected, the YAC column, matters more than how many of those turn into long gains."
@@ -78,6 +84,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "created", short: "Created", label: "Created catches", group: "Skill",
+    ends: { hi: "He comes down with the most balls that shouldn't have been caught: behind him, too high, or into tight coverage.", lo: "He has created few or no catches out of bad or contested balls." },
     simple: [
       "Some catches shouldn't happen: a ball thrown behind him, too high or into tight coverage that he still comes down with. FTN charts these as created receptions.",
       "Each one is credited against the throw's full chance of failing, including the chance it was a bad ball, so these catches get a big boost."
@@ -90,6 +97,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "catch", short: "Catching", label: "Catching", group: "Skill",
+    ends: { hi: "He catches the routine balls and wins plenty of the hard ones, well above what his catch chances predicted.", lo: "He drops routine, catchable balls more than his catch chances predicted." },
     simple: [
       "Did he catch the balls he should have? Every catchable ball has a chance of being caught based on its depth, location and whether the passer was hit. Catching above that adds value. Drops on routine balls take it away in full.",
       "Hard balls he makes count here too. Hard balls he doesn't make aren't held against him, since whether those get thrown at all is often more about the quarterback's confidence in him.",
@@ -104,6 +112,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "yac", short: "YAC", label: "Yards after catch over expected", group: "Skill",
+    ends: { hi: "He gains far more after the catch than an average receiver would from the same catch spots: broken tackles, cuts, speed.", lo: "He goes down soon after the catch, gaining less than an average receiver from the same spots." },
     simple: [
       "Some yards after the catch are made by the receiver: a broken tackle, a cut, plain speed. Others are made by the play: a screen with blockers in front, a crosser with no one near him.",
       "This credits only the after-catch yards beyond what an average receiver gains from the same catch spot. Of the per-catch skills, it's the one that repeats most."
@@ -116,6 +125,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "fum", short: "Fumbles", label: "Fumbles", group: "Luck",
+    ends: { hi: "He has not put the ball on the ground after a catch.", lo: "He has fumbled the most after catches, and each one is charged in full whether his team recovered or not." },
     simple: [
       "Putting the ball on the ground after a catch is on the receiver. Whether his team or the defense recovers it is mostly luck.",
       "So every fumble after a catch is charged the same: the average cost of a fumble after a catch, about −2.3 EPA, whether it was lost or not."
@@ -127,6 +137,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "dpi", short: "DPI drawn", label: "Pass interference drawn", group: "Luck",
+    ends: { hi: "He draws the most pass interference flags, big gains that never show up in his catches or yards.", lo: "He draws few or no interference flags, so there is little to add." },
     simple: [
       "Getting a defender flagged for pass interference is a receiver skill. It's often a big gain and an automatic first down, but it never shows up in his catches or yards.",
       "It counts at one-third by default, since drawing flags barely repeats from one half of a season to the next."
@@ -139,6 +150,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "opi", short: "OPI", label: "Offensive pass interference", group: "Luck",
+    ends: { hi: "He has not been flagged for offensive pass interference.", lo: "He has been flagged for offensive pass interference the most, wiping out plays and costing yards." },
     simple: [
       "The mirror image of drawing a flag: pushing off or a pick play that gets called wipes out the play and costs yards. That's on the receiver, so it counts in full."
     ],
@@ -149,6 +161,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "int", short: "INTs", label: "Interceptions", group: "Luck",
+    ends: { hi: "Few or no interceptions have come on throws to him, so there is little to charge.", lo: "The most interceptions have come on throws to him. He takes a small share of the blame, since most are on the quarterback." },
     simple: [
       "Interceptions on throws to a receiver are mostly the quarterback's fault: 94% are charted uncatchable and 86% as throws that should have been picked. A receiver can still be at fault, by running the wrong depth or letting the ball bounce off his hands.",
       "So he keeps one-third of the extra cost an interception has over a plain incompletion."
@@ -161,6 +174,7 @@ window.RVA_COMPONENTS = [
   },
   {
     key: "sched", short: "Schedule", label: "Schedule", group: "Context",
+    ends: { hi: "His catching and after-catch numbers came against strong pass defenses, so they get a boost.", lo: "His catching and after-catch numbers came against weak pass defenses, so they are trimmed." },
     simple: [
       "Catching everything against a soft secondary is easier than against a good one.",
       "This adjusts his catching and after-catch numbers for the pass defenses he faced, based on how those defenses did against every receiver."
