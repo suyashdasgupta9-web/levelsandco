@@ -53,8 +53,8 @@
       if (y > 0 && !small) { const t = el("text", { x: 8, y: yp(y) - 4, class: "yd" }, svg); t.textContent = y; const t2 = el("text", { x: W - 8, y: yp(y) - 4, class: "yd", "text-anchor": "end" }, svg); t2.textContent = y; }
     }
     for (let y = Y0; y <= Y1; y++) [MID - 3.1, MID + 3.1].forEach((hx) => el("line", { x1: hx * s - 3, x2: hx * s + 3, y1: yp(y), y2: yp(y), stroke: "#2d3137" }, svg));
-    const def = el("g", {}, svg), ghost = el("g", {}, svg), user = el("g", {}, svg);
-    return { svg, s, W, H, yp, def, ghost, user, px: (x, y) => [x * s, yp(y)] };
+    const def = el("g", {}, svg), ghost = el("g", {}, svg), user = el("g", {}, svg), runG = el("g", {}, svg);
+    return { svg, s, W, H, yp, def, ghost, user, runG, defs: [], px: (x, y) => [x * s, yp(y)] };
   }
   function drawRoute(Fd, route, start, inside, cls) {
     const [sx, sy] = start;
@@ -66,9 +66,11 @@
     el("path", { d: `M${A[0]},${A[1]} L${A[0] - 9 * Math.cos(ang - 0.5)},${A[1] - 9 * Math.sin(ang - 0.5)} M${A[0]},${A[1]} L${A[0] - 9 * Math.cos(ang + 0.5)},${A[1] - 9 * Math.sin(ang + 0.5)}`, class: cls }, Fd.ghost);
   }
 
-  // Defense art: zones as soft boxes, defenders as letters. The zone of the corner over the receiver is highlighted.
+  // Defense art: zones as soft boxes, defenders as letters. Each defender carries a job
+  // (man, a zone, a blitz) so the play can be animated. The zone of the defender over the receiver is highlighted.
   function drawDefense(Fd, cov, wrX) {
-    const g = Fd.def; g.innerHTML = "";
+    stopAnim(Fd);
+    const g = Fd.def; g.innerHTML = ""; Fd.defs = []; Fd.runG.innerHTML = "";
     if (!cov || cov === "ALL") return "";
     const left = wrX < MID;
     const s = Fd.s;
@@ -76,67 +78,131 @@
       const [ax, ay] = Fd.px(Math.min(x0, x1), Math.max(y0, y1)); const w = Math.abs(x1 - x0) * s, h = Math.abs(y1 - y0) * s;
       el("rect", { x: ax + 1.5, y: ay + 1.5, width: w - 3, height: h - 3, rx: 5, class: "zone" + (hi ? " hi" : "") }, g);
       if (label && w > 34) { const t = el("text", { x: ax + w / 2, y: ay + 13, class: "zlab" + (hi ? " hi" : ""), "text-anchor": "middle" }, g); t.textContent = label; }
+      return [Math.min(x0, x1), Math.max(x0, x1), Math.min(y0, y1), Math.max(y0, y1)];
     };
-    const dman = (x, y, t, hi) => {
+    const dman = (x, y, t, hi, role) => {
       const [px, py] = Fd.px(x, y);
-      el("circle", { cx: px, cy: py, r: 9, class: "dman" + (hi ? " hi" : "") }, g);
-      const tx = el("text", { x: px, y: py + 3.5, class: "dlab" + (hi ? " hi" : ""), "text-anchor": "middle" }, g); tx.textContent = t;
+      const dg = el("g", { transform: `translate(${px},${py})` }, g);
+      el("circle", { cx: 0, cy: 0, r: 9, class: "dman" + (hi ? " hi" : "") }, dg);
+      const tx = el("text", { x: 0, y: 3.5, class: "dlab" + (hi ? " hi" : ""), "text-anchor": "middle" }, dg); tx.textContent = t;
+      Fd.defs.push({ g: dg, ax: x, ay: y, role: role || { drop: [x, y + 4] } });
     };
-    const otherX = WID - wrX;
-    const mzOnly = cov === "MAN" || cov === "ZONE";
-    if (cov === "MAN") { dman(wrX, 1.2, "C", true); return "Man: the corner lines up on him and follows him wherever he goes."; }
+    const otherX = WID - wrX, inW = left ? 1 : -1;
+    const MANR = { man: true }, OTHER = { drop: [otherX, 7] };
+    if (cov === "MAN") { dman(wrX, 1.2, "C", true, MANR); return "Man: the corner lines up on him and follows him wherever he goes."; }
     if (cov === "ZONE") {
-      zone(left ? 0 : WID - 14, left ? 14 : WID, 0, 11, true, "Corner's zone");
-      dman(wrX, 7, "C", true); return "Zone: the corner drops into an area and passes him off when he leaves it.";
+      const z = zone(left ? 0 : WID - 14, left ? 14 : WID, 0, 11, true, "Corner's zone");
+      dman(wrX, 5, "C", true, { zone: z }); return "Zone: the corner drops into an area and passes him off when he leaves it.";
     }
     const S = SHELL[cov];
     const flat = (side, hi) => zone(side === "L" ? 0 : WID - 12, side === "L" ? 12 : WID, 0, 9, hi, "Flat");
-    const hooks = (n) => { const x0 = 12, x1 = WID - 12, w = (x1 - x0) / n; for (let i = 0; i < n; i++) zone(x0 + i * w, x0 + (i + 1) * w, 3, 12, false, n === 3 ? ["Hook", "Middle", "Hook"][i] : "Hook"); };
-    const LBs = (n) => { const x0 = 12, x1 = WID - 12, w = (x1 - x0) / n; for (let i = 0; i < n; i++) dman(x0 + (i + 0.5) * w, 6, "L"); };
-    const mySide = left ? "L" : "R";
+    const hooks = (n) => { const x0 = 12, x1 = WID - 12, w = (x1 - x0) / n, out = []; for (let i = 0; i < n; i++) out.push(zone(x0 + i * w, x0 + (i + 1) * w, 3, 12, false, n === 3 ? ["Hook", "Middle", "Hook"][i] : "Hook")); return out; };
+    const LBs = (zs) => zs.forEach((z) => dman((z[0] + z[1]) / 2, 5, "L", false, { zone: z }));
     switch (cov) {
       case "COVER_0":
-        dman(wrX, 1.2, "C", true); dman(otherX, 1.2, "C");
-        [[MID - 6, 4], [MID + 6, 4]].forEach(([x, y]) => { dman(x, y, "L"); const [a, b] = Fd.px(x, y - 0.8); const [c, d] = Fd.px(x, -0.5); el("path", { d: `M${a},${b} L${c},${d}`, class: "blitz" }, g); });
+        dman(wrX, 1.2, "C", true, MANR); dman(otherX, 1.2, "C", false, OTHER);
+        [[MID - 6, 4], [MID + 6, 4]].forEach(([x, y]) => { dman(x, y, "L", false, { blitz: true }); const [a, b] = Fd.px(x, y - 0.8); const [c, d] = Fd.px(x, -0.5); el("path", { d: `M${a},${b} L${c},${d}`, class: "blitz" }, g); });
         break;
-      case "COVER_1":
-        zone(MID - 14, MID + 14, 13, 30, false, "Deep middle");
-        dman(wrX, 1.2, "C", true); dman(otherX, 1.2, "C"); dman(MID, 15, "S"); dman(MID, 7, "R");
+      case "COVER_1": {
+        const dm = zone(MID - 14, MID + 14, 13, 30, false, "Deep middle");
+        dman(wrX, 1.2, "C", true, MANR); dman(otherX, 1.2, "C", false, OTHER); dman(MID, 14, "S", false, { zone: dm }); dman(MID, 7, "R", false, { zone: [MID - 9, MID + 9, 3, 13] });
         break;
-      case "2_MAN":
-        zone(0, MID, 13, 30, left, "Deep half"); zone(MID, WID, 13, 30, !left, "Deep half");
-        dman(wrX, 1.2, "C", true); dman(otherX, 1.2, "C"); dman(MID - 10, 15, "S"); dman(MID + 10, 15, "S");
+      }
+      case "2_MAN": {
+        const l = zone(0, MID, 13, 30, left, "Deep half"), r = zone(MID, WID, 13, 30, !left, "Deep half");
+        dman(wrX, 1.2, "C", true, MANR); dman(otherX, 1.2, "C", false, OTHER); dman(MID - 10, 13, "S", false, { zone: l }); dman(MID + 10, 13, "S", false, { zone: r });
         break;
-      case "COVER_2":
-        zone(0, MID, 12, 30, false, "Deep half"); zone(MID, WID, 12, 30, false, "Deep half");
-        flat("L", left); flat("R", !left); hooks(3);
-        dman(wrX, 4.5, "C", true); dman(otherX, 4.5, "C"); dman(MID - 11, 14, "S"); dman(MID + 11, 14, "S"); LBs(3);
+      }
+      case "COVER_2": {
+        const l = zone(0, MID, 12, 30, false, "Deep half"), r = zone(MID, WID, 12, 30, false, "Deep half");
+        const fl = flat("L", left), fr = flat("R", !left), hk = hooks(3);
+        dman(wrX, 4.5, "C", true, { zone: left ? fl : fr }); dman(otherX, 4.5, "C", false, { zone: left ? fr : fl });
+        dman(MID - 11, 12.5, "S", false, { zone: l }); dman(MID + 11, 12.5, "S", false, { zone: r }); LBs(hk);
         break;
+      }
       case "COVER_3": case "COVER_9": {
         const t = WID / 3;
-        zone(0, t, 11, 30, left, "Deep third"); zone(t, 2 * t, 11, 30, false, "Deep third"); zone(2 * t, WID, 11, 30, !left, "Deep third");
-        flat("L", false); flat("R", false); hooks(2);
-        dman(wrX, 7, "C", true); dman(otherX, 7, "C"); dman(MID, 15, "S"); dman(left ? 13 : WID - 13, 10.5, "S"); LBs(2);
+        const z0 = zone(0, t, 11, 30, left, "Deep third"), z1 = zone(t, 2 * t, 11, 30, false, "Deep third"), z2 = zone(2 * t, WID, 11, 30, !left, "Deep third");
+        const fl = flat("L", false), fr = flat("R", false), hk = hooks(2);
+        dman(wrX, 7, "C", true, { zone: left ? z0 : z2 }); dman(otherX, 7, "C", false, { zone: left ? z2 : z0 }); dman(MID, 13, "S", false, { zone: z1 });
+        dman(left ? 13 : WID - 13, 9, "S", false, { zone: left ? fl : fr }); dman(left ? WID - 13 : 13, 4, "L", false, { zone: left ? fr : fl }); LBs(hk);
         break;
       }
       case "COVER_4": {
-        const q = WID / 4;
-        for (let i = 0; i < 4; i++) zone(i * q, (i + 1) * q, 11, 30, (left && i === 0) || (!left && i === 3), "Deep quarter");
-        flat("L", false); flat("R", false); hooks(3);
-        dman(wrX, 7.5, "C", true); dman(otherX, 7.5, "C"); dman(MID - 7, 11, "S"); dman(MID + 7, 11, "S"); LBs(3);
+        const q = WID / 4, zs = [];
+        for (let i = 0; i < 4; i++) zs.push(zone(i * q, (i + 1) * q, 11, 30, (left && i === 0) || (!left && i === 3), "Deep quarter"));
+        flat("L", false); flat("R", false); const hk = hooks(3);
+        dman(wrX, 7.5, "C", true, { zone: left ? zs[0] : zs[3] }); dman(otherX, 7.5, "C", false, { zone: left ? zs[3] : zs[0] });
+        dman(MID - 7, 10, "S", false, { zone: zs[1] }); dman(MID + 7, 10, "S", false, { zone: zs[2] }); LBs(hk);
         break;
       }
       case "COVER_6": {
         const q = WID / 4;
         // quarters on the receiver's side, Cover 2 on the far side
-        if (left) { zone(0, q, 11, 30, true, "Quarter"); zone(q, MID, 11, 30, false, "Quarter"); zone(MID, WID, 12, 30, false, "Deep half"); flat("R", false); }
-        else { zone(3 * q, WID, 11, 30, true, "Quarter"); zone(MID, 3 * q, 11, 30, false, "Quarter"); zone(0, MID, 12, 30, false, "Deep half"); flat("L", false); }
-        hooks(3);
-        dman(wrX, 7.5, "C", true); dman(otherX, 4.5, "C"); dman(left ? MID - 7 : MID + 7, 11, "S"); dman(left ? MID + 11 : MID - 11, 14, "S"); LBs(3);
+        let oq, iq, half, fl;
+        if (left) { oq = zone(0, q, 11, 30, true, "Quarter"); iq = zone(q, MID, 11, 30, false, "Quarter"); half = zone(MID, WID, 12, 30, false, "Deep half"); fl = flat("R", false); }
+        else { oq = zone(3 * q, WID, 11, 30, true, "Quarter"); iq = zone(MID, 3 * q, 11, 30, false, "Quarter"); half = zone(0, MID, 12, 30, false, "Deep half"); fl = flat("L", false); }
+        const hk = hooks(3);
+        dman(wrX, 7.5, "C", true, { zone: oq }); dman(otherX, 4.5, "C", false, { zone: fl });
+        dman(left ? MID - 7 : MID + 7, 10, "S", false, { zone: iq }); dman(left ? MID + 11 : MID - 11, 12.5, "S", false, { zone: half }); LBs(hk);
         break;
       }
     }
     return `${S.label}: ${S.note}`;
+  }
+
+  // ---------- Animation ----------
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function stopAnim(Fd) { if (Fd.anim) cancelAnimationFrame(Fd.anim); Fd.anim = null; }
+  function polyline(route, start, inside) {
+    const P = ROUTES[route].pts.map(([x, y]) => [start[0] + inside * x, start[1] + y]);
+    const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const at = (d) => {
+      d = Math.max(0, Math.min(d, L[L.length - 1])); let i = 1; while (i < L.length - 1 && L[i] < d) i++;
+      const f = (d - L[i - 1]) / (L[i] - L[i - 1] || 1); return [P[i - 1][0] + f * (P[i][0] - P[i - 1][0]), P[i - 1][1] + f * (P[i][1] - P[i - 1][1])];
+    };
+    return { at, len: L[L.length - 1] };
+  }
+  function animatePlay(Fd, route, start, inside, loop) {
+    stopAnim(Fd);
+    if (REDUCED) return;
+    Fd.runG.innerHTML = "";
+    const pl = polyline(route, start, inside), SPD = 8.5, PRE = 0.55, RUN = Math.max(0.9, pl.len / SPD), HOLD = loop ? 1.4 : 0;
+    const trail = el("path", { d: "", class: "trail" }, Fd.runG);
+    const [sx, sy] = Fd.px(start[0], start[1]);
+    const dot = el("circle", { cx: sx, cy: sy, r: 6.5, class: "runner" }, Fd.runG);
+    const wrAt = (t) => pl.at(Math.max(0, t - PRE) * SPD);
+    let defs, t0 = null, last = null, pts;
+    const reset = () => { defs = Fd.defs.map((d) => ({ ...d, p: [d.ax, d.ay] })); pts = []; };
+    reset();
+    const move = (d, target, spd, dt) => { const dx = target[0] - d.p[0], dy = target[1] - d.p[1], m = Math.hypot(dx, dy), st = spd * dt; if (m <= st) d.p = target.slice(); else { d.p[0] += (dx / m) * st; d.p[1] += (dy / m) * st; } };
+    const frame = (now) => {
+      if (t0 == null) { t0 = now; last = now; }
+      let t = (now - t0) / 1000; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (t > PRE + RUN + HOLD) {
+        if (!loop) { Fd.anim = null; return; }
+        t0 = now; t = 0; reset(); trail.setAttribute("d", "");
+      }
+      const w = wrAt(t), live = t > PRE && t < PRE + RUN + 0.6;
+      if (t > PRE && t <= PRE + RUN + 0.05) { pts.push(Fd.px(w[0], w[1])); trail.setAttribute("d", "M" + pts.map((q) => q.join(",")).join("L")); }
+      const [wx, wy] = Fd.px(w[0], w[1]); dot.setAttribute("cx", wx); dot.setAttribute("cy", wy);
+      defs.forEach((d) => {
+        if (t < PRE || !live) return;
+        const r = d.role;
+        if (r.man) { const lag = wrAt(t - 0.2); move(d, [lag[0] - inside * 0.9, lag[1] + 0.6], 9, dt); }
+        else if (r.blitz) move(d, [d.ax, -2], 6.5, dt);
+        else if (r.drop) move(d, r.drop, 3.5, dt);
+        else if (r.zone) {
+          const [x0, x1, y0, y1] = r.zone, home = [(x0 + x1) / 2, y0 + Math.min(6, (y1 - y0) * 0.45)];
+          const inside_ = w[0] > x0 - 1 && w[0] < x1 + 1 && w[1] > y0 - 1 && w[1] < y1 + 1 && t > PRE + 0.15;
+          if (inside_) { const dx = w[0] - d.p[0], dy = w[1] - d.p[1], m = Math.hypot(dx, dy) || 1; move(d, [Math.min(x1, Math.max(x0, w[0] - (dx / m) * 1.4)), Math.min(y1, Math.max(y0, w[1] - (dy / m) * 1.4))], 7, dt); }
+          else move(d, home, 6, dt);
+        }
+      });
+      defs.forEach((d) => { const [px, py] = Fd.px(d.p[0], d.p[1]); d.g.setAttribute("transform", `translate(${px},${py})`); });
+      Fd.anim = requestAnimationFrame(frame);
+    };
+    Fd.anim = requestAnimationFrame(frame);
   }
 
   // ---------- Main field and drawing ----------
@@ -153,6 +219,7 @@
     $("#cov-note").textContent = note || "Pick a coverage to see it on the field.";
     if (!keepUser) { F.ghost.innerHTML = ""; drawRoute(F, route, lastStart, lastInside, "gpath"); const [cx, cy] = F.px(lastStart[0], lastStart[1]); F.user.innerHTML = ""; el("circle", { cx, cy, r: 6, class: "wr" }, F.user); }
   }
+  function play() { animatePlay(F, route, lastStart, lastInside, false); }
   let drawing = false, path = [], live = null;
   function attachDraw() {
     const svg = F.svg;
@@ -176,7 +243,7 @@
       lastStart = yd[0]; lastInside = res.inside;
       F.ghost.innerHTML = ""; drawRoute(F, res.route, yd[0], res.inside, "gpath");
       $("#match-note").textContent = res.close ? `Closest match. It also looked a bit like ${ROUTES[res.close].label.toLowerCase()}.` : "Your route matched";
-      setRoute(res.route, true);
+      setRoute(res.route, true); play();
     };
     svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
   }
@@ -240,13 +307,13 @@
     const on = (id, fn) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; document.querySelectorAll(id + " button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b.dataset.v); });
     on("#season", (v) => { season = v; minT = null; renderAll(); });
     on("#pos", (v) => { pos = v; minT = null; renderAll(); });
-    on("#mz", (v) => { mz = v; if (shell !== "ALL" && (v === "ALL" || SHELL[shell].mz !== (v === "MAN" ? 1 : 2))) shell = "ALL"; buildShellChips(); minT = null; renderAll(); redrawStatic(true); });
+    on("#mz", (v) => { mz = v; if (shell !== "ALL" && (v === "ALL" || SHELL[shell].mz !== (v === "MAN" ? 1 : 2))) shell = "ALL"; buildShellChips(); minT = null; renderAll(); redrawStatic(true); play(); });
     $("#mint").addEventListener("change", (e) => { minT = +e.target.value; renderTable(); });
     $("#chips").innerHTML = ORDER.map((k) => `<button type="button" data-r="${k}">${ROUTES[k].label}</button>`).join("");
     $("#chips").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       F.hint.style.display = "none"; lastStart = [wrX, 0]; lastInside = wrX < MID ? 1 : -1;
-      $("#match-note").textContent = "Picked from the list"; setRoute(b.dataset.r); redrawStatic();
+      $("#match-note").textContent = "Picked from the list"; setRoute(b.dataset.r); redrawStatic(); play();
     });
   }
   function buildShellChips() {
@@ -255,7 +322,7 @@
     $("#shells").onclick = (e) => {
       const b = e.target.closest("button"); if (!b) return; shell = b.dataset.v;
       if (shell !== "ALL") { mz = SHELL[shell].mz === 1 ? "MAN" : "ZONE"; document.querySelectorAll("#mz button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === mz))); }
-      buildShellChips(); minT = null; renderAll(); redrawStatic(true);
+      buildShellChips(); minT = null; renderAll(); redrawStatic(true); play();
     };
   }
   function setRoute(r) {
@@ -332,7 +399,7 @@
     const x = WID * 0.18;
     const note = drawDefense(A, ck, x);
     drawRoute(A, rk, [x, 0], 1, "gpath solid");
-    const [cx, cy] = A.px(x, 0); el("circle", { cx, cy, r: 5, class: "wr" }, A.ghost);
+    animatePlay(A, rk, [x, 0], 1, true);
     const c = sumRows(cellRows(D.meta.routes.indexOf(rk), ck)), base = sumRows(cellRows(D.meta.routes.indexOf(rk), "MAN").concat(cellRows(D.meta.routes.indexOf(rk), "ZONE")));
     const lab = ck === "MAN" ? "man" : ck === "ZONE" ? "zone" : SHELL[ck].label;
     $("#art-title").textContent = `${ROUTES[rk].label} against ${lab}`;
@@ -345,7 +412,7 @@
     $("#art-go").onclick = () => {
       shell = ck === "MAN" || ck === "ZONE" ? "ALL" : ck; mz = ck === "MAN" || (SHELL[ck] && SHELL[ck].mz === 1) ? "MAN" : "ZONE";
       document.querySelectorAll("#mz button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === mz)));
-      buildShellChips(); lastStart = [wrX, 0]; lastInside = wrX < MID ? 1 : -1; setRoute(rk); redrawStatic();
+      buildShellChips(); lastStart = [wrX, 0]; lastInside = wrX < MID ? 1 : -1; setRoute(rk); redrawStatic(); play();
       $("#field").scrollIntoView({ behavior: "smooth", block: "start" });
     };
   }
@@ -356,6 +423,7 @@
     D = d; d.meta.cols.forEach((c, i) => (C[c === "p" ? "p" : c] = i)); C.croe_n = d.meta.cols.indexOf("croe_n"); C.yacoe_n = d.meta.cols.indexOf("yacoe_n");
     $("#m-tgt").textContent = d.rows.reduce((s, r) => s + r[C.tgt], 0).toLocaleString();
     buildControls(); buildField(); setRoute("SLANT");
+    $("#replay").addEventListener("click", play);
     let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { buildField(); renderArt(); }, 200); });
   });
 })();
