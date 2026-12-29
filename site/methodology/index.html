@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <title>How PVA works | Levels and Concepts</title>
   <meta name="description" content="How Passer Value Added is built: every adjustment, the data behind it, and its limits.">
-  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="stylesheet" href="/styles.css?v=24">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -17,10 +17,26 @@
         Levels and Concepts
       </a>
       <nav class="site-nav" aria-label="Main">
-        <a href="/">Rankings</a>
-        <a href="/routes/">Routes</a>
-        <a href="/super-bowl/">Super Bowl</a>
-        <a href="/methodology/" aria-current="page">Method</a>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Quarterbacks<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/">Passer value added</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Receivers<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/routes/">Draw a route</a>
+            <span class="soon">Receiving value added <em>coming soon</em></span>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Teams<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/super-bowl/">Super Bowl profile</a>
+          </div>
+        </div>
+        <a class="nav-link" href="/methodology/" aria-current="page">Methodology</a>
       </nav>
     </div>
   </header>
@@ -62,5 +78,6 @@
       <p>Not affiliated with the NFL or any team.</p>
     </div>
   </footer>
+  <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
