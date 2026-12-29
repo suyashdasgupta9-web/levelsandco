@@ -200,7 +200,7 @@
   }
 
   // ---------- Data and filters ----------
-  let D = null, route = "SLANT", season = "ALL", pos = "WR", mz = "ALL", shell = "ALL", minT = null, sortKey = "epa", sortDir = -1;
+  let D = null, route = "SLANT", season = "ALL", pos = "WR", mz = "ALL", shell = "ALL", minT = null, sortKey = "tepa", sortDir = -1;
   const coverage = () => (shell !== "ALL" ? shell : mz === "ALL" ? "ALL" : mz);
   const C = {}; // column index lookup
   function passes(r, opts = {}) {
@@ -215,7 +215,7 @@
   function sumRows(rows) {
     const a = { tgt: 0, rec: 0, yds: 0, td: 0, epa: 0, air: 0, croe: 0, cn: 0, yacoe: 0, yn: 0, fd: 0 };
     rows.forEach((r) => { a.tgt += r[C.tgt]; a.rec += r[C.rec]; a.yds += r[C.yds]; a.td += r[C.td]; a.epa += r[C.epa]; a.air += r[C.air]; a.croe += r[C.croe]; a.cn += r[C.croe_n]; a.yacoe += r[C.yacoe]; a.yn += r[C.yacoe_n]; a.fd += r[C.fd]; });
-    return { tgt: a.tgt, rec: a.rec, yds: a.yds, td: a.td, epa: a.tgt ? a.epa / a.tgt : 0, adot: a.tgt ? a.air / a.tgt : 0, croe: a.cn ? a.croe / a.cn : 0, yacoe: a.yn ? a.yacoe / a.yn : null, fd: a.tgt ? a.fd / a.tgt : 0, ypt: a.tgt ? a.yds / a.tgt : 0, catch: a.tgt ? a.rec / a.tgt : 0 };
+    return { tepa: a.epa, tgt: a.tgt, rec: a.rec, yds: a.yds, td: a.td, epa: a.tgt ? a.epa / a.tgt : 0, adot: a.tgt ? a.air / a.tgt : 0, croe: a.cn ? a.croe / a.cn : 0, yacoe: a.yn ? a.yacoe / a.yn : null, fd: a.tgt ? a.fd / a.tgt : 0, ypt: a.tgt ? a.yds / a.tgt : 0, catch: a.tgt ? a.rec / a.tgt : 0 };
   }
 
   const COLS = [
@@ -227,8 +227,8 @@
     { k: "ypt", l: "Yds / tgt", f: (v) => v.toFixed(1), heat: true },
     { k: "fd", l: "1st down %", f: (v) => Math.round(v * 100) + "%", heat: true },
     { k: "td", l: "TD", f: (v) => v },
-    { k: "yprr", l: "YPRR (all routes)", f: (v) => (v == null ? "\u2013" : v.toFixed(2)), heat: true, tip: "Yards per route run on every route he ran against this coverage, not just this route" },
-    { k: "epa", l: "EPA / tgt", f: (v) => sg(v, 2), heat: true, main: true },
+    { k: "epa", l: "EPA / tgt", f: (v) => sg(v, 2), heat: true },
+    { k: "tepa", l: "Total EPA", f: (v) => sg(v, 1), heat: true, main: true, tip: "EPA added on all his targets on this route" },
   ];
 
   function buildControls() {
@@ -274,20 +274,11 @@
       .map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join("") + `<p class="lg-note">Everyone running this route against ${covLabel()}</p>`;
     // per player
     const by = new Map(); rows.forEach((r) => { const k = r[C.p]; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
-    // routes run (all routes) under the same filters
-    const rrMap = new Map();
-    D.rr.forEach((r) => {
-      if (season !== "ALL" && r[1] !== D.meta.seasons.indexOf(+season)) return;
-      const sh = D.meta.shells[r[2]];
-      if (shell !== "ALL" && sh !== shell) return;
-      if (mz === "MAN" && r[3] !== 1) return; if (mz === "ZONE" && r[3] !== 2) return;
-      const a = rrMap.get(r[0]) || [0, 0]; a[0] += r[4]; a[1] += r[5]; rrMap.set(r[0], a);
-    });
     const si = seasonIndex();
     let list = [...by.entries()].map(([p, rs]) => {
-      const P = D.players[p]; const a = sumRows(rs); const rr = rrMap.get(p);
+      const P = D.players[p]; const a = sumRows(rs);
       const team = si == null ? (P[2].filter(Boolean).slice(-1)[0] || "") : P[2][si];
-      return { name: P[0], pos: P[1], team, ...a, yprr: rr && rr[0] >= 20 ? rr[1] / rr[0] : null };
+      return { name: P[0], pos: P[1], team, ...a };
     }).filter((r) => pos === "ALL" || r.pos === pos);
     const base = season === "ALL" ? 8 : 4;
     const opts = [Math.max(2, Math.round(base / 2)), base, base * 2, base * 3, base * 5];
@@ -299,7 +290,7 @@
     COLS.filter((c) => c.heat).forEach((c) => { const v = list.map((r) => r[c.k]).filter((x) => x != null); const m = v.reduce((a, b) => a + b, 0) / (v.length || 1); const sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1; stats[c.k] = { m, sd }; });
     const val = (r) => (r[sortKey] == null ? -1e9 : r[sortKey]);
     list.sort((a, b) => sortDir * (val(a) - val(b)) || b.tgt - a.tgt);
-    const rk = new Map(list.slice().sort((a, b) => b.epa - a.epa).map((r, i) => [r.name + r.team, i + 1]));
+    const rk = new Map(list.slice().sort((a, b) => b.tepa - a.tepa).map((r, i) => [r.name + r.team, i + 1]));
     $("#rtab thead").innerHTML = `<tr><th class="l">Rk</th><th class="l">Receiver</th>` + COLS.map((c) => `<th${c.main ? ' class="main"' : ""}><button type="button" class="sortb${sortKey === c.k ? " on" : ""}" data-k="${c.k}"${c.tip ? ` title="${c.tip}"` : ""}>${c.l}${sortKey === c.k ? (sortDir < 0 ? " \u2193" : " \u2191") : ""}</button></th>`).join("") + `</tr>`;
     $("#rtab tbody").innerHTML = list.length ? list.map((r) => `<tr><td class="l rk">${rk.get(r.name + r.team)}</td><td class="l nm">${esc(r.name)} <span>${esc(r.team)}${pos === "ALL" ? " " + esc(r.pos) : ""}</span></td>` + COLS.map((c) => {
       const v = r[c.k]; if (!c.heat || v == null) return `<td>${c.f(v)}</td>`;
@@ -307,7 +298,7 @@
       return `<td class="h${c.main ? " main" : ""}"><span style="background:${mix(NEUTRAL, z >= 0 ? POS : NEG, t)}">${c.f(v)}</span></td>`;
     }).join("") + `</tr>`).join("") : `<tr><td class="l" colspan="12">Nobody with ${minT}+ targets here. Try a lower minimum, all three seasons, or a broader coverage.</td></tr>`;
     $("#rtab thead").querySelectorAll(".sortb").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = -1; } renderTable(); }));
-    $("#rnote").textContent = `${list.length} ${pos === "ALL" ? "players" : pos + "s"} with ${minT}+ targets on ${ROUTES[route].label.toLowerCase()} routes against ${covLabel()}. Rank is by EPA per target. YPRR counts every route he ran against this coverage, since the data only records the route of the targeted receiver.`;
+    $("#rnote").textContent = `${list.length} ${pos === "ALL" ? "players" : pos + "s"} with ${minT}+ targets on ${ROUTES[route].label.toLowerCase()} routes against ${covLabel()}. Rank is by total EPA on these targets.`;
   }
 
   // ---------- Route by coverage grid ----------
