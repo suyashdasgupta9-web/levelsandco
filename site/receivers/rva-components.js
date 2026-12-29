@@ -19,11 +19,12 @@ window.RVA_COMPONENTS = [
       "Each target above the replacement rate is worth the league's average target value. How deep his targets were is a separate column."
     ],
     detail: [
-      ["Routes", "2026 route data isn't published yet, so routes are estimated: his offensive snap share in each game × his team's dropbacks in that game (garbage time removed). Against real 2025 route data, the estimate correlated 0.99 for WRs and 0.95 for TEs and RBs. It runs about 7% low for WRs, so WR routes are scaled up to match."],
+      ["Routes", "2026 route data isn't published yet, so routes are estimated: his offensive snap share in each game × his team's dropbacks in that game (garbage time removed). Against real 2025 route data, the estimate correlated 0.99 for WRs. It ran about 7% low, so routes are scaled up to match."],
       ["Team volume", "Routes are rescaled to a league-average passing team: routes × league dropbacks per game ÷ his team's dropbacks per game."],
-      ["Replacement level", "The 20th percentile of targets per route at his position, among players with at least 150 routes: 0.135 for WRs, 0.075 for TEs, 0.104 for RBs."],
+      ["Replacement level", "The 20th percentile of targets per route among WRs with at least 150 routes: 0.135."],
       ["Formula", "(targets per route − replacement rate) × team-neutral routes × 0.246, the league's average value per target."],
-      ["Check", "In a split-season test on 2023 to 2025 and 2026, the team-volume step cost nothing in predicting second-half EPA. The replacement step cost a little (0.42 to 0.40), which is the price of rewarding volume less."]
+      ["Weight", "Full weight. Fitting every column against the next half-season's value, Earned carried over about three times as well as Catching or YAC."],
+      ["Check", "In a split-season test on 2023 to 2025 and 2026, the team-volume step cost nothing in predicting second-half EPA."]
     ]
   },
   {
@@ -42,11 +43,26 @@ window.RVA_COMPONENTS = [
     ]
   },
   {
+    key: "big", short: "Big plays", label: "Big plays", group: "Skill",
+    simple: [
+      "Plenty of receivers can rack up catches on checkdowns and quick outs. Getting open 15 or more yards downfield, or turning a catch into 20 or more yards, again and again, is harder and rarer.",
+      "This credits how often he makes a big play on the routes he runs, above what a fringe receiver manages. It's a bonus on top of the value those plays already add in the other columns."
+    ],
+    detail: [
+      ["Big play", "A catch 15 or more air yards downfield, or any catch that gains 20 or more yards. Garbage time is left out."],
+      ["Replacement level", "The 20th percentile of big plays per route among WRs with at least 150 routes: 0.0167, about one every 60 routes."],
+      ["Formula", "(big plays per route − replacement rate) × team-neutral routes × 0.5. Routes and the team-volume factor are the same as in Targets earned."],
+      ["Why 0.5", "In the split-season test on WRs (2023 to 2025 and 2026), each extra big play per game in the first half predicted about +0.46 EPA per game in the second half, on top of every other column."],
+      ["Check", "Big plays per route repeated from one half of a season to the next at 0.47. Catch rate on deep targets alone repeated at only 0.06, so the skill is getting open deep often, not just catching once there."]
+    ]
+  },
+  {
     key: "catch", short: "Catching", label: "Catching", group: "Skill",
     simple: [
       "Did he catch the balls he should have, and the hard ones too? Every catchable ball has a chance of being caught based on its depth, location and whether the passer was hit. Catching above that adds value, and drops take it away.",
       "Bad throws he had no chance at count for nothing here. Contested catches and catches on poorly thrown balls get the most credit, because an average receiver often doesn't make them.",
-      "Drops already live inside this number, so there is no separate drop penalty."
+      "Drops already live inside this number, so there is no separate drop penalty.",
+      "It counts at one-third by default. Catching over expected barely carries over from one half of a season to the next, so a hot or cold stretch is mostly pulled back toward average."
     ],
     detail: [
       ["Catch chance", "A gradient-boosted model trained on 39,845 catchable targets from 2023 to 2025 (FTN charting), using nflverse cp, air yards, pass location, yard line, down, distance and QB hit. On 2026 catchable balls it predicts 90.3% caught against 90.2% actual."],
@@ -59,7 +75,8 @@ window.RVA_COMPONENTS = [
     key: "yac", short: "YAC", label: "Yards after catch over expected", group: "Skill",
     simple: [
       "Some yards after the catch are made by the receiver: a broken tackle, a cut, plain speed. Others are made by the play: a screen with blockers in front, a crosser with no one near him.",
-      "This credits only the after-catch yards beyond what an average receiver gains from the same catch spot. Of all the skill parts, it's the one that repeats most from game to game."
+      "This credits only the after-catch yards beyond what an average receiver gains from the same catch spot. Of the per-catch skills, it's the one that repeats most.",
+      "It counts at one-third by default, since in the split-season test it carried over at about a third of the rate of earning targets."
     ],
     detail: [
       ["Formula", "Per catch = EPA of the play − (air_epa + xyac_epa). Catches without an expected-YAC estimate (mostly catches in the end zone) count zero."],
@@ -71,7 +88,7 @@ window.RVA_COMPONENTS = [
     key: "dpi", short: "DPI drawn", label: "Pass interference drawn", group: "Luck",
     simple: [
       "Getting a defender flagged for pass interference is a receiver skill. It's often a big gain and an automatic first down, but it never shows up in his catches or yards.",
-      "This credits each interference call drawn with its value above an average throw of the same kind."
+      "This credits each interference call drawn with its value above an average throw of the same kind. It counts at one-third by default, since drawing flags barely repeats from one half of a season to the next."
     ],
     detail: [
       ["Data", "nflverse play-by-play plays with penalty_type = Defensive Pass Interference. These are recorded as no-plays with no receiver, so the receiver is read from the jersey number in the play text and matched to his team's roster (96% matched)."],
@@ -94,7 +111,7 @@ window.RVA_COMPONENTS = [
     key: "sched", short: "Schedule", label: "Schedule", group: "Context",
     simple: [
       "Catching everything against a soft secondary is easier than against a good one.",
-      "This adjusts his catching and after-catch numbers for the pass defenses he faced, based on how those defenses did against every receiver."
+      "This adjusts his catching and after-catch numbers for the pass defenses he faced, based on how those defenses did against every receiver. It counts at one-third, the same as the columns it adjusts."
     ],
     detail: [
       ["Defense rating", "Each defense's catching plus YAC over expected allowed per target, shrunk toward zero by N ÷ (N + 150), where N is targets it faced."],
