@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How PVA works | Levels and Concepts</title>
+  <meta name="description" content="How Passer Value Added is built: every adjustment, the data behind it, and its limits.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 34 26" aria-hidden="true"><rect x="2" y="17" width="20" height="4" fill="#1f4fd8"/><rect x="12" y="5" width="20" height="4" fill="#15302b"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/">Rankings</a>
+        <a href="/methodology/" aria-current="page">Method</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap prose">
+    <h1>How Passer Value Added works</h1>
+    <p>PVA starts from expected points added (EPA), the change in a drive's expected points on every play. It then asks how much of that a quarterback is responsible for, by stripping out things his receivers, his line, his situation and his opponents did.</p>
+    <p>A PVA of zero is an average quarterback in the same circumstances. Results are shown per dropback, so quarterbacks with fewer games can be compared fairly, and as a season total.</p>
+
+    <h2>The adjustments, in order</h2>
+    <ol class="steps">
+      <li><strong>Raw EPA</strong>Every dropback: passes, sacks and scrambles.</li>
+      <li><strong>Yards after catch</strong>Moves the after-catch part of each completion one-third of the way from what happened to what an average receiver gains from the same catch point. The throw itself stays fully credited.</li>
+      <li><strong>Receiver drops</strong>A charted drop is valued as the completion it should have been, at the expected yards after catch.</li>
+      <li><strong>Dropped interceptions</strong>An interception-worthy throw the defense didn't catch is charged as an interception, valued at what a turnover at that spot usually costs.</li>
+      <li><strong>Fumbles</strong>Quarterback fumbles are charged at the league rate of losing them, since recovering one is mostly luck.</li>
+      <li><strong>Erased plays and pass interference</strong>Completions wiped out by an offensive penalty and pass interference drawn are credited at two-thirds and one-third of their value.</li>
+      <li><strong>Situation baseline</strong>Subtracts what an average quarterback gains from the same starting field position and time of game. It uses where each set of downs began, so it doesn't penalize a quarterback for keeping his own offense ahead of the chains.</li>
+      <li><strong>Schedule</strong>Each game is scaled by the defense's strength, measured without that quarterback's own games. Big games against weak defenses count a little less, and big games against strong ones a little more.</li>
+      <li><strong>Line credit</strong>Credit for poor protection, and a charge for great protection. It combines pressure over expected for the quarterback's time to throw with ESPN's pass block win rate, and the size of each effect is fit on past seasons (2019 to 2025).</li>
+    </ol>
+
+    <h2>Limits</h2>
+    <p>Charting data for the latest week arrives a day or two after the games, so drops and dropped interceptions can lag the rest by a week.</p>
+    <p>Pressure for the current season is estimated from hits, sacks and time to throw until the full season's pressure data is published. A quarterback who holds the ball into sacks can get some credit he partly earned himself.</p>
+    <p>Expected yards after catch don't know whether a receiver was open, so the yards-after-catch step can't fully separate a quarterback who finds open receivers from a receiver who breaks tackles.</p>
+
+    <h2>Data and credits</h2>
+    <div class="credits">
+      <p>Play-by-play, expected points and Next Gen Stats time to throw: <a href="https://github.com/nflverse">nflverse</a>.</p>
+      <p>Drops, interception-worthy throws and pressure charting: FTN Data via nflverse, released under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+      <p>Team pass block win rate: ESPN Analytics.</p>
+      <p>PVA values on this site are released under CC BY-SA 4.0. Download the <a href="/data/pva_2026.csv">2026 table as CSV</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+</body>
+</html>
