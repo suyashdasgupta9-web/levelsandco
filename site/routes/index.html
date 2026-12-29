@@ -8,7 +8,7 @@
   <title>Draw a route | Levels and Concepts</title>
   <meta name="description" content="Draw a route on the field and see which receivers are best at it: EPA per target, catch rate over expected, air yards and more.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="stylesheet" href="/styles.css?v=22">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -44,6 +44,7 @@
       <div class="route-grid">
         <div class="field-col">
           <div class="field" id="field" aria-label="Football field. Draw a route by dragging from the line of scrimmage."></div>
+          <p class="cov-note" id="cov-note"></p>
           <div class="route-chips" id="chips" role="group" aria-label="Pick a route"></div>
         </div>
         <div class="result-col">
@@ -57,14 +58,35 @@
               <select id="mint"></select>
             </label>
           </div>
+          <div class="route-controls">
+            <div class="toggle" role="group" aria-label="Man or zone" id="mz"></div>
+            <div class="shell-chips" role="group" aria-label="Coverage shell" id="shells"></div>
+          </div>
           <div class="rtab-wrap"><table class="rtab" id="rtab"><thead></thead><tbody></tbody></table></div>
           <p class="note" id="rnote"></p>
         </div>
       </div>
     </section>
 
+    <section class="wrap sb-sec grid-sec" aria-labelledby="grid-title">
+      <div class="sec-head">
+        <h2 id="grid-title">Every route against every coverage</h2>
+        <p>EPA per target for each route and coverage, pooling every receiver at the position picked above. The small number is targets. Select a cell to see the play drawn out.</p>
+      </div>
+      <div class="grid-wrap">
+        <div class="grid-scroll" id="grid"></div>
+        <div class="art-panel">
+          <h3 id="art-title"></h3>
+          <div class="art" id="art"></div>
+          <p class="cov-note" id="art-note"></p>
+          <div class="art-stats" id="art-stats"></div>
+          <button type="button" class="tune-btn more" id="art-go">See the leaders for this</button>
+        </div>
+      </div>
+    </section>
+
     <section class="wrap">
-      <p class="note">Each route is the one charted for the targeted receiver on that pass, regular season only. Catch rate over expected (CROE) compares catches with how likely each one was given the throw's depth, location and situation. YAC over expected compares yards after the catch with what a typical receiver gains from the same catch point. EPA per target is the change in expected points on plays where he was the target. 2026 route data hasn't been published yet.</p>
+      <p class="note">Each route is the one charted for the targeted receiver on that pass, regular season only. Catch rate over expected (CROE) compares catches with how likely each one was given the throw's depth, location and situation. YAC over expected compares yards after the catch with what a typical receiver gains from the same catch point. EPA per target is the change in expected points on plays where he was the target. Coverage is the shell the defense played on that snap. YPRR (yards per route run) counts every dropback a player was on the field for as a route, which is close for receivers but overcounts tight ends and backs who stayed in to block. 2026 route and coverage data hasn't been published yet.</p>
     </section>
   </main>
 
@@ -75,6 +97,6 @@
       <p>Not affiliated with the NFL or any team.</p>
     </div>
   </footer>
-  <script src="/routes/routes.js?v=20"></script>
+  <script src="/routes/routes.js?v=22"></script>
 </body>
 </html>

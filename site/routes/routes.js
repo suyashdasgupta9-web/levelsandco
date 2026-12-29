@@ -5,8 +5,10 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function el(tag, a, p) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  const sg = (v, d) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(d);
+  function mix(a, b, t) { const h = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return `rgb(${A.map((x, i) => Math.round(x + (B[i] - x) * t)).join(",")})`; }
 
-  // Route templates in yards: x positive = toward the middle of the field, y positive = downfield.
+  // ---------- Routes (yards: x toward the middle of the field, y downfield) ----------
   const ROUTES = {
     "GO": { label: "Go", pts: [[0, 0], [0, 25]] },
     "SLANT": { label: "Slant", pts: [[0, 0], [0, 2], [7, 8]] },
@@ -24,35 +26,133 @@
   };
   const ORDER = ["GO", "POST", "CORNER", "IN/DIG", "DEEP OUT", "SLANT", "HITCH/CURL", "QUICK OUT", "SHALLOW CROSS/DRAG", "TEXAS/ANGLE", "WHEEL", "SWING", "SCREEN"];
 
+  // ---------- Coverage ----------
+  const SHELL = {
+    COVER_0: { label: "Cover 0", mz: 1, note: "Pure man with no deep safety. Usually means a blitz." },
+    COVER_1: { label: "Cover 1", mz: 1, note: "Man coverage with one safety deep in the middle." },
+    "2_MAN": { label: "2-Man", mz: 1, note: "Man underneath with two safeties splitting the deep field." },
+    COVER_2: { label: "Cover 2", mz: 2, note: "Two deep safeties split the field in half. Corners sit in the flats." },
+    COVER_3: { label: "Cover 3", mz: 2, note: "Three deep zones. Each corner takes a deep outside third." },
+    COVER_4: { label: "Cover 4", mz: 2, note: "Four deep quarters. Corners and safeties each take a quarter." },
+    COVER_6: { label: "Cover 6", mz: 2, note: "Split field: quarters on one side, Cover 2 on the other." },
+    COVER_9: { label: "Cover 9", mz: 2, note: "A rare split-field zone variation." },
+  };
+  const SHELL_ORDER = ["COVER_0", "COVER_1", "2_MAN", "COVER_2", "COVER_3", "COVER_4", "COVER_6", "COVER_9"];
+
   // ---------- Field ----------
-  const Y0 = -6, Y1 = 30, WID = 53.3;
-  let F = null; // { svg, s (px per yard), W, H, userLayer, ghost }
-  function buildField() {
-    const box = $("#field");
-    const W = Math.max(300, Math.min(620, box.clientWidth || 560));
+  const Y0 = -6, Y1 = 30, WID = 53.3, MID = WID / 2;
+  function makeField(box, { maxW = 620, small = false } = {}) {
+    const W = Math.max(240, Math.min(maxW, box.clientWidth || 520));
     const s = W / WID, H = (Y1 - Y0) * s;
     box.innerHTML = "";
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "fsvg" }, box);
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "fsvg" + (small ? " small" : "") }, box);
     const yp = (y) => H - (y - Y0) * s;
     el("rect", { x: 0, y: 0, width: W, height: H, fill: "#1a1d20" }, svg);
     for (let y = -5; y <= Y1; y += 5) {
       el("line", { x1: 0, x2: W, y1: yp(y), y2: yp(y), stroke: y === 0 ? "#3b93e6" : "#2d3137", "stroke-width": y === 0 ? 2 : 1 }, svg);
-      if (y > 0) { const t = el("text", { x: 8, y: yp(y) - 4, class: "yd" }, svg); t.textContent = y; const t2 = el("text", { x: W - 8, y: yp(y) - 4, class: "yd", "text-anchor": "end" }, svg); t2.textContent = y; }
+      if (y > 0 && !small) { const t = el("text", { x: 8, y: yp(y) - 4, class: "yd" }, svg); t.textContent = y; const t2 = el("text", { x: W - 8, y: yp(y) - 4, class: "yd", "text-anchor": "end" }, svg); t2.textContent = y; }
     }
-    for (let y = Y0; y <= Y1; y++) {
-      [WID / 2 - 3.1, WID / 2 + 3.1].forEach((hx) => el("line", { x1: hx * s - 3, x2: hx * s + 3, y1: yp(y), y2: yp(y), stroke: "#2d3137" }, svg));
-      [0.6, WID - 0.6].forEach((hx) => el("line", { x1: hx * s - 3, x2: hx * s + 3, y1: yp(y), y2: yp(y), stroke: "#262a2f" }, svg));
-    }
-    const lt = el("text", { x: W / 2, y: yp(0) + 16, class: "yd los", "text-anchor": "middle" }, svg); lt.textContent = "Line of scrimmage";
-    const ghost = el("g", {}, svg); const user = el("g", {}, svg);
-    const hint = el("text", { x: W / 2, y: yp(14), class: "hint-t", "text-anchor": "middle" }, svg); hint.textContent = "Press near the blue line and draw";
-    F = { svg, s, W, H, yp, user, ghost, hint };
-    attachDraw();
+    for (let y = Y0; y <= Y1; y++) [MID - 3.1, MID + 3.1].forEach((hx) => el("line", { x1: hx * s - 3, x2: hx * s + 3, y1: yp(y), y2: yp(y), stroke: "#2d3137" }, svg));
+    const def = el("g", {}, svg), ghost = el("g", {}, svg), user = el("g", {}, svg);
+    return { svg, s, W, H, yp, def, ghost, user, px: (x, y) => [x * s, yp(y)] };
   }
-  const toYd = (px, py) => [px / F.s, Y0 + (F.H - py) / F.s];
-  const toPx = (x, y) => [x * F.s, F.yp(y)];
+  function drawRoute(Fd, route, start, inside, cls) {
+    const [sx, sy] = start;
+    const d = ROUTES[route].pts.map(([x, y], i) => { const p = Fd.px(sx + inside * x, sy + y); return (i ? "L" : "M") + p.join(","); }).join("");
+    el("path", { d, class: cls }, Fd.ghost);
+    const pts = ROUTES[route].pts, a = pts[pts.length - 1], b = pts[pts.length - 2];
+    const A = Fd.px(sx + inside * a[0], sy + a[1]), B = Fd.px(sx + inside * b[0], sy + b[1]);
+    const ang = Math.atan2(A[1] - B[1], A[0] - B[0]);
+    el("path", { d: `M${A[0]},${A[1]} L${A[0] - 9 * Math.cos(ang - 0.5)},${A[1] - 9 * Math.sin(ang - 0.5)} M${A[0]},${A[1]} L${A[0] - 9 * Math.cos(ang + 0.5)},${A[1] - 9 * Math.sin(ang + 0.5)}`, class: cls }, Fd.ghost);
+  }
 
-  // ---------- Drawing ----------
+  // Defense art: zones as soft boxes, defenders as letters. The zone of the corner over the receiver is highlighted.
+  function drawDefense(Fd, cov, wrX) {
+    const g = Fd.def; g.innerHTML = "";
+    if (!cov || cov === "ALL") return "";
+    const left = wrX < MID;
+    const s = Fd.s;
+    const zone = (x0, x1, y0, y1, hi, label) => {
+      const [ax, ay] = Fd.px(Math.min(x0, x1), Math.max(y0, y1)); const w = Math.abs(x1 - x0) * s, h = Math.abs(y1 - y0) * s;
+      el("rect", { x: ax + 1.5, y: ay + 1.5, width: w - 3, height: h - 3, rx: 5, class: "zone" + (hi ? " hi" : "") }, g);
+      if (label && w > 34) { const t = el("text", { x: ax + w / 2, y: ay + 13, class: "zlab" + (hi ? " hi" : ""), "text-anchor": "middle" }, g); t.textContent = label; }
+    };
+    const dman = (x, y, t, hi) => {
+      const [px, py] = Fd.px(x, y);
+      el("circle", { cx: px, cy: py, r: 9, class: "dman" + (hi ? " hi" : "") }, g);
+      const tx = el("text", { x: px, y: py + 3.5, class: "dlab" + (hi ? " hi" : ""), "text-anchor": "middle" }, g); tx.textContent = t;
+    };
+    const otherX = WID - wrX;
+    const mzOnly = cov === "MAN" || cov === "ZONE";
+    if (cov === "MAN") { dman(wrX, 1.2, "C", true); return "Man: the corner lines up on him and follows him wherever he goes."; }
+    if (cov === "ZONE") {
+      zone(left ? 0 : WID - 14, left ? 14 : WID, 0, 11, true, "Corner's zone");
+      dman(wrX, 7, "C", true); return "Zone: the corner drops into an area and passes him off when he leaves it.";
+    }
+    const S = SHELL[cov];
+    const flat = (side, hi) => zone(side === "L" ? 0 : WID - 12, side === "L" ? 12 : WID, 0, 9, hi, "Flat");
+    const hooks = (n) => { const x0 = 12, x1 = WID - 12, w = (x1 - x0) / n; for (let i = 0; i < n; i++) zone(x0 + i * w, x0 + (i + 1) * w, 3, 12, false, n === 3 ? ["Hook", "Middle", "Hook"][i] : "Hook"); };
+    const LBs = (n) => { const x0 = 12, x1 = WID - 12, w = (x1 - x0) / n; for (let i = 0; i < n; i++) dman(x0 + (i + 0.5) * w, 6, "L"); };
+    const mySide = left ? "L" : "R";
+    switch (cov) {
+      case "COVER_0":
+        dman(wrX, 1.2, "C", true); dman(otherX, 1.2, "C");
+        [[MID - 6, 4], [MID + 6, 4]].forEach(([x, y]) => { dman(x, y, "L"); const [a, b] = Fd.px(x, y - 0.8); const [c, d] = Fd.px(x, -0.5); el("path", { d: `M${a},${b} L${c},${d}`, class: "blitz" }, g); });
+        break;
+      case "COVER_1":
+        zone(MID - 14, MID + 14, 13, 30, false, "Deep middle");
+        dman(wrX, 1.2, "C", true); dman(otherX, 1.2, "C"); dman(MID, 15, "S"); dman(MID, 7, "R");
+        break;
+      case "2_MAN":
+        zone(0, MID, 13, 30, left, "Deep half"); zone(MID, WID, 13, 30, !left, "Deep half");
+        dman(wrX, 1.2, "C", true); dman(otherX, 1.2, "C"); dman(MID - 10, 15, "S"); dman(MID + 10, 15, "S");
+        break;
+      case "COVER_2":
+        zone(0, MID, 12, 30, false, "Deep half"); zone(MID, WID, 12, 30, false, "Deep half");
+        flat("L", left); flat("R", !left); hooks(3);
+        dman(wrX, 4.5, "C", true); dman(otherX, 4.5, "C"); dman(MID - 11, 14, "S"); dman(MID + 11, 14, "S"); LBs(3);
+        break;
+      case "COVER_3": case "COVER_9": {
+        const t = WID / 3;
+        zone(0, t, 11, 30, left, "Deep third"); zone(t, 2 * t, 11, 30, false, "Deep third"); zone(2 * t, WID, 11, 30, !left, "Deep third");
+        flat("L", false); flat("R", false); hooks(2);
+        dman(wrX, 7, "C", true); dman(otherX, 7, "C"); dman(MID, 15, "S"); dman(left ? 13 : WID - 13, 10.5, "S"); LBs(2);
+        break;
+      }
+      case "COVER_4": {
+        const q = WID / 4;
+        for (let i = 0; i < 4; i++) zone(i * q, (i + 1) * q, 11, 30, (left && i === 0) || (!left && i === 3), "Deep quarter");
+        flat("L", false); flat("R", false); hooks(3);
+        dman(wrX, 7.5, "C", true); dman(otherX, 7.5, "C"); dman(MID - 7, 11, "S"); dman(MID + 7, 11, "S"); LBs(3);
+        break;
+      }
+      case "COVER_6": {
+        const q = WID / 4;
+        // quarters on the receiver's side, Cover 2 on the far side
+        if (left) { zone(0, q, 11, 30, true, "Quarter"); zone(q, MID, 11, 30, false, "Quarter"); zone(MID, WID, 12, 30, false, "Deep half"); flat("R", false); }
+        else { zone(3 * q, WID, 11, 30, true, "Quarter"); zone(MID, 3 * q, 11, 30, false, "Quarter"); zone(0, MID, 12, 30, false, "Deep half"); flat("L", false); }
+        hooks(3);
+        dman(wrX, 7.5, "C", true); dman(otherX, 4.5, "C"); dman(left ? MID - 7 : MID + 7, 11, "S"); dman(left ? MID + 11 : MID - 11, 14, "S"); LBs(3);
+        break;
+      }
+    }
+    return `${S.label}: ${S.note}`;
+  }
+
+  // ---------- Main field and drawing ----------
+  let F = null, wrX = WID * 0.2, lastStart = [WID * 0.2, 0], lastInside = 1;
+  function buildField() {
+    F = makeField($("#field"));
+    F.hint = el("text", { x: F.W / 2, y: F.yp(22), class: "hint-t", "text-anchor": "middle" }, F.svg); F.hint.textContent = "Press near the blue line and draw";
+    const lt = el("text", { x: F.W / 2, y: F.yp(0) + 16, class: "yd los", "text-anchor": "middle" }, F.svg); lt.textContent = "Line of scrimmage";
+    attachDraw(); redrawStatic();
+  }
+  function redrawStatic(keepUser) {
+    const note = drawDefense(F, coverage(), wrX);
+    if (coverage() !== "ALL" && F.hint) F.hint.style.display = "none";
+    $("#cov-note").textContent = note || "Pick a coverage to see it on the field.";
+    if (!keepUser) { F.ghost.innerHTML = ""; drawRoute(F, route, lastStart, lastInside, "gpath"); const [cx, cy] = F.px(lastStart[0], lastStart[1]); F.user.innerHTML = ""; el("circle", { cx, cy, r: 6, class: "wr" }, F.user); }
+  }
   let drawing = false, path = [], live = null;
   function attachDraw() {
     const svg = F.svg;
@@ -60,35 +160,25 @@
     svg.addEventListener("pointerdown", (e) => {
       e.preventDefault(); svg.setPointerCapture(e.pointerId); drawing = true; path = [pt(e)];
       F.user.innerHTML = ""; F.ghost.innerHTML = ""; F.hint.style.display = "none";
+      wrX = path[0][0] / F.s; drawDefense(F, coverage(), wrX);
       live = el("path", { d: "", class: "upath" }, F.user);
       el("circle", { cx: path[0][0], cy: path[0][1], r: 6, class: "wr" }, F.user);
     });
-    svg.addEventListener("pointermove", (e) => {
-      if (!drawing) return; const p = pt(e); const l = path[path.length - 1];
-      if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 2) return;
-      path.push(p); live.setAttribute("d", "M" + path.map((q) => q.join(",")).join("L"));
-    });
+    svg.addEventListener("pointermove", (e) => { if (!drawing) return; const p = pt(e), l = path[path.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 2) return; path.push(p); live.setAttribute("d", "M" + path.map((q) => q.join(",")).join("L")); });
     const end = () => {
       if (!drawing) return; drawing = false;
       if (path.length < 4) { F.user.innerHTML = ""; return; }
-      const yd = path.map((p) => toYd(p[0], p[1]));
+      const yd = path.map(([x, y]) => [x / F.s, Y0 + (F.H - y) / F.s]);
       const res = classify(yd);
       if (!res) { $("#match-note").textContent = "Too short to read. Try a longer route."; return; }
-      // arrowhead
-      const a = path[path.length - 1], b = path[Math.max(0, path.length - 4)];
-      const ang = Math.atan2(a[1] - b[1], a[0] - b[0]);
+      const a = path[path.length - 1], b = path[Math.max(0, path.length - 4)], ang = Math.atan2(a[1] - b[1], a[0] - b[0]);
       el("path", { d: `M${a[0]},${a[1]} L${a[0] - 11 * Math.cos(ang - 0.45)},${a[1] - 11 * Math.sin(ang - 0.45)} M${a[0]},${a[1]} L${a[0] - 11 * Math.cos(ang + 0.45)},${a[1] - 11 * Math.sin(ang + 0.45)}`, class: "upath" }, F.user);
-      showGhost(res.route, yd[0], res.inside);
+      lastStart = yd[0]; lastInside = res.inside;
+      F.ghost.innerHTML = ""; drawRoute(F, res.route, yd[0], res.inside, "gpath");
       $("#match-note").textContent = res.close ? `Closest match. It also looked a bit like ${ROUTES[res.close].label.toLowerCase()}.` : "Your route matched";
-      select(res.route, false);
+      setRoute(res.route, true);
     };
     svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
-  }
-  function showGhost(route, start, inside) {
-    F.ghost.innerHTML = "";
-    const [sx, sy] = start; const dir = inside;
-    const d = ROUTES[route].pts.map(([x, y], i) => { const p = toPx(sx + dir * x, sy + y); return (i ? "L" : "M") + p.join(","); }).join("");
-    el("path", { d, class: "gpath" }, F.ghost);
   }
 
   // ---------- Classifier ----------
@@ -98,31 +188,36 @@
     for (let k = 0; k < n; k++) { const t = (tot * k) / (n - 1); while (j < L.length - 2 && L[j + 1] < t) j++; const f = (t - L[j]) / (L[j + 1] - L[j] || 1); out.push([p[j][0] + f * (p[j + 1][0] - p[j][0]), p[j][1] + f * (p[j + 1][1] - p[j][1])]); }
     return { pts: out, len: tot };
   }
-  function heading(p) { const n = p.length, a = p[Math.floor(n * 0.7)], b = p[n - 1]; return Math.atan2(b[0] - a[0], b[1] - a[1]); }
-  function angDiff(a, b) { let d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; }
-  function shapeDist(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]); return s / a.length; }
+  const heading = (p) => { const n = p.length, a = p[Math.floor(n * 0.7)], b = p[n - 1]; return Math.atan2(b[0] - a[0], b[1] - a[1]); };
+  const angDiff = (a, b) => { let d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
+  const shapeDist = (a, b) => a.reduce((s, p, i) => s + Math.hypot(p[0] - b[i][0], p[1] - b[i][1]), 0) / a.length;
   function classify(raw) {
     const r = resample(raw, 40); if (!r || r.len < 2.5) return null;
-    const start = r.pts[0];
-    // inside is toward the middle of the field
-    const inside = start[0] < WID / 2 ? 1 : -1;
-    const P = r.pts.map(([x, y]) => [(x - start[0]) * inside, y - start[1]]);
-    const scores = [];
-    for (const k of ORDER) {
-      const t = resample(ROUTES[k].pts, 40).pts;
-      // compare in real yards, and again after scaling the template to the drawn length so depth and shape both count
-      const tl = resample(ROUTES[k].pts, 40).len; const sc = r.len / tl;
-      const ts = t.map(([x, y]) => [x * sc, y * sc]);
-      const d = 0.55 * shapeDist(P, t) + 0.45 * shapeDist(P, ts) * 1.4 + 2.2 * angDiff(heading(P), heading(t));
-      scores.push([d, k]);
-    }
-    scores.sort((a, b) => a[0] - b[0]);
-    const close = scores[1][0] - scores[0][0] < 0.6 ? scores[1][1] : null;
-    return { route: scores[0][1], inside, close };
+    const st = r.pts[0], inside = st[0] < MID ? 1 : -1;
+    const P = r.pts.map(([x, y]) => [(x - st[0]) * inside, y - st[1]]);
+    const sc = ORDER.map((k) => { const T = resample(ROUTES[k].pts, 40), k2 = r.len / T.len, ts = T.pts.map(([x, y]) => [x * k2, y * k2]); return [0.55 * shapeDist(P, T.pts) + 0.63 * shapeDist(P, ts) + 2.2 * angDiff(heading(P), heading(T.pts)), k]; }).sort((a, b) => a[0] - b[0]);
+    return { route: sc[0][1], inside, close: sc[1][0] - sc[0][0] < 0.6 ? sc[1][1] : null };
   }
 
-  // ---------- Table ----------
-  let DATA = null, route = "SLANT", season = "2023-2025", pos = "WR", minT = null, sortKey = "epa", sortDir = -1;
+  // ---------- Data and filters ----------
+  let D = null, route = "SLANT", season = "ALL", pos = "WR", mz = "ALL", shell = "ALL", minT = null, sortKey = "epa", sortDir = -1;
+  const coverage = () => (shell !== "ALL" ? shell : mz === "ALL" ? "ALL" : mz);
+  const C = {}; // column index lookup
+  function passes(r, opts = {}) {
+    if (season !== "ALL" && r[C.season] !== D.meta.seasons.indexOf(+season)) return false;
+    const sh = D.meta.shells[r[C.shell]];
+    if (shell !== "ALL" && sh !== shell) return false;
+    if (mz === "MAN" && r[C.mz] !== 1) return false;
+    if (mz === "ZONE" && r[C.mz] !== 2) return false;
+    return true;
+  }
+  function seasonIndex() { return season === "ALL" ? null : D.meta.seasons.indexOf(+season); }
+  function sumRows(rows) {
+    const a = { tgt: 0, rec: 0, yds: 0, td: 0, epa: 0, air: 0, croe: 0, cn: 0, yacoe: 0, yn: 0, fd: 0 };
+    rows.forEach((r) => { a.tgt += r[C.tgt]; a.rec += r[C.rec]; a.yds += r[C.yds]; a.td += r[C.td]; a.epa += r[C.epa]; a.air += r[C.air]; a.croe += r[C.croe]; a.cn += r[C.croe_n]; a.yacoe += r[C.yacoe]; a.yn += r[C.yacoe_n]; a.fd += r[C.fd]; });
+    return { tgt: a.tgt, rec: a.rec, yds: a.yds, td: a.td, epa: a.tgt ? a.epa / a.tgt : 0, adot: a.tgt ? a.air / a.tgt : 0, croe: a.cn ? a.croe / a.cn : 0, yacoe: a.yn ? a.yacoe / a.yn : null, fd: a.tgt ? a.fd / a.tgt : 0, ypt: a.tgt ? a.yds / a.tgt : 0, catch: a.tgt ? a.rec / a.tgt : 0 };
+  }
+
   const COLS = [
     { k: "tgt", l: "Targets", f: (v) => v },
     { k: "catch", l: "Catch %", f: (v) => Math.round(v * 100) + "%", heat: true },
@@ -132,77 +227,144 @@
     { k: "ypt", l: "Yds / tgt", f: (v) => v.toFixed(1), heat: true },
     { k: "fd", l: "1st down %", f: (v) => Math.round(v * 100) + "%", heat: true },
     { k: "td", l: "TD", f: (v) => v },
+    { k: "yprr", l: "YPRR (all routes)", f: (v) => (v == null ? "\u2013" : v.toFixed(2)), heat: true, tip: "Yards per route run on every route he ran against this coverage, not just this route" },
     { k: "epa", l: "EPA / tgt", f: (v) => sg(v, 2), heat: true, main: true },
   ];
-  function sg(v, d) { return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(d); }
-  function mix(a, b, t) { const A = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)], B = [parseInt(b.slice(1, 3), 16), parseInt(b.slice(3, 5), 16), parseInt(b.slice(5, 7), 16)]; return `rgb(${A.map((x, i) => Math.round(x + (B[i] - x) * t)).join(",")})`; }
 
   function buildControls() {
-    const seasons = [["2023-2025", "2023 to 2025"], ["2025", "2025"], ["2024", "2024"], ["2023", "2023"]];
-    $("#season").innerHTML = seasons.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === season}">${l}</button>`).join("");
-    $("#pos").innerHTML = [["WR", "WR"], ["TE", "TE"], ["RB", "RB"], ["ALL", "All"]].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === pos}">${l}</button>`).join("");
-    $("#season").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; season = b.dataset.v; minT = null; press("#season", b); renderTable(); });
-    $("#pos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; pos = b.dataset.v; minT = null; press("#pos", b); renderTable(); });
+    const tg = (id, items, cur) => { $(id).innerHTML = items.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join(""); };
+    tg("#season", [["ALL", "2023 to 2025"], ["2025", "2025"], ["2024", "2024"], ["2023", "2023"]], season);
+    tg("#pos", [["WR", "WR"], ["TE", "TE"], ["RB", "RB"], ["ALL", "All"]], pos);
+    tg("#mz", [["ALL", "All coverage"], ["MAN", "Man"], ["ZONE", "Zone"]], mz);
+    buildShellChips();
+    const on = (id, fn) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; document.querySelectorAll(id + " button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b.dataset.v); });
+    on("#season", (v) => { season = v; minT = null; renderAll(); });
+    on("#pos", (v) => { pos = v; minT = null; renderAll(); });
+    on("#mz", (v) => { mz = v; if (shell !== "ALL" && (v === "ALL" || SHELL[shell].mz !== (v === "MAN" ? 1 : 2))) shell = "ALL"; buildShellChips(); minT = null; renderAll(); redrawStatic(true); });
     $("#mint").addEventListener("change", (e) => { minT = +e.target.value; renderTable(); });
     $("#chips").innerHTML = ORDER.map((k) => `<button type="button" data-r="${k}">${ROUTES[k].label}</button>`).join("");
     $("#chips").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
-      F.user.innerHTML = ""; F.hint.style.display = "none";
-      showGhost(b.dataset.r, [WID * 0.2, 0], 1);
-      el("circle", { cx: WID * 0.2 * F.s, cy: F.yp(0), r: 6, class: "wr" }, F.user);
-      $("#match-note").textContent = "Picked from the list";
-      select(b.dataset.r, true);
+      F.hint.style.display = "none"; lastStart = [wrX, 0]; lastInside = wrX < MID ? 1 : -1;
+      $("#match-note").textContent = "Picked from the list"; setRoute(b.dataset.r); redrawStatic();
     });
   }
-  function press(sel, b) { document.querySelectorAll(sel + " button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }
-
-  function select(r) {
+  function buildShellChips() {
+    const list = SHELL_ORDER.filter((k) => mz === "ALL" || SHELL[k].mz === (mz === "MAN" ? 1 : 2));
+    $("#shells").innerHTML = `<button type="button" data-v="ALL" aria-pressed="${shell === "ALL"}">Any shell</button>` + list.map((k) => `<button type="button" data-v="${k}" aria-pressed="${shell === k}">${SHELL[k].label}</button>`).join("");
+    $("#shells").onclick = (e) => {
+      const b = e.target.closest("button"); if (!b) return; shell = b.dataset.v;
+      if (shell !== "ALL") { mz = SHELL[shell].mz === 1 ? "MAN" : "ZONE"; document.querySelectorAll("#mz button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === mz))); }
+      buildShellChips(); minT = null; renderAll(); redrawStatic(true);
+    };
+  }
+  function setRoute(r) {
     route = r; minT = null;
     $("#route-name").textContent = ROUTES[r].label;
     document.querySelectorAll("#chips button").forEach((b) => b.classList.toggle("on", b.dataset.r === r));
-    renderTable();
+    renderTable(); renderGrid();
   }
+  function covLabel() { const c = coverage(); return c === "ALL" ? "all coverage" : c === "MAN" ? "man" : c === "ZONE" ? "zone" : SHELL[c].label; }
 
   function renderTable() {
-    const R = DATA.routes[route] && DATA.routes[route][season];
-    if (!R) { $("#rtab tbody").innerHTML = ""; return; }
-    const base = R.min_tgt;
-    const opts = [base, base * 2, base * 3, base * 5, base * 8];
-    const count = (m) => R.players.filter((p) => (pos === "ALL" || p.pos === pos) && p.tgt >= m).length;
-    if (minT == null || !opts.includes(minT)) {
-      // pick the highest minimum that still leaves a useful list
-      minT = opts.slice().reverse().find((m) => count(m) >= 20) || opts.slice().reverse().find((m) => count(m) >= 8) || base;
-    }
-    $("#mint").innerHTML = opts.map((v) => `<option value="${v}"${v === minT ? " selected" : ""}>${v}+</option>`).join("");
-    const L = R.league;
-    $("#league").innerHTML = [
-      ["Targets", L.tgt.toLocaleString()], ["Catch %", Math.round(L.catch * 100) + "%"], ["Air yds / tgt", L.adot.toFixed(1)], ["Yds / tgt", L.ypt.toFixed(1)], ["EPA / tgt", sg(L.epa, 2)],
-    ].map(([l, v]) => `<div><b>${v}</b><span>${l}, all players</span></div>`).join("");
-    let rows = R.players.filter((p) => (pos === "ALL" || p.pos === pos) && p.tgt >= minT).map((p) => ({ ...p, catch: p.rec / p.tgt }));
-    const stats = {};
-    COLS.filter((c) => c.heat).forEach((c) => {
-      const v = rows.map((r) => r[c.k]).filter((x) => x != null);
-      const m = v.reduce((a, b) => a + b, 0) / (v.length || 1), sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1;
-      stats[c.k] = { m, sd };
+    const ri = D.meta.routes.indexOf(route);
+    const rows = D.rows.filter((r) => r[C.route] === ri && passes(r));
+    const L = sumRows(rows);
+    $("#league").innerHTML = [["Targets", L.tgt.toLocaleString()], ["Catch %", Math.round(L.catch * 100) + "%"], ["Air yds / tgt", L.adot.toFixed(1)], ["Yds / tgt", L.ypt.toFixed(1)], ["EPA / tgt", sg(L.epa, 2)]]
+      .map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join("") + `<p class="lg-note">Everyone running this route against ${covLabel()}</p>`;
+    // per player
+    const by = new Map(); rows.forEach((r) => { const k = r[C.p]; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+    // routes run (all routes) under the same filters
+    const rrMap = new Map();
+    D.rr.forEach((r) => {
+      if (season !== "ALL" && r[1] !== D.meta.seasons.indexOf(+season)) return;
+      const sh = D.meta.shells[r[2]];
+      if (shell !== "ALL" && sh !== shell) return;
+      if (mz === "MAN" && r[3] !== 1) return; if (mz === "ZONE" && r[3] !== 2) return;
+      const a = rrMap.get(r[0]) || [0, 0]; a[0] += r[4]; a[1] += r[5]; rrMap.set(r[0], a);
     });
-    rows.sort((a, b) => sortDir * (((a[sortKey] ?? -1e9) > (b[sortKey] ?? -1e9)) ? 1 : ((a[sortKey] ?? -1e9) < (b[sortKey] ?? -1e9)) ? -1 : 0));
-    const rankBy = rows.slice().sort((a, b) => b.epa - a.epa); const rk = new Map(rankBy.map((r, i) => [r.name + r.team, i + 1]));
-    $("#rtab thead").innerHTML = `<tr><th class="l">Rk</th><th class="l">Receiver</th>` + COLS.map((c) => `<th${c.main ? ' class="main"' : ""}><button type="button" class="sortb${sortKey === c.k ? " on" : ""}" data-k="${c.k}" ${c.tip ? `title="${c.tip}"` : ""}>${c.l}${sortKey === c.k ? (sortDir < 0 ? " \u2193" : " \u2191") : ""}</button></th>`).join("") + `</tr>`;
-    $("#rtab tbody").innerHTML = rows.length ? rows.map((r) => `<tr><td class="l rk">${rk.get(r.name + r.team)}</td><td class="l nm">${esc(r.name)} <span>${esc(r.team)}${pos === "ALL" ? " " + esc(r.pos) : ""}</span></td>` + COLS.map((c) => {
+    const si = seasonIndex();
+    let list = [...by.entries()].map(([p, rs]) => {
+      const P = D.players[p]; const a = sumRows(rs); const rr = rrMap.get(p);
+      const team = si == null ? (P[2].filter(Boolean).slice(-1)[0] || "") : P[2][si];
+      return { name: P[0], pos: P[1], team, ...a, yprr: rr && rr[0] >= 20 ? rr[1] / rr[0] : null };
+    }).filter((r) => pos === "ALL" || r.pos === pos);
+    const base = season === "ALL" ? 8 : 4;
+    const opts = [Math.max(2, Math.round(base / 2)), base, base * 2, base * 3, base * 5];
+    const count = (m) => list.filter((r) => r.tgt >= m).length;
+    if (minT == null || !opts.includes(minT)) minT = opts.slice().reverse().find((m) => count(m) >= 20) || opts.slice().reverse().find((m) => count(m) >= 8) || opts[0];
+    $("#mint").innerHTML = opts.map((v) => `<option value="${v}"${v === minT ? " selected" : ""}>${v}+</option>`).join("");
+    list = list.filter((r) => r.tgt >= minT);
+    const stats = {};
+    COLS.filter((c) => c.heat).forEach((c) => { const v = list.map((r) => r[c.k]).filter((x) => x != null); const m = v.reduce((a, b) => a + b, 0) / (v.length || 1); const sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1; stats[c.k] = { m, sd }; });
+    const val = (r) => (r[sortKey] == null ? -1e9 : r[sortKey]);
+    list.sort((a, b) => sortDir * (val(a) - val(b)) || b.tgt - a.tgt);
+    const rk = new Map(list.slice().sort((a, b) => b.epa - a.epa).map((r, i) => [r.name + r.team, i + 1]));
+    $("#rtab thead").innerHTML = `<tr><th class="l">Rk</th><th class="l">Receiver</th>` + COLS.map((c) => `<th${c.main ? ' class="main"' : ""}><button type="button" class="sortb${sortKey === c.k ? " on" : ""}" data-k="${c.k}"${c.tip ? ` title="${c.tip}"` : ""}>${c.l}${sortKey === c.k ? (sortDir < 0 ? " \u2193" : " \u2191") : ""}</button></th>`).join("") + `</tr>`;
+    $("#rtab tbody").innerHTML = list.length ? list.map((r) => `<tr><td class="l rk">${rk.get(r.name + r.team)}</td><td class="l nm">${esc(r.name)} <span>${esc(r.team)}${pos === "ALL" ? " " + esc(r.pos) : ""}</span></td>` + COLS.map((c) => {
       const v = r[c.k]; if (!c.heat || v == null) return `<td>${c.f(v)}</td>`;
-      const z = (v - stats[c.k].m) / stats[c.k].sd; const t = Math.min(Math.abs(z) / 2.2, 1) ** 1.15 * (c.main ? 0.85 : 0.6);
+      const z = (v - stats[c.k].m) / stats[c.k].sd, t = Math.min(Math.abs(z) / 2.2, 1) ** 1.15 * (c.main ? 0.85 : 0.6);
       return `<td class="h${c.main ? " main" : ""}"><span style="background:${mix(NEUTRAL, z >= 0 ? POS : NEG, t)}">${c.f(v)}</span></td>`;
-    }).join("") + `</tr>`).join("") : `<tr><td class="l" colspan="11">No ${pos === "ALL" ? "players" : pos + "s"} with ${minT}+ targets on this route in ${season === "2023-2025" ? "2023 to 2025" : season}. Try a lower minimum, more seasons, or another position.</td></tr>`;
+    }).join("") + `</tr>`).join("") : `<tr><td class="l" colspan="12">Nobody with ${minT}+ targets here. Try a lower minimum, all three seasons, or a broader coverage.</td></tr>`;
     $("#rtab thead").querySelectorAll(".sortb").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = -1; } renderTable(); }));
-    $("#rnote").textContent = `${rows.length} ${pos === "ALL" ? "players" : pos + "s"} with ${minT}+ targets on ${ROUTES[route].label.toLowerCase()} routes. Rank is by EPA per target. Small samples swing a lot, so raise the minimum to see who holds up.`;
+    $("#rnote").textContent = `${list.length} ${pos === "ALL" ? "players" : pos + "s"} with ${minT}+ targets on ${ROUTES[route].label.toLowerCase()} routes against ${covLabel()}. Rank is by EPA per target. YPRR counts every route he ran against this coverage, since the data only records the route of the targeted receiver.`;
   }
 
-  fetch("/data/routes.json").then((r) => r.json()).then((d) => {
-    DATA = d;
-    let n = 0; Object.values(d.routes).forEach((v) => (n += v["2023-2025"] ? v["2023-2025"].league.tgt : 0));
-    $("#m-tgt").textContent = n.toLocaleString();
-    buildField(); buildControls(); select("SLANT");
-    showGhost("SLANT", [WID * 0.2, 0], 1);
-    let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { const g = F && F.ghost.innerHTML; buildField(); }, 200); });
+  // ---------- Route by coverage grid ----------
+  const GCOLS = [["MAN", "Man"], ["ZONE", "Zone"], ...SHELL_ORDER.map((k) => [k, SHELL[k].label])];
+  let gsel = null;
+  function cellRows(ri, ck) {
+    const si = seasonIndex();
+    return D.rows.filter((r) => r[C.route] === ri && (si == null || r[C.season] === si) &&
+      (ck === "MAN" ? r[C.mz] === 1 : ck === "ZONE" ? r[C.mz] === 2 : D.meta.shells[r[C.shell]] === ck) &&
+      (pos === "ALL" || D.players[r[C.p]][1] === pos));
+  }
+  function renderGrid() {
+    const cells = ORDER.map((rk) => GCOLS.map(([ck]) => sumRows(cellRows(D.meta.routes.indexOf(rk), ck))));
+    const all = cells.flat().filter((c) => c.tgt >= 30).map((c) => c.epa);
+    const m = all.reduce((a, b) => a + b, 0) / all.length, sd = Math.sqrt(all.reduce((a, b) => a + (b - m) ** 2, 0) / all.length) || 1;
+    $("#grid").innerHTML = `<table class="cgrid2"><thead><tr><th class="l">Route</th>${GCOLS.map(([, l], j) => `<th${j === 2 ? ' class="gap"' : ""}>${l}</th>`).join("")}</tr></thead><tbody>` +
+      ORDER.map((rk, i) => `<tr${rk === route ? ' class="cur"' : ""}><td class="l">${ROUTES[rk].label}</td>` + GCOLS.map(([ck], j) => {
+        const c = cells[i][j];
+        if (c.tgt < 15) return `<td class="na${j === 2 ? " gap" : ""}" data-r="${rk}" data-c="${ck}"><span>\u2013</span></td>`;
+        const z = (c.epa - m) / sd, t = Math.min(Math.abs(z) / 2.2, 1) ** 1.1 * 0.8;
+        const on = gsel && gsel[0] === rk && gsel[1] === ck;
+        return `<td class="${j === 2 ? "gap" : ""}${on ? " on" : ""}" data-r="${rk}" data-c="${ck}"><span style="background:${mix(NEUTRAL, z >= 0 ? POS : NEG, t)}">${sg(c.epa, 2)}<small>${c.tgt}</small></span></td>`;
+      }).join("") + `</tr>`).join("") + `</tbody></table>`;
+    $("#grid").querySelectorAll("td[data-r]").forEach((td) => td.addEventListener("click", () => { gsel = [td.dataset.r, td.dataset.c]; renderGrid(); renderArt(); }));
+    if (!gsel) { gsel = [route, "COVER_3"]; renderArt(); }
+  }
+  let A = null;
+  function renderArt() {
+    const [rk, ck] = gsel;
+    A = makeField($("#art"), { maxW: 380, small: true });
+    const x = WID * 0.18;
+    const note = drawDefense(A, ck, x);
+    drawRoute(A, rk, [x, 0], 1, "gpath solid");
+    const [cx, cy] = A.px(x, 0); el("circle", { cx, cy, r: 5, class: "wr" }, A.ghost);
+    const c = sumRows(cellRows(D.meta.routes.indexOf(rk), ck)), base = sumRows(cellRows(D.meta.routes.indexOf(rk), "MAN").concat(cellRows(D.meta.routes.indexOf(rk), "ZONE")));
+    const lab = ck === "MAN" ? "man" : ck === "ZONE" ? "zone" : SHELL[ck].label;
+    $("#art-title").textContent = `${ROUTES[rk].label} against ${lab}`;
+    $("#art-stats").innerHTML = c.tgt < 15 ? `<p>Too few targets to say much (${c.tgt}).</p>` :
+      `<div><b>${sg(c.epa, 2)}</b><span>EPA per target (${sg(c.epa - base.epa, 2)} vs this route overall)</span></div>` +
+      `<div><b>${Math.round(c.catch * 100)}%</b><span>catch rate (${Math.round(base.catch * 100)}% overall)</span></div>` +
+      `<div><b>${c.ypt.toFixed(1)}</b><span>yards per target (${base.ypt.toFixed(1)} overall)</span></div>` +
+      `<div><b>${c.tgt.toLocaleString()}</b><span>targets</span></div>`;
+    $("#art-note").textContent = ck === "MAN" ? "Man: a corner follows the receiver." : ck === "ZONE" ? "Zone: defenders cover areas and pass receivers off." : note;
+    $("#art-go").onclick = () => {
+      shell = ck === "MAN" || ck === "ZONE" ? "ALL" : ck; mz = ck === "MAN" || (SHELL[ck] && SHELL[ck].mz === 1) ? "MAN" : "ZONE";
+      document.querySelectorAll("#mz button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === mz)));
+      buildShellChips(); lastStart = [wrX, 0]; lastInside = wrX < MID ? 1 : -1; setRoute(rk); redrawStatic();
+      $("#field").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  }
+
+  function renderAll() { renderTable(); renderGrid(); }
+
+  fetch("/data/routes2.json").then((r) => r.json()).then((d) => {
+    D = d; d.meta.cols.forEach((c, i) => (C[c === "p" ? "p" : c] = i)); C.croe_n = d.meta.cols.indexOf("croe_n"); C.yacoe_n = d.meta.cols.indexOf("yacoe_n");
+    $("#m-tgt").textContent = d.rows.reduce((s, r) => s + r[C.tgt], 0).toLocaleString();
+    buildControls(); buildField(); setRoute("SLANT");
+    let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { buildField(); renderArt(); }, 200); });
   });
 })();
