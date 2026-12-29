@@ -18,7 +18,7 @@
   }
 
   const SETS = [
-    { key: "win", label: "Win %", long: "Top 8 in win %" },
+    { key: "mkt", label: "Vegas point spread", long: "Top 8 in Vegas point spread" },
     { key: "net", label: "Net EPA per play", long: "Top 8 in net EPA per play" },
     { key: "def", label: "Defense ANY/A allowed", long: "Top 8 in defense ANY/A allowed" },
   ];
@@ -77,11 +77,11 @@
     const away = (p, q, k) => ({ x: p.x + (p.x - q.x) * k, y: p.y + (p.y - q.y) * k });
     const center = { x: (C[0].x + C[1].x + C[2].x) / 3, y: (C[0].y + C[1].y + C[2].y) / 3 };
     const A = {
-      "win|net|def": center,
-      "win|net": away(mid(C[0], C[1]), C[2], 0.62),
-      "win|def": away(mid(C[0], C[2]), C[1], 0.36),
+      "mkt|net|def": center,
+      "mkt|net": away(mid(C[0], C[1]), C[2], 0.62),
+      "mkt|def": away(mid(C[0], C[2]), C[1], 0.36),
       "net|def": away(mid(C[1], C[2]), C[0], 0.36),
-      win: away(C[0], center, 0.72),
+      mkt: away(C[0], center, 0.72),
       net: away(C[1], center, 0.72),
       def: away(C[2], center, 0.72),
     };
@@ -90,7 +90,7 @@
     const chipW = narrow ? 40 : 52, chipH = narrow ? 22 : 26, gap = 6;
     Object.entries(groups).forEach(([k, list]) => {
       list.sort((a, b) => a.net - b.net);
-      const core = k === "win|net|def";
+      const core = k === "mkt|net|def";
       const cols = Math.min(list.length, 2);
       const rows = Math.ceil(list.length / cols);
       const p = A[k];
@@ -103,23 +103,29 @@
         el("rect", { x, y, width: chipW, height: chipH, rx: 2, fill: core ? POS : "#23262b", stroke: core ? POS : "#3a3e45" }, g);
         const tx = el("text", { x: x + chipW / 2, y: y + chipH / 2 + 4.5, "text-anchor": "middle", class: "chip-t" }, g);
         tx.textContent = t.team;
-        hover(g, `<b>${esc(t.team)}</b> ${t.rec}<br>Win % ${ord(t.win)}<br>Net EPA/play ${ord(t.net)} (${t.net_epa >= 0 ? "+" : ""}${t.net_epa.toFixed(3)})<br>Defense ANY/A allowed ${ord(t.deff)} (${t.def_anya.toFixed(2)})`);
+        hover(g, `<b>${esc(t.team)}</b> ${t.rec}<br>Vegas spread ${ord(t.mkt)} (favored by ${t.spread.toFixed(1)} on average)<br>Net EPA/play ${ord(t.net)} (${t.net_epa >= 0 ? "+" : ""}${t.net_epa.toFixed(3)})<br>Defense ANY/A allowed ${ord(t.deff)} (${t.def_anya.toFixed(2)})`);
       });
     });
     // side list: near misses
-    const near = d.teams.filter((t) => t.sets.length < 3).map((t) => ({ ...t, worst: Math.max(t.win, t.net, t.deff) })).sort((a, b) => a.worst - b.worst).slice(0, 6);
-    $("#venn-side").innerHTML = `<h3>Closest to the middle</h3><p class="sub">Teams missing at least one circle, by their weakest rank.</p><table class="mini"><thead><tr><th class="l">Team</th><th>Win %</th><th>Net EPA</th><th>Def ANY/A</th></tr></thead><tbody>` +
-      near.map((t) => `<tr><td class="l">${esc(t.team)} <span>${t.rec}</span></td>${[t.win, t.net, t.deff].map((v) => `<td class="${v <= d.meta.n ? "in" : "out"}">${ord(v)}</td>`).join("")}</tr>`).join("") +
+    const near = d.teams.filter((t) => t.sets.length < 3).map((t) => ({ ...t, worst: Math.max(t.mkt, t.net, t.deff) })).sort((a, b) => a.worst - b.worst).slice(0, 6);
+    $("#venn-side").innerHTML = `<h3>Closest to the middle</h3><p class="sub">Teams missing at least one circle, by their weakest rank.</p><table class="mini"><thead><tr><th class="l">Team</th><th>Vegas</th><th>Net EPA</th><th>Def ANY/A</th></tr></thead><tbody>` +
+      near.map((t) => `<tr><td class="l">${esc(t.team)} <span>${t.rec}</span></td>${[t.mkt, t.net, t.deff].map((v) => `<td class="${v <= d.meta.n ? "in" : "out"}">${ord(v)}</td>`).join("")}</tr>`).join("") +
       `</tbody></table>`;
   }
 
   // ---------- Predictor chart ----------
+  let predAll = false, predData = null;
+  document.addEventListener("click", (e) => { if (e.target.id === "pred-more") { predAll = !predAll; pred(predData); } });
   function pred(d) {
+    predData = d;
     const box = $("#pred");
     const W = Math.max(320, box.clientWidth || 900);
     const narrow = W < 640;
-    const rowH = 24, top = 26, labW = narrow ? 168 : 230, rightW = narrow ? 34 : 170;
-    const list = d.metrics.slice().sort((a, b) => b.avg_pct - a.avg_pct);
+    const rowH = 24, top = 26, labW = narrow ? 168 : 270, rightW = narrow ? 34 : 170;
+    const all = d.metrics.slice().sort((a, b) => b.avg_pct - a.avg_pct);
+    const list = predAll ? all : all.slice(0, 25);
+    const btn = $("#pred-more");
+    btn.textContent = predAll ? "Show top 25" : `Show all ${all.length} stats`;
     const H = top + list.length * rowH + 30;
     const x0 = labW, x1 = W - rightW;
     const xs = (v) => x0 + ((v - 0.3) / (0.8 - 0.3)) * (x1 - x0);
@@ -132,18 +138,18 @@
       const t = el("text", { x: xs(v), y: H - 8, "text-anchor": "middle", class: "ax" }, s); t.textContent = Math.round(v * 100);
     });
     const rt = el("text", { x: xs(0.5), y: 12, "text-anchor": "middle", class: "ax" }, s); rt.textContent = "Random";
-    const PICK = new Set(["win", "net_epa", "def_anya"]);
+    const PICK = new Set(["mkt_spread", "net_epa", "def_anya"]);
     list.forEach((m, i) => {
       const y = top + i * rowH + rowH / 2;
       const pick = PICK.has(m.key);
       const g = el("g", { class: "prow" }, s);
       el("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent" }, g);
-      const t = el("text", { x: labW - 12, y: y + 4, "text-anchor": "end", class: "plbl" + (pick ? " pick" : "") }, g); t.textContent = m.key === "def_anya" ? "Defense ANY/A allowed" : m.label;
+      const t = el("text", { x: labW - 12, y: y + 4, "text-anchor": "end", class: "plbl" + (pick ? " pick" : "") }, g); t.textContent = narrow ? (m.label.startsWith("Defense ") ? m.label.replace(" allowed", "") : m.label).replace("Defense ", "Def ").replace("Offense ", "Off ").replace(", opponent adjusted", ", opp adj").replace(" (avg)", "") : m.label;
       el("line", { x1: xs(0.5), x2: xs(m.avg_pct), y1: y, y2: y, stroke: pick ? POS : "#4a4f57", "stroke-width": 2 }, g);
       el("circle", { cx: xs(m.avg_pct), cy: y, r: pick ? 5.5 : 4, fill: pick ? POS : T2, stroke: BG, "stroke-width": 2 }, g);
       const v = el("text", { x: xs(m.avg_pct) + (m.avg_pct >= 0.5 ? 10 : -10), y: y + 4, "text-anchor": m.avg_pct >= 0.5 ? "start" : "end", class: "pval" }, g); v.textContent = Math.round(m.avg_pct * 100);
       if (!narrow) { const r = el("text", { x: W - 2, y: y + 4, "text-anchor": "end", class: "ax" }, g); r.textContent = `best playoff team ${m.best} of 26`; }
-      hover(g, `<b>${esc(m.key === "def_anya" ? "Defense ANY/A allowed" : m.label)}</b><br>Champion's average percentile among playoff teams: ${Math.round(m.avg_pct * 100)}<br>Champion was the best playoff team ${m.best} times and top 3 ${m.top3} times<br>Top 10 in the league ${m.top10} of 26 times`);
+      hover(g, `<b>${esc(m.label)}</b><br>Score ${Math.round(m.avg_pct * 100)}<br>Champion was the best playoff team ${m.best} times and top 3 ${m.top3} times<br>Champion was top 10 in the league ${m.top10} of 26 times`);
     });
   }
 
@@ -152,12 +158,12 @@
     const N = d.meta.n;
     const cell = (v, lab) => `<td class="${v <= N ? "in" : "out"}" style="--a:${v <= N ? 1 - (v - 1) / (N * 1.6) : 0}" data-tip="${lab}: ${ord(v)} in the league">${v}</td>`;
     const rows = d.champs.slice().reverse().map((c) => {
-      const all = c.win <= N && c.net <= N && c.deff <= N;
+      const all = c.mkt <= N && c.net <= N && c.deff <= N;
       return `<tr><td class="l yr">${c.season}</td><td class="l tm">${esc(c.team)} <span>${c.rec}</span></td>` +
-        cell(c.win, "Win %") + cell(c.net, "Net EPA per play") + cell(c.deff, "Defense ANY/A allowed") +
+        cell(c.mkt, "Vegas point spread") + cell(c.net, "Net EPA per play") + cell(c.deff, "Defense ANY/A allowed") +
         `<td class="fit">${all ? "All three" : ""}</td></tr>`;
     }).join("");
-    $("#champs").innerHTML = `<table class="cgrid"><thead><tr><th class="l">Season</th><th class="l">Champion</th><th>Win %</th><th>Net EPA</th><th>Def ANY/A</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    $("#champs").innerHTML = `<table class="cgrid"><thead><tr><th class="l">Season</th><th class="l">Champion</th><th>Vegas</th><th>Net EPA</th><th>Def ANY/A</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
     document.querySelectorAll("#champs td[data-tip]").forEach((td) => hover(td, esc(td.dataset.tip)));
   }
 })();
