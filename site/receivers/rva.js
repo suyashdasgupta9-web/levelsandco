@@ -7,7 +7,7 @@
     ["Ref", "For comparison"],
     ["Volume", "Earning the ball"],
     ["Skill", "Making plays"],
-    ["Luck", "Luck and officiating"],
+    ["Luck", "Ball security and flags"],
     ["Context", "Context"],
   ];
   const POS = "#3b93e6", NEG = "#e46f3a", NEUTRAL = "#202327", DOT = "#4a4f57", INK = "#eceae4", RULE = "#2d3137", MUTE = "#70757d", PAPER = "#1c1e22";
@@ -16,8 +16,8 @@
   // Slider scales. Thirds components sit on the raw scale (1 = full value) and start at the model's share.
   const QUART = { stops: [0, 0.25, 0.5, 0.75, 1], labels: ["0", "¼", "½", "¾", "1"], out: ["0", "0.25", "0.5", "0.75", "1"], model: 4 };
   const THIRDS = { stops: [0, 1 / 3, 2 / 3, 1], labels: ["0", "1/3", "2/3", "1"], out: ["0", "1/3", "2/3", "1"] };
-  const SCALE = { int: { ...THIRDS, model: 1 }, dep: { ...THIRDS, model: 2 }, dpi: { ...THIRDS, model: 1 } };
-  const NOTE = { int: "Share of the interception's extra cost he keeps.", dep: "Share of the depth value he gets credit for.", dpi: "Share of the full value. Drawing flags barely repeats, so most of it is treated as luck." };
+  const SCALE = { int: { ...THIRDS, model: 1 }, dep: { ...THIRDS, model: 2 }, dpi: { ...THIRDS, model: 1 }, bigyac: { ...THIRDS, model: 1 } };
+  const NOTE = { int: "Share of the interception's extra cost he keeps.", dep: "Share of the depth value he gets credit for.", dpi: "Share of the full value. Drawing flags barely repeats, so most of it is treated as luck.", bigyac: "Share of the full value. YAC over expected carries more of the after-catch credit." };
   const scaleOf = (k) => SCALE[k] || { ...THIRDS, model: 3 };
 
   let all = [], rows = [], FLOOR = 10;
@@ -180,7 +180,13 @@
     const lo = Math.min(0, ...pvs), hi = Math.max(0, ...pvs);
     const at = (v) => ((v - lo) / (hi - lo || 1)) * 100;
     const bar = (v) => `<span class="bar" style="--z:${at(0)}%"><i class="${v < 0 ? "neg" : ""}" style="left:${at(Math.min(0, v))}%;width:${Math.abs(at(v) - at(0))}%"></i></span>`;
+    const tierOn = sortKey === "pva" && sortDir === -1;
+    const tiers = tierOn ? tierMap() : null;
+    const ncol = 5 + COMPS.length;
+    let lastTier = 0;
     $("#board tbody").innerHTML = sorted.map((r) => {
+      let sep = "";
+      if (tierOn) { const tr_ = tiers.get(r.id); if (tr_ !== lastTier) { sep = `<tr class="tier-row"><td colspan="${ncol}"><span>Tier ${tr_}</span></td></tr>`; lastTier = tr_; } }
       const rk = curRank.get(r.id);
       const ch = modelRank.get(r.id) - rk;
       const chg = ch > 0 ? `<span class="chg up" title="Up ${ch} from the model's ranking">\u25B2${ch}</span>` : ch < 0 ? `<span class="chg down" title="Down ${-ch} from the model's ranking">\u25BC${-ch}</span>` : "";
@@ -192,7 +198,7 @@
         const x = value(r, c.key);
         return `<td class="heat${first ? " gap" : ""}"><span style="background:${heat(x, stats[c.key], 0.72 * damp(c.key))}">${sign(x, d)}</span></td>`;
       }).join("");
-      return `<tr data-qb="${esc(r.id)}" tabindex="0">` +
+      return sep + `<tr data-qb="${esc(r.id)}" tabindex="0">` +
         `<td class="s1 sticky">${rk}</td>` +
         `<td class="s2 sticky left"><span class="qb">${esc(r.name)}</span><span class="tm">${esc(r.team)}${pos === "ALL" ? " " + esc(r.pos) : ""}</span>${chg}</td>` +
         `<td class="pva-cell"><div class="pv"><span class="num" style="background:${heat(pv, stats.pva, 0.85)}">${sign(pv, d)}</span>${bar(pv)}</div></td>` +
@@ -203,6 +209,21 @@
       const th = document.querySelector(`#board-head th[data-col="${c.key}"]`);
       if (th) th.style.opacity = w[c.key] === 0 ? 0.45 : 1;
     });
+  }
+
+  // ---------- Tiers ----------
+  // A new tier starts when a player sits more than one combined standard error below the tier's leader.
+  // Standard errors come from game-to-game variation at the model's weights, scaled to the current view.
+  const Z = 1;
+  const seOf = (r) => (r.se || 0) * (view === "tgt" ? 1 / r.tgt : view === "p17" ? 17 / Math.max(r.games, FLOOR) : 1);
+  function tierMap() {
+    const s = rows.slice().sort((a, b) => value(b, "pva") - value(a, "pva"));
+    const m = new Map(); let tier = 0, lead = null;
+    s.forEach((r) => {
+      if (!lead || value(lead, "pva") - value(r, "pva") > Z * Math.hypot(seOf(lead), seOf(r))) { tier++; lead = r; }
+      m.set(r.id, tier);
+    });
+    return m;
   }
 
   // ---------- Callouts ----------
@@ -374,12 +395,12 @@
     if (!r) return;
     const d = dec();
     const rk = rankMap("pva", w).get(r.id), rawRk = rankMap("raw", w).get(r.id);
-    $("#qb-team").textContent = `${r.team} ${r.pos}`;
+    $("#qb-team").textContent = `${r.team} WR, ${season}, ${r.tgt} targets in ${r.games} games`;
     $("#qb-title").textContent = r.name;
     $("#qb-summary").innerHTML =
       `<div><b>${sign(value(r, "pva"), d)}</b><span>RVA ${viewWord()}</span></div>` +
       (rk ? `<div><b>${ordinal(rk)}</b><span>of ${rows.length} ${posWord()} (raw EPA ${ordinal(rawRk)})</span></div>` : "") +
-      `<div><b>${r.tgt}</b><span>targets in ${r.games} games</span></div>`;
+      `<div><b>Tier ${tierMap().get(r.id) || "\u2013"}</b><span>\u00b1${seOf(r).toFixed(1)} standard error</span></div>`;
     // Waterfall from zero through the building blocks
     let run = 0;
     const segs = SUM.map((c) => { const v = value(r, c.key); const a = run; run += v; return { key: c.key, label: c.label, v, a, b: run, off: w[c.key] === 0 }; });
@@ -428,23 +449,26 @@
     $("#qb-line").innerHTML = `<table class="line-inputs"><tbody>
       <tr><td>Catches, yards, touchdowns<small>On the targets counted here, garbage time left out</small></td><td>${r.rec}, ${r.yds.toLocaleString()}, ${r.td}</td></tr>
       <tr><td>Estimated routes<small>Snap share in each game × team dropbacks, garbage time out</small></td><td>${f.routes}</td></tr>
-      <tr><td>Targets per route<small>WR replacement level is ${f.rep != null ? f.rep.toFixed(3) : "\u2013"}</small></td><td>${f.tprr != null ? f.tprr.toFixed(3) : "\u2013"}</td></tr>
+      <tr><td>Targets per route<small>WR replacement level is ${META.rep.toFixed(3)}</small></td><td>${f.tprr != null ? f.tprr.toFixed(3) : "\u2013"}</td></tr>
+      <tr><td>Target competition<small>Teammates' previous-season targets per route above replacement, per route he ran (WR average ${META.comp_mean.toFixed(3)})</small></td><td>${f.comp != null ? f.comp.toFixed(3) : "\u2013"}</td></tr>
       <tr><td>Team pass volume factor<small>Above 1 means his team throws less than average, so his volume is scaled up</small></td><td>${f.nf != null ? f.nf.toFixed(2) : "\u2013"}</td></tr>
-      <tr><td>Big plays<small>Catches 15+ air yards or gains of 20+, per game against a replacement rate of 0.29</small></td><td>${f.big_n} (${(f.big_n / r.games).toFixed(2)} a game)</td></tr>
-      <tr><td>Average depth of target<small>Air yards per target, and the average value of his targets (league 0.246)</small></td><td>${f.adot != null ? f.adot.toFixed(1) : "\u2013"} yds, ${f.vpt != null ? f.vpt.toFixed(3) : "\u2013"}</td></tr>
-      <tr><td>Catch chance on catchable balls<small>Average from the catchable-ball model</small></td><td>${pct(f.cp)}</td></tr>
-      <tr><td>Drops<small>FTN charting, through Week 15</small></td><td>${f.drops}</td></tr>
+      <tr><td>Deep catches<small>Catches 15+ air yards, not counting created catches; replacement is ${META.rep_deep.toFixed(2)} a game</small></td><td>${f.deep_n} (${(f.deep_n / r.games).toFixed(2)} a game)</td></tr>
+      <tr><td>Big YAC plays<small>Catches under 15 air yards that gained 20+</small></td><td>${f.bigyac_n}</td></tr>
+      <tr><td>Average depth of target<small>Air yards per target, and the average value of his targets (league ${META.vbar.toFixed(3)})</small></td><td>${f.adot != null ? f.adot.toFixed(1) : "\u2013"} yds, ${f.vpt != null ? f.vpt.toFixed(3) : "\u2013"}</td></tr>
+      <tr><td>Average catch chance<small>From the catchable-ball model, averaged over all his targets</small></td><td>${pct(f.cp)}</td></tr>
+      <tr><td>Drops<small>FTN charting${season === 2026 ? ", through Week 15" : ""}</small></td><td>${f.drops}</td></tr>
       <tr><td>Catches on bad throws<small>FTN "created receptions"</small></td><td>${f.created}</td></tr>
       <tr><td>Uncatchable targets<small>Incompletions FTN charted as not catchable, and what they cost him in raw EPA against an average throw</small></td><td>${f.bad} (${sign(f.bad_epa, 1)} EPA)</td></tr>
       <tr><td>Interceptions on his targets<small>Full extra cost over an incompletion, before the 1/3 share</small></td><td>${f.ints} (${sign(f.int_full, 1)} EPA)</td></tr>
-      <tr><td>Pass interference drawn<small>Calls matched to him from the play text</small></td><td>${f.dpi_n}</td></tr>
+      <tr><td>Pass interference drawn and committed<small>Defensive calls matched to him from the play text, and offensive calls on him</small></td><td>${f.dpi_n} drawn, ${f.opi_n} committed</td></tr>
+      <tr><td>Fumbles after the catch<small>Each charged the league's average cost (${META.fum_cost.toFixed(1)} EPA), lost or not</small></td><td>${f.fum_n}</td></tr>
     </tbody></table>`;
   }
 
   // ---------- Shared ----------
   function changedList() { return ADJ.filter((c) => idx[c.key] !== scaleOf(c.key).model); }
   function setRows() {
-    rows = all.filter((r) => pos === "ALL" || r.pos === pos);
+    rows = all.slice();
   }
   function render() {
     renderTable();
@@ -476,7 +500,7 @@
   const bindToggle = (sel, fn) => document.querySelectorAll(sel + " button").forEach((b) =>
     b.addEventListener("click", () => { document.querySelectorAll(sel + " button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b.dataset.v); }));
   bindToggle("#view", (v) => { view = v; render(); });
-  bindToggle("#pos", (v) => { pos = v; setRows(); render(); });
+  bindToggle("#season", (v) => load(+v));
   const tuneBtn = $("#tune-btn");
   tuneBtn.addEventListener("click", () => {
     const open = tuneBtn.getAttribute("aria-expanded") !== "true";
@@ -488,11 +512,15 @@
 
   buildSliders();
   buildHead();
-  fetch("/data/rva_2026.json")
+  let season = 2026, META = {};
+  function load(y) {
+  season = y;
+  fetch(`/data/rva_${y}.json?v=2`)
     .then((r) => r.json())
     .then((j) => {
-      all = j.rows; FLOOR = j.meta.games_floor || 10;
+      all = j.rows; FLOOR = j.meta.games_floor || 10; META = j.meta;
       setRows();
+      $("#meta-season").textContent = `${y} regular season`;
       const upd = new Date(j.meta.updated + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
       $("#meta-through").textContent = j.meta.through;
       $("#meta-updated").textContent = upd;
@@ -501,6 +529,8 @@
     })
     .catch((err) => {
       console.error(err);
-      $("#board tbody").innerHTML = `<tr><td colspan="14" class="left">The rankings file didn't load. Refresh the page to try again.</td></tr>`;
+      $("#board tbody").innerHTML = `<tr><td colspan="18" class="left">The rankings file didn't load. Refresh the page to try again.</td></tr>`;
     });
+  }
+  load(2026);
 })();

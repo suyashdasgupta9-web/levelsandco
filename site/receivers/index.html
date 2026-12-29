@@ -8,7 +8,7 @@
   <title>Receiving Value Added, 2026 | Levels and Concepts</title>
   <meta name="description" content="Receiving Value Added (RVA): an EPA-based receiver rating that takes out bad throws and interceptions, credits catching and yards after the catch over expected, and adjusts for schedule.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=26">
+  <link rel="stylesheet" href="/styles.css?v=27">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -50,13 +50,19 @@
         <p class="lede">What a wide receiver adds by earning targets, getting open downfield and making big plays, and by what he does with the ball, once his quarterback's bad throws and most of his interceptions are taken out. Earning the ball is the biggest part for most receivers, because it's what holds up week to week.</p>
       </div>
       <dl class="meta" id="meta">
-        <div><dt>Season</dt><dd>2026 regular season</dd></div>
+        <div><dt>Season</dt><dd id="meta-season">2026 regular season</dd></div>
         <div><dt>Through</dt><dd id="meta-through">Week 16</dd></div>
         <div><dt>Updated</dt><dd id="meta-updated">December 28, 2026</dd></div>
       </dl>
     </section>
 
     <section class="wrap toolbar" aria-label="Table controls">
+      <div class="toggle" role="group" aria-label="Season" id="season">
+        <button type="button" data-v="2026" aria-pressed="true">2026</button>
+        <button type="button" data-v="2025" aria-pressed="false">2025</button>
+        <button type="button" data-v="2024" aria-pressed="false">2024</button>
+        <button type="button" data-v="2023" aria-pressed="false">2023</button>
+      </div>
       <div class="toggle" role="group" aria-label="Show values" id="view">
         <button type="button" data-v="p17" aria-pressed="true">Per 17 games</button>
         <button type="button" data-v="total" aria-pressed="false">Season total</button>
@@ -78,7 +84,7 @@
       <div class="slider-groups" id="sliders"></div>
     </section>
 
-    <p class="wrap how-to">Click any column name, like <button type="button" class="comp-link" data-comp="created">Created catches</button>, to see what it measures and exactly how it's calculated. Click a receiver for his full breakdown. Per 17 games counts anyone who has played fewer than 10 games as 10, so a short stretch isn't blown up to a full season.</p>
+    <p class="wrap how-to">Click any column name, like <button type="button" class="comp-link" data-comp="created">Created catches</button>, to see what it measures and exactly how it's calculated. Click a receiver for his full breakdown. Per 17 games counts anyone who has played fewer than 12 games as 12, so a short stretch isn't blown up to a full season. Tiers group players whose gap is within normal game-to-game variation.</p>
 
     <div class="board-scroll">
       <table class="board" id="board">
@@ -147,8 +153,8 @@
     </div>
   </footer>
 
-  <script src="/receivers/rva-components.js?v=7"></script>
-  <script src="/receivers/rva.js?v=7"></script>
+  <script src="/receivers/rva-components.js?v=8"></script>
+  <script src="/receivers/rva.js?v=8"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
