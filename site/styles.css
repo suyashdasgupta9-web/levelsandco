@@ -326,3 +326,6 @@ table.cgrid td.fit { width: auto; text-align: left; padding-left: 10px; color: v
 }
 
 .sdot { cursor: pointer; transition: r 0.1s; }
+
+.tune-btn.more { margin-top: 10px; }
+.tune-btn.more::after { display: none; }
