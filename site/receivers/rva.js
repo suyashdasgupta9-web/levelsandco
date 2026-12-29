@@ -14,11 +14,10 @@
   const SVGNS = "http://www.w3.org/2000/svg";
 
   // Slider scales. Thirds components sit on the raw scale (1 = full value) and start at the model's share.
-  const QUART = { stops: [0, 0.25, 0.5, 0.75, 1], labels: ["0", "¼", "½", "¾", "1"], out: ["0", "0.25", "0.5", "0.75", "1"], model: 4 };
-  const THIRDS = { stops: [0, 1 / 3, 2 / 3, 1], labels: ["0", "1/3", "2/3", "1"], out: ["0", "1/3", "2/3", "1"] };
-  const SCALE = { int: { ...THIRDS, model: 1 }, dep: { ...THIRDS, model: 2 }, dpi: { ...THIRDS, model: 1 }, bigyac: { ...THIRDS, model: 1 } };
+  const SEVEN = { stops: [0, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1], labels: ["0", "¼", "⅓", "½", "⅔", "¾", "1"], out: ["0", "0.25", "0.33", "0.5", "0.67", "0.75", "1"] };
+  const SCALE = { int: { ...SEVEN, model: 2 }, dep: { ...SEVEN, model: 4 }, dpi: { ...SEVEN, model: 2 }, bigyac: { ...SEVEN, model: 2 } };
   const NOTE = { int: "Share of the interception's extra cost he keeps.", dep: "Share of the depth value he gets credit for.", dpi: "Share of the full value. Drawing flags barely repeats, so most of it is treated as luck.", bigyac: "Share of the full value. YAC over expected carries more of the after-catch credit." };
-  const scaleOf = (k) => SCALE[k] || { ...THIRDS, model: 3 };
+  const scaleOf = (k) => SCALE[k] || { ...SEVEN, model: 6 };
 
   let all = [], rows = [], FLOOR = 10;
   let view = "p17", pos = "WR";
