@@ -324,3 +324,5 @@ table.cgrid td.fit { width: auto; text-align: left; padding-left: 10px; color: v
   .site-nav a { font-size: 0.84rem; }
   .brand { font-size: 0.86rem; gap: 7px; }
 }
+
+.sdot { cursor: pointer; transition: r 0.1s; }

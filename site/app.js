@@ -282,7 +282,11 @@
 
   // ---------- Tooltip ----------
   const tip = $("#tip");
-  function showTip(e, html) { tip.innerHTML = html; tip.hidden = false; moveTip(e); }
+  function showTip(e, html) {
+    const host = document.querySelector("dialog[open]") || document.body;
+    if (tip.parentNode !== host) host.appendChild(tip);
+    tip.innerHTML = html; tip.hidden = false; moveTip(e);
+  }
   function moveTip(e) {
     if (tip.hidden) return;
     const pad = 14, r = tip.getBoundingClientRect();
@@ -305,6 +309,16 @@
     svg("line", { x1: padL, x2: W - padR, y1: mid, y2: mid, stroke: RULE, "stroke-width": 1 }, g);
     svg("line", { x1: xs(0), x2: xs(0), y1: mid - 12, y2: mid + 12, stroke: MUTE, "stroke-width": 1, "stroke-dasharray": "2 2" }, g);
     const st = colStats(key);
+    const ranks = rankMap(key, w);
+    const dotHover = (c, o, rk, r0) => {
+      c.addEventListener("mouseenter", (e) => {
+        c.setAttribute("r", r0 + 2.5);
+        c.parentNode.appendChild(c);
+        showTip(e, `<b>${esc(o.r.name)}</b> ${esc(o.r.team)}<br>${sign(o.v, dec())} ${view === "db" ? "per dropback" : "total"}, ${ordinal(rk)} of ${rows.length}`);
+      });
+      c.addEventListener("mousemove", moveTip);
+      c.addEventListener("mouseleave", () => { c.setAttribute("r", r0); hideTip(); });
+    };
     // jitter lightly so ties stay visible
     const sorted = vals.slice().sort((a, b) => a.v - b.v);
     let lastX = -99, lane = 0;
@@ -315,12 +329,13 @@
       const yy = mid + [0, -6, 6][lane];
       const isH = highlight && o.r.name === highlight;
       if (isH) return;
-      const c = svg("circle", { cx: x, cy: yy, r: 4.5, fill: opts.colorAll ? heat(o.v, st, 1) : DOT, stroke: PAPER, "stroke-width": 1.5 }, g);
-      const t = svg("title", {}, c); t.textContent = `${o.r.name}: ${sign(o.v, dec())}`;
+      const c = svg("circle", { cx: x, cy: yy, r: 4.5, fill: opts.colorAll ? heat(o.v, st, 1) : DOT, stroke: PAPER, "stroke-width": 1.5, class: "sdot" }, g);
+      dotHover(c, o, ranks.get(o.r.name), 4.5);
     });
     if (highlight) {
       const o = vals.find((q) => q.r.name === highlight);
-      svg("circle", { cx: xs(o.v), cy: mid, r: 7.5, fill: o.v >= 0 ? POS : NEG, stroke: PAPER, "stroke-width": 2 }, g);
+      const c = svg("circle", { cx: xs(o.v), cy: mid, r: 7.5, fill: o.v >= 0 ? POS : NEG, stroke: PAPER, "stroke-width": 2, class: "sdot" }, g);
+      dotHover(c, o, ranks.get(o.r.name), 7.5);
     }
     return { g, xs, lo, hi, vals };
   }
