@@ -287,7 +287,7 @@
 (function () {
   const box = document.getElementById("swap"), w = document.getElementById("swap-w");
   if (!box || !w || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const WORDS = ["Between", "Inside"];
+  const WORDS = ["Between", "Outside"];
   let i = 0;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   async function loop() {
