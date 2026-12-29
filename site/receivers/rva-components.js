@@ -72,25 +72,14 @@ window.RVA_COMPONENTS = [
     key: "catch", short: "Catching", label: "Catching", group: "Skill",
     simple: [
       "Did he catch the balls he should have? Every catchable ball has a chance of being caught based on its depth, location and whether the passer was hit. Catching above that adds value. Drops on routine balls take it away in full.",
-      "Hard balls he makes count here too. Hard balls he doesn't make go in the next column, at a much smaller penalty.",
+      "Hard balls he makes count here too. Hard balls he doesn't make, contested or low-percentage throws, aren't held against him, since whether those get thrown at all is often more about the quarterback's confidence in him.",
       "Bad throws he had no chance at count for nothing."
     ],
     detail: [
       ["Catch chance", "A gradient-boosted model trained on 39,845 catchable targets from 2023 to 2025 (FTN charting), using nflverse cp, air yards, pass location, yard line, down, distance and QB hit. On 2026 catchable balls it predicts 90.3% caught against 90.2% actual."],
       ["Formula", "Per target = (caught − catch chance) × (value if caught − incompletion EPA)."],
-      ["What's in it", "Routine balls, caught or not, and hard balls he caught. A hard ball is one with under an 80% catch chance, or one FTN charts as contested. Created catches have their own column."],
+      ["What's in it", "Routine balls, caught or not, and hard balls he caught. A hard ball is one with under an 80% catch chance, or one FTN charts as contested. Hard balls he didn't catch count zero. Created catches have their own column."],
       ["Bad throws", "Incompletions FTN charts as not catchable are left out entirely. Week 16 throws aren't charted yet, so incompletions there count at the league's share of catchable incompletions (23%)."]
-    ]
-  },
-  {
-    key: "hmiss", short: "Hard misses", label: "Hard balls missed", group: "Skill",
-    simple: [
-      "Missing a contested ball or a low-percentage catch is common, even for great receivers. It counts as a small penalty here, one-third of its value by default, and the slider can switch it off."
-    ],
-    scale: "hmiss",
-    detail: [
-      ["Which balls", "Catchable balls with under an 80% catch chance, or charted as contested by FTN, that he didn't catch."],
-      ["Formula", "Per ball = (0 − catch chance) × (value if caught − incompletion EPA), and RVA keeps 1/3 of it."]
     ]
   },
   {
