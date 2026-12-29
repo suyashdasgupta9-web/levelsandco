@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181b">
+  <title>Draw a route | Levels and Concepts</title>
+  <meta name="description" content="Draw a route on the field and see which receivers are best at it: EPA per target, catch rate over expected, air yards and more.">
+  <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 34 26" aria-hidden="true"><rect x="2" y="16" width="20" height="3" fill="#3b93e6"/><rect x="12" y="7" width="20" height="3" fill="#eceae4"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/">Rankings</a>
+        <a href="/routes/" aria-current="page">Routes</a>
+        <a href="/super-bowl/">Super Bowl</a>
+        <a href="/methodology/">Method</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap titlebar">
+      <div>
+        <h1>Draw a route</h1>
+        <p class="lede">Start at the line of scrimmage and trace a route with your mouse or finger. It's matched to the closest route in the charting data, and the table shows who has been best at it. You can also pick a route from the list under the field.</p>
+      </div>
+      <dl class="meta">
+        <div><dt>Seasons</dt><dd>2023 to 2025</dd></div>
+        <div><dt>Targets</dt><dd id="m-tgt">51,000</dd></div>
+        <div><dt>Routes</dt><dd>13</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap route-sec">
+      <div class="route-grid">
+        <div class="field-col">
+          <div class="field" id="field" aria-label="Football field. Draw a route by dragging from the line of scrimmage."></div>
+          <div class="route-chips" id="chips" role="group" aria-label="Pick a route"></div>
+        </div>
+        <div class="result-col">
+          <p class="drawer-kicker" id="match-note">Draw a route to start</p>
+          <h2 class="route-name" id="route-name">Slant</h2>
+          <div class="route-league" id="league"></div>
+          <div class="route-controls">
+            <div class="toggle" role="group" aria-label="Season" id="season"></div>
+            <div class="toggle" role="group" aria-label="Position" id="pos"></div>
+            <label class="minsel">Min targets
+              <select id="mint"></select>
+            </label>
+          </div>
+          <div class="rtab-wrap"><table class="rtab" id="rtab"><thead></thead><tbody></tbody></table></div>
+          <p class="note" id="rnote"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <p class="note">Each route is the one charted for the targeted receiver on that pass, regular season only. Catch rate over expected (CROE) compares catches with how likely each one was given the throw's depth, location and situation. YAC over expected compares yards after the catch with what a typical receiver gains from the same catch point. EPA per target is the change in expected points on plays where he was the target. 2026 route data hasn't been published yet.</p>
+    </section>
+  </main>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Play-by-play and participation data from nflverse. See <a href="/methodology/">the method</a> for how the passing stats are built.</p>
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+  <script src="/routes/routes.js?v=20"></script>
+</body>
+</html>
