@@ -467,3 +467,5 @@ dialog.drawer::backdrop { background: rgba(21, 48, 43, 0.35); }
   .board.wide .s1, .board.wide .s2 { position: static; }
   .board.wide .s3 { left: 0; min-width: 8.5rem; box-shadow: 2px 0 0 var(--rule); }
 }
+
+.slider-note { display: block; margin-top: 0.3rem; font-size: 0.78rem; color: var(--muted); }

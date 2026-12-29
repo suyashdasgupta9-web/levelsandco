@@ -7,13 +7,25 @@
     ["Luck", "Luck and officiating"],
     ["Context", "Context"],
   ];
-  const STEPS = [0, 0.25, 0.5, 0.75, 1];
+  // Thirds components: slider is on the raw scale (1 = full EPA value), model sits at 1/3 or 2/3.
+  // Other components: slider multiplies the model's fitted setting (1 = model).
+  const QUART = { stops: [0, 0.25, 0.5, 0.75, 1], labels: ["0", "0.25", "0.5", "0.75", "1"], model: 4 };
+  const THIRDS = { stops: [0, 1 / 3, 2 / 3, 1], labels: ["0", "1/3", "2/3", "1"] };
+  const SCALE = {
+    yac: { ...THIRDS, model: 1 },
+    erased: { ...THIRDS, model: 2 },
+    dpi: { ...THIRDS, model: 1 },
+  };
+  const scaleOf = (key) => SCALE[key] || QUART;
+  const idx = {};
+  const multFor = (key, i) => { const sc = scaleOf(key); return sc.stops[i] / sc.stops[sc.model]; };
 
   let rows = [];
   let view = "db";
   let sortKey = "pva";
   let sortDir = -1;
   const w = Object.fromEntries(ADJ.map((c) => [c.key, 1]));
+  ADJ.forEach((c) => { idx[c.key] = scaleOf(c.key).model; });
 
   const $ = (s) => document.querySelector(s);
   const sign = (v, d) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(d);
@@ -40,33 +52,43 @@
     box.innerHTML = "";
     ADJ.forEach((c) => {
       const id = "w-" + c.key;
+      const sc = scaleOf(c.key);
       const div = document.createElement("div");
       div.className = "slider";
+      const note = SCALE[c.key]
+        ? `<span class="slider-note">Model: ${sc.labels[sc.model]} of full value</span>`
+        : "";
       div.innerHTML =
         `<div class="slider-top"><button type="button" class="comp-link" data-comp="${c.key}">${c.label}</button>` +
-        `<output for="${id}" id="${id}-out">1</output></div>` +
-        `<input type="range" id="${id}" min="0" max="4" step="1" value="4" aria-label="Weight for ${c.label}" list="ticks">`;
+        `<output for="${id}" id="${id}-out">${sc.labels[sc.model]}</output></div>` +
+        `<input type="range" id="${id}" min="0" max="${sc.stops.length - 1}" step="1" value="${sc.model}" aria-label="Weight for ${c.label}" list="ticks-${sc.stops.length}">` +
+        note;
       box.appendChild(div);
       const input = div.querySelector("input");
       input.addEventListener("input", () => {
-        w[c.key] = STEPS[+input.value];
-        div.querySelector("output").textContent = String(w[c.key]);
+        idx[c.key] = +input.value;
+        w[c.key] = multFor(c.key, idx[c.key]);
+        div.querySelector("output").textContent = sc.labels[idx[c.key]];
         div.classList.toggle("off", w[c.key] === 0);
         render();
       });
     });
-    const dl = document.createElement("datalist");
-    dl.id = "ticks";
-    dl.innerHTML = STEPS.map((_, i) => `<option value="${i}"></option>`).join("");
-    box.appendChild(dl);
+    [4, 5].forEach((n) => {
+      const dl = document.createElement("datalist");
+      dl.id = "ticks-" + n;
+      dl.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i}"></option>`).join("");
+      box.appendChild(dl);
+    });
   }
 
   $("#reset").addEventListener("click", () => {
     ADJ.forEach((c) => {
+      const sc = scaleOf(c.key);
+      idx[c.key] = sc.model;
       w[c.key] = 1;
       const i = $("#w-" + c.key);
-      i.value = 4;
-      $("#w-" + c.key + "-out").textContent = "1";
+      i.value = sc.model;
+      $("#w-" + c.key + "-out").textContent = sc.labels[sc.model];
       i.closest(".slider").classList.remove("off");
     });
     render();
@@ -156,9 +178,9 @@
       tbody.appendChild(tr);
     });
 
-    const changed = ADJ.filter((c) => w[c.key] !== 1);
+    const changed = ADJ.filter((c) => idx[c.key] !== scaleOf(c.key).model);
     $("#changed").textContent = changed.length
-      ? `Custom weights: ${changed.map((c) => `${c.label} ${w[c.key]}`).join(", ")}.`
+      ? `Custom weights: ${changed.map((c) => `${c.label} ${scaleOf(c.key).labels[idx[c.key]]}`).join(", ")}.`
       : "Showing the model's weights.";
   }
 
