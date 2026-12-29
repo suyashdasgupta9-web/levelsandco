@@ -1,0 +1,176 @@
+// Plain-language explanations and full calculation notes for every PVA component.
+// "simple" is shown first. "detail" holds the exact method, coefficients and caveats.
+window.PVA_COMPONENTS = [
+  {
+    key: "raw",
+    short: "Raw EPA",
+    label: "Raw EPA",
+    group: "Start",
+    adjustable: false,
+    simple: [
+      "Every play changes how many points an offense can expect to score on that drive. A 15-yard completion on 3rd and 10 pushes that number up. A sack on 2nd and 5 pulls it down. That change is called expected points added, or EPA.",
+      "Raw EPA adds that up for every one of a quarterback's dropbacks: completions, incompletions, interceptions, sacks and scrambles. It's the starting point, and every other column adjusts it.",
+      "Because it's the base, it has no slider. Turning it off would leave nothing to adjust."
+    ],
+    detail: [
+      ["Data", "nflverse play-by-play, regular season only."],
+      ["Plays counted", "Every play with qb_dropback = 1: pass attempts, sacks and scrambles. Designed runs are left out."],
+      ["Value per play", "qb_epa, nflverse's version of EPA that credits the quarterback for the pass and not for a receiver's fumble after the catch."],
+      ["Formula", "Raw EPA = sum of qb_epa over the quarterback's dropbacks. Per dropback = that sum divided by dropbacks."]
+    ]
+  },
+  {
+    key: "yac",
+    short: "YAC",
+    label: "Yards after catch",
+    group: "Receivers",
+    simple: [
+      "Once the ball is caught, much of what happens next is up to the receiver: breaking a tackle, outrunning a safety, or going down right away.",
+      "This step asks what an average receiver would usually gain after the catch from the same spot. If a quarterback's receivers gain a lot more than that, he gives some of that credit back. If they gain less, he gets some back.",
+      "It only moves the after-catch part, and only one-third of the way toward average, because finding a receiver in open space is partly the quarterback's skill. The throw itself stays fully credited."
+    ],
+    detail: [
+      ["Data", "nflverse play-by-play: yac_epa (EPA from yards after the catch) and xyac_epa (expected yac_epa from nflverse's expected-YAC model, which uses where the ball was caught, down, distance and field position)."],
+      ["Plays counted", "Completions with both values available."],
+      ["Formula", "Adjustment per play = (xyac_epa − yac_epa) ÷ 3. Summed over the season."],
+      ["At slider 1", "The one-third swap above. At 0.5 it becomes a one-sixth swap, and at 0 the after-catch part is left as it happened."],
+      ["Limit", "Expected YAC doesn't know whether the receiver was open or covered, so it can't fully separate a quarterback who throws to open space from a receiver who breaks tackles."]
+    ]
+  },
+  {
+    key: "drops",
+    short: "Drops",
+    label: "Receiver drops",
+    group: "Receivers",
+    simple: [
+      "When a receiver drops a catchable ball, the play goes down as an incompletion against the quarterback, even though he did his job.",
+      "This step gives the quarterback the value the play would have had if it were caught, including the yards an average receiver gains after a catch at that spot."
+    ],
+    detail: [
+      ["Data", "FTN Data charting via nflverse (is_drop), joined to play-by-play."],
+      ["Plays counted", "Incomplete passes charted as drops, excluding interceptions."],
+      ["Formula", "Credit per drop = (air_epa + xyac_epa) − qb_epa. air_epa is the EPA of a catch at the catch point, xyac_epa adds the expected yards after the catch, and qb_epa is what the incompletion actually cost."],
+      ["Typical size", "About +1.5 EPA per drop, on drops that average about 7 air yards."],
+      ["Timing", "FTN charts each game within about 48 hours, so the newest week can be missing for a day or two."]
+    ]
+  },
+  {
+    key: "dint",
+    short: "Dropped INTs",
+    label: "Dropped interceptions",
+    group: "Receivers",
+    simple: [
+      "The flip side of a receiver drop: sometimes a defender has an easy interception and drops it. The quarterback made the mistake and got lucky.",
+      "This step charges him as if the defender had caught it, using what an interception at that spot on the field usually costs. A near-pick deep downfield on 3rd and long costs less than one in the red zone."
+    ],
+    detail: [
+      ["Data", "FTN Data charting via nflverse (is_interception_worthy), joined to play-by-play."],
+      ["Plays counted", "Interception-worthy throws that were not intercepted and not completed. The few that were caught by the offense are left alone."],
+      ["Interception value", "A small gradient-boosted model (depth 2, 100 trees, at least 30 plays per leaf) fit on the season's actual interceptions predicts qb_epa from field position, air yards, down, distance and time left. The middle value is about −3.6 EPA, ranging from about −4.7 to −2.0."],
+      ["Formula", "Charge per play = predicted interception EPA − qb_epa of the incompletion."],
+      ["At slider 1", "Each near-pick counts as a full interception, matching how drops count as full completions."]
+    ]
+  },
+  {
+    key: "fum",
+    short: "Fumbles",
+    label: "Fumbles",
+    group: "Luck",
+    simple: [
+      "Putting the ball on the ground is the quarterback's fault. Whether his team or the defense ends up with it is mostly luck.",
+      "This step charges every quarterback fumble at the league's usual rate of losing one, so a quarterback isn't punished extra because the ball bounced the wrong way, or rewarded because it bounced the right way."
+    ],
+    detail: [
+      ["Data", "nflverse play-by-play, plays where the quarterback is the fumbler (fumbled_1_player_id)."],
+      ["League values", "r = share of quarterback fumbles lost. L and R = average qb_epa on lost and recovered quarterback fumbles."],
+      ["Formula", "Adjustment per fumble = r × (L − R) − (1 if lost, else 0) × (L − R). A lost fumble gets part of its cost back, and a recovered one is charged part of the expected loss."]
+    ]
+  },
+  {
+    key: "erased",
+    short: "Erased plays",
+    label: "Erased plays",
+    group: "Luck",
+    simple: [
+      "Sometimes a quarterback completes a pass and a teammate's penalty wipes it off the board. The throw was good, but it never shows up in his stats.",
+      "This step gives back part of the value of those completions. It also takes away interceptions that were cancelled only because a defender roughed the passer."
+    ],
+    detail: [
+      ["Data", "nflverse play-by-play, plays marked no_play. The passer is read from the play description."],
+      ["Completions", "Completed passes cancelled by a penalty on the offense. Value is estimated from yards gained, with a straight-line fit of qb_epa on yards across the season's real completions. Credit = 2/3 × estimated value."],
+      ["Interceptions", "Interceptions cancelled by roughing the passer. Charge = 2/3 × the league-average interception qb_epa."],
+      ["Why 2/3", "Some offensive penalties helped the play happen (a hold that bought time), so the completion isn't credited in full."],
+      ["Limit", "The completion value uses yards only, so 9 yards on 3rd and 10 counts the same as 9 yards on 3rd and 5."]
+    ]
+  },
+  {
+    key: "dpi",
+    short: "DPI drawn",
+    label: "Pass interference drawn",
+    group: "Luck",
+    simple: [
+      "A defensive pass interference flag can be worth a big gain, and good throws draw more of them. But part of it is the receiver, the defender and the officials.",
+      "This step gives the quarterback a third of the value of the interference calls he draws."
+    ],
+    detail: [
+      ["Data", "nflverse play-by-play, no_play plays with penalty_type = Defensive Pass Interference. The passer is read from the play description."],
+      ["Formula", "Credit = 1/3 × the play's EPA (which reflects the penalty yards and automatic first down)."],
+      ["Note", "These plays aren't counted as dropbacks, so they don't change the per-dropback denominator, the baseline or the schedule step."]
+    ]
+  },
+  {
+    key: "base",
+    short: "Baseline",
+    label: "Situation baseline",
+    group: "Context",
+    simple: [
+      "Some quarterbacks start more drives in good field position or late in games, where plays tend to be worth more or less than usual.",
+      "This step subtracts what an average quarterback produces in the same starting spots, so every quarterback is measured against the same bar.",
+      "It uses where each set of downs began, instead of the exact down and distance on each play. Down, distance and score depend on how well the quarterback played earlier in the drive, and using them would quietly penalize a quarterback for his own success."
+    ],
+    detail: [
+      ["Model", "Gradient-boosted regression (depth 3, 150 trees, at least 200 plays per leaf), fit on all 2026 regular-season dropbacks."],
+      ["Inputs", "Yard line at the start of the series (first down of that set of downs) and seconds left in the game."],
+      ["Target", "Each play's EPA after the yards-after-catch, drop, dropped-interception and fumble steps."],
+      ["Formula", "Baseline = − sum of predicted EPA over the quarterback's dropbacks. A league-average quarterback lands near zero after this step."],
+      ["Check", "An earlier version used down, distance and score. Its per-dropback baseline correlated 0.83 with quarterbacks' own raw EPA, so it was mostly measuring the quarterback. This version correlates 0.27."],
+      ["At slider 0", "PVA is no longer centred on an average quarterback, so values shift up for everyone. Rankings move only where quarterbacks' starting spots differ."]
+    ]
+  },
+  {
+    key: "sched",
+    short: "Schedule",
+    label: "Schedule",
+    group: "Context",
+    simple: [
+      "A great game against a bad defense is less impressive than the same game against a great one.",
+      "This step looks at each game separately. Big games against weak defenses are trimmed a little, and big games against strong defenses get a small boost. Bad games against strong defenses are softened, and bad games against weak ones count a little more."
+    ],
+    detail: [
+      ["Defense rating", "Each defense's EPA allowed per dropback to every quarterback except this one, minus the league average, then shrunk toward average by N ÷ (N + 600), where N is the dropbacks it faced. Converted to a z-score across defenses (positive = easier)."],
+      ["Game multiplier", "For a game where the quarterback beat the baseline, m = 1 − 0.10 × z. For a game below the baseline, m = 1 + 0.10 × z. With z usually between −2 and +2, that's a swing of up to about 20%."],
+      ["Formula", "Schedule = sum over games of (average residual in that game) × (m − 1) × dropbacks in that game. The residual is adjusted EPA minus the baseline."],
+      ["Leave-one-out", "The quarterback's own games are removed from his opponents' ratings, so a quarterback who shreds a defense doesn't make it look soft for himself."]
+    ]
+  },
+  {
+    key: "line",
+    short: "Line credit",
+    label: "Line credit",
+    group: "Context",
+    simple: [
+      "Pressure ruins passing plays, and much of it comes from the offensive line, not the quarterback. This step gives credit to quarterbacks playing behind bad protection and takes some away from those behind great protection.",
+      "It's careful about whose fault pressure is. Holding the ball longer naturally draws more pressure, so each quarterback is compared with what's normal for how fast he throws.",
+      "It also uses ESPN's pass block win rate, a separate grade of how often the line holds its blocks. How much each measure is worth was learned from past seasons, so the size of the credit comes from data rather than guesswork."
+    ],
+    detail: [
+      ["Expected pressure", "From 2016 to 2025 quarterback seasons with nflverse's per-play pressure flag: expected pressure rate = −0.042 + 0.121 × time to throw (seconds)."],
+      ["2026 pressure", "This season's per-play pressure file isn't published yet, so pressure is estimated: pressure rate = −0.043 + 0.91 × hit-or-sack rate + 0.073 × time to throw. That fit explains 46% of real pressure across 364 past quarterback seasons. Time to throw comes from Next Gen Stats via nflverse."],
+      ["Pressure over expected", "Estimated pressure rate − expected pressure rate."],
+      ["Pass block win rate", "ESPN Analytics team pass block win rate, converted to a z-score within the season."],
+      ["Fit", "Weighted by dropbacks, on 2019 to 2025 seasons with both measures: EPA per dropback = a − 0.550 × pressure over expected + 0.0208 × PBWR z. That's about −0.0055 EPA per dropback for each extra point of pressure."],
+      ["Formula", "Line credit per dropback = 0.550 × pressure over expected − 0.0208 × PBWR z. Season credit = that × dropbacks."],
+      ["Limit", "The 2026 estimate includes sacks, so a quarterback who holds the ball into sacks can get some credit he partly earned. It will switch to real pressure once the 2026 file is published."]
+    ]
+  }
+];

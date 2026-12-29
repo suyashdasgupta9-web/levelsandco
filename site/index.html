@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Passer Value Added, 2026 | Levels and Concepts</title>
-  <meta name="description" content="Passer Value Added (PVA): an EPA-based quarterback rating that adjusts for receivers, protection, situation and schedule.">
+  <meta name="description" content="Passer Value Added (PVA): an EPA-based quarterback rating that adjusts for receivers, protection, situation and schedule. Every component is visible and adjustable.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -25,47 +25,65 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="intro">
+  <main>
+    <section class="wrap intro">
       <h1>Passer Value Added</h1>
-      <p>How much value each quarterback adds per dropback once you account for his receivers, his protection, the situations he's thrown into and the defenses he's faced.</p>
+      <p>How much value each quarterback adds per dropback once you account for his receivers, his protection, the situations he starts from and the defenses he's faced. Every adjustment is its own column, and you can turn each one up or down.</p>
       <p class="stamp" id="stamp">2026 regular season</p>
     </section>
 
-    <div class="controls">
-      <div class="toggle" role="group" aria-label="Show values">
-        <button type="button" data-view="db" aria-pressed="true">Per dropback</button>
-        <button type="button" data-view="total" aria-pressed="false">Season total</button>
+    <section class="wrap tuner" aria-labelledby="tuner-title">
+      <div class="tuner-head">
+        <h2 id="tuner-title">Weight each adjustment</h2>
+        <p>1 is the model's setting and 0 switches the adjustment off. Select a name to see how it's calculated.</p>
+        <button type="button" class="reset" id="reset">Reset to model</button>
       </div>
-      <p class="hint">Select a quarterback to see every adjustment.</p>
-    </div>
+      <div class="sliders" id="sliders"></div>
+    </section>
 
-    <div class="board-wrap">
-      <table class="board" id="board">
-        <thead>
-          <tr>
-            <th class="left" scope="col">Rk</th>
-            <th class="left" scope="col"><button type="button" data-sort="name">Quarterback</button></th>
-            <th scope="col" aria-sort="descending"><button type="button" data-sort="main">PVA</button></th>
-            <th scope="col"><span class="visually-hidden">Value relative to average</span></th>
-            <th scope="col" class="hide-sm"><button type="button" data-sort="raw">Raw EPA</button></th>
-            <th scope="col" class="hide-sm"><button type="button" data-sort="line">Line credit</button></th>
-            <th scope="col" class="hide-sm"><button type="button" data-sort="db">Dropbacks</button></th>
-          </tr>
-        </thead>
+    <section class="wrap" aria-label="Rankings">
+      <div class="controls">
+        <div class="toggle" role="group" aria-label="Show values">
+          <button type="button" data-view="db" aria-pressed="true">Per dropback</button>
+          <button type="button" data-view="total" aria-pressed="false">Season total</button>
+        </div>
+        <p class="hint" id="changed"></p>
+      </div>
+    </section>
+
+    <div class="board-scroll">
+      <table class="board wide" id="board">
+        <thead id="board-head"></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="legend" id="legend"><span class="swatch" style="background:#1f4fd8"></span>Above an average quarterback <span class="swatch" style="background:#9a3b6b;margin-left:1rem"></span>Below average. The dark line is average, and each faint line marks 0.05 EPA per dropback.</p>
+
+    <section class="wrap">
+      <p class="legend">Positive numbers add value, and negative numbers take it away. Change shows how many places a quarterback has moved from the model's ranking at your current weights.</p>
+    </section>
   </main>
+
+  <dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+    <div class="drawer-inner">
+      <button type="button" class="close" id="drawer-close">Close</button>
+      <p class="drawer-group" id="drawer-group"></p>
+      <h2 id="drawer-title"></h2>
+      <div id="drawer-simple"></div>
+      <details class="nerd" id="drawer-detail-wrap">
+        <summary>Full calculation</summary>
+        <dl id="drawer-detail"></dl>
+      </details>
+    </div>
+  </dialog>
 
   <footer class="site-foot">
     <div class="wrap">
-      <p>Play-by-play data from nflverse. Charting data from FTN Data via nflverse. Pass block win rate from ESPN Analytics. See <a href="/methodology/">the method</a> for details.</p>
+      <p>Play-by-play and Next Gen Stats from nflverse. Charting data from FTN Data via nflverse (CC BY-SA 4.0). Pass block win rate from ESPN Analytics. See <a href="/methodology/">the method</a> for details.</p>
       <p>Not affiliated with the NFL or any team.</p>
     </div>
   </footer>
 
+  <script src="/components.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
