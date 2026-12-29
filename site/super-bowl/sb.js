@@ -71,11 +71,13 @@
       "opp-adj net EPA + def ANY/A": "Opponent-adjusted net EPA + def ANY/A", "net EPA": "Net EPA alone", "win %": "Win % alone", "home field only": "Home field only", "all 22 stats": "All 22 stats together", "point diff": "Point differential alone" };
     const keep = Object.keys(nice);
     const rows = d.model.filter((m) => keep.includes(m.name)).sort((a, b) => a.logloss - b.logloss);
-    const lo = 0.63, hi = 0.662;
+    const base = d.model.find((m) => m.name === "home field only").logloss;
+    const top = d.model.find((m) => m.name.startsWith("closing")).logloss;
+    const skill = (m) => Math.max(0, (base - m.logloss) / (base - top));
     $("#scorecard").innerHTML = rows.map((m) => {
       const ours = m.name.startsWith("spread +");
-      const w = ((m.logloss - lo) / (hi - lo)) * 100;
-      return `<div class="srow${ours ? " ours" : ""}"><span class="sl">${nice[m.name]}</span><span class="sb"><i style="width:${w}%"></i></span><span class="sv">${m.logloss.toFixed(3)}</span></div>`;
+      const sk = skill(m);
+      return `<div class="srow${ours ? " ours" : ""}" title="Log loss ${m.logloss.toFixed(4)}"><span class="sl">${nice[m.name]}</span><span class="sb"><i style="width:${sk * 100}%"></i></span><span class="sv">${Math.round(sk * 100)}%</span></div>`;
     }).join("");
     $("#model-note").textContent = `Home teams won 64% of playoff games since 2000. Win % alone adds almost nothing once home field is known, which is why it isn't in the model. The Vegas line for each game is the bar to beat, since it also knows about injuries and weather. The model gets most of the way there using only the regular season. It was trained on ${d.meta.n_games} playoff games.`;
   }

@@ -74,7 +74,7 @@
     <section class="wrap sb-sec" aria-labelledby="model-title">
       <div class="sec-head">
         <h2 id="model-title">How good is the model</h2>
-        <p>Each season's playoff games were predicted by a model trained only on the other 25 seasons, so it never saw the games it was graded on. The score is prediction error (log loss): lower is better, and it punishes confident misses. Playoff games are close to coin flips, so the gaps are small but meaningful.</p>
+        <p>Each season's playoff games were predicted by a model trained only on the other 25 seasons, so it never saw the games it was graded on. Each bar shows how much of the Vegas game line's edge a method captures, starting from a baseline that only knows who is at home. Home field alone scores 0% and the Vegas line for each game scores 100%. Longer is better. Underneath, the score is log loss, which rewards confident correct picks and punishes confident misses; hover a row for the raw number.</p>
       </div>
       <div class="scorecard" id="scorecard"></div>
       <p class="note" id="model-note"></p>
@@ -100,6 +100,6 @@
       <p>Not affiliated with the NFL or any team.</p>
     </div>
   </footer>
-  <script src="/super-bowl/sb.js?v=15"></script>
+  <script src="/super-bowl/sb.js?v=16"></script>
 </body>
 </html>
