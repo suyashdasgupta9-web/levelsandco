@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181b">
+  <title>The Super Bowl profile, 2026 | Levels and Concepts</title>
+  <meta name="description" content="Which regular season stats have picked the Super Bowl champion since 2000, and which 2026 teams fit the profile.">
+  <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=11">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 34 26" aria-hidden="true"><rect x="2" y="16" width="20" height="3" fill="#3b93e6"/><rect x="12" y="7" width="20" height="3" fill="#eceae4"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/">Rankings</a>
+        <a href="/super-bowl/" aria-current="page">Super Bowl</a>
+        <a href="/methodology/">Method</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap titlebar">
+      <div>
+        <h1>The Super Bowl profile</h1>
+        <p class="lede">Every champion since 2000, checked against the regular season stats that were known before the playoffs began. A few stats have picked the winner far better than chance. This season's teams are sorted by how many of them they meet.</p>
+      </div>
+      <dl class="meta">
+        <div><dt>History</dt><dd id="m-hist">2000 to 2025</dd></div>
+        <div><dt>This season</dt><dd id="m-through">Through Week 16</dd></div>
+        <div><dt>Champions</dt><dd id="m-n">26</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap sb-sec" aria-labelledby="venn-title">
+      <div class="sec-head">
+        <h2 id="venn-title">Who fits the profile this year</h2>
+        <p id="venn-sub">Each circle holds the teams ranked in the league's top eight on one stat. Champions have usually sat where all three overlap.</p>
+      </div>
+      <div class="callouts" id="sb-callouts"></div>
+      <div class="venn-wrap">
+        <div class="venn" id="venn"></div>
+        <div class="venn-side" id="venn-side"></div>
+      </div>
+    </section>
+
+    <section class="wrap sb-sec" aria-labelledby="pred-title">
+      <div class="sec-head">
+        <h2 id="pred-title">Which stats pick the champion</h2>
+        <p>For each stat, where the eventual champion ranked among that year's playoff teams. 100 would mean the champion was the best playoff team on that stat every year, and 50 is what picking at random gives. The shaded band is the range random picks land in 95% of the time.</p>
+      </div>
+      <div class="pred" id="pred"></div>
+      <p class="note">Win % and net EPA move together closely, so they carry much of the same information. Defense ANY/A allowed adds the most that the other two miss. Offense stats barely beat random once you're only comparing playoff teams.</p>
+    </section>
+
+    <section class="wrap sb-sec" aria-labelledby="champ-title">
+      <div class="sec-head">
+        <h2 id="champ-title">Every champion, ranked</h2>
+        <p>League rank on each of the three stats in the season they won. Filled cells are top eight. Hover a cell for the number.</p>
+      </div>
+      <div class="champs" id="champs"></div>
+    </section>
+
+    <section class="wrap">
+      <p class="note">Regular season only, every play with a pass or run. ANY/A allowed is adjusted net yards per pass attempt: passing yards plus 20 per touchdown, minus 45 per interception and minus sack yards, divided by attempts plus sacks. Lower is better for a defense. This season uses games through Week 16, and ranks will move before the playoffs.</p>
+    </section>
+  </main>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Play-by-play from nflverse. See <a href="/methodology/">the method</a> for how the stats are built.</p>
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+  <script src="/super-bowl/sb.js?v=11"></script>
+</body>
+</html>
