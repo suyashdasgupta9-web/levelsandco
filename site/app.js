@@ -12,10 +12,9 @@
   const SVGNS = "http://www.w3.org/2000/svg";
 
   // Slider scales. Thirds components sit on the raw scale (1 = full value) and start at the model's share.
-  const QUART = { stops: [0, 0.25, 0.5, 0.75, 1], labels: ["0", "¼", "½", "¾", "1"], out: ["0", "0.25", "0.5", "0.75", "1"], model: 4 };
-  const THIRDS = { stops: [0, 1 / 3, 2 / 3, 1], labels: ["0", "1/3", "2/3", "1"], out: ["0", "1/3", "2/3", "1"] };
-  const SCALE = { yac: { ...THIRDS, model: 1 }, erased: { ...THIRDS, model: 2 }, dpi: { ...THIRDS, model: 1 } };
-  const scaleOf = (k) => SCALE[k] || QUART;
+  const SEVEN = { stops: [0, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1], labels: ["0", "¼", "⅓", "½", "⅔", "¾", "1"], out: ["0", "0.25", "0.33", "0.5", "0.67", "0.75", "1"] };
+  const SCALE = { yac: { ...SEVEN, model: 2 }, erased: { ...SEVEN, model: 4 }, dpi: { ...SEVEN, model: 2 } };
+  const scaleOf = (k) => SCALE[k] || { ...SEVEN, model: 6 };
 
   let rows = [];
   let view = "db";
@@ -534,7 +533,7 @@
 
   buildSliders();
   buildHead();
-  fetch("/data/pva_2026.json?v=2")
+  fetch("/data/pva_2026.json?v=3")
     .then((r) => r.json())
     .then((j) => {
       rows = j.rows;
