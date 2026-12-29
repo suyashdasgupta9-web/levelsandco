@@ -8,7 +8,7 @@
   <title>Receiving Value Added, 2026 | Levels and Concepts</title>
   <meta name="description" content="Receiving Value Added (RVA): an EPA-based receiver rating that takes out bad throws and interceptions, credits catching and yards after the catch over expected, and adjusts for schedule.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=30">
+  <link rel="stylesheet" href="/styles.css?v=31">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -79,7 +79,7 @@
       <div class="tuner-head">
         <h2 id="tuner-title">Weight each adjustment</h2>
         <p>Drag a slider to change how much an adjustment counts, or to 0 to switch it off. The table and the chart follow along. Select a name to read how it works.</p>
-        <button type="button" class="reset" id="reset">Reset to model</button>
+        <div class="tuner-btns"><button type="button" class="break-btn" id="break" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1 4 9h4l-1.5 6L12 7H8z" fill="currentColor"/></svg><span class="bk-label">Break the scale</span></button><button type="button" class="reset" id="reset">Reset to model</button></div>
       </div>
       <div class="slider-groups" id="sliders"></div>
     </section>
@@ -155,7 +155,7 @@
   </footer>
 
   <script src="/receivers/rva-components.js?v=9"></script>
-  <script src="/receivers/rva.js?v=10"></script>
+  <script src="/receivers/rva.js?v=11"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>

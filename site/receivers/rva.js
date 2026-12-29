@@ -17,7 +17,14 @@
   const SEVEN = { stops: [0, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1], labels: ["0", "¼", "⅓", "½", "⅔", "¾", "1"], out: ["0", "0.25", "0.33", "0.5", "0.67", "0.75", "1"] };
   const SCALE = { int: { ...SEVEN, model: 2 }, dep: { ...SEVEN, model: 4 }, dpi: { ...SEVEN, model: 2 }, bigyac: { ...SEVEN, model: 2 } };
   const NOTE = { int: "Share of the interception's extra cost he keeps.", dep: "Share of the depth value he gets credit for.", dpi: "Share of the full value. Drawing flags barely repeats, so most of it is treated as luck.", bigyac: "Share of the full value. YAC over expected carries more of the after-catch credit." };
-  const scaleOf = (k) => SCALE[k] || { ...SEVEN, model: 6 };
+  // "Break the scale" adds stops past 1, up to 3x the play's full value.
+  const EXTRA = { stops: [1.5, 2, 2.5, 3], labels: ["1.5", "2", "2.5", "3"], out: ["1.5", "2", "2.5", "3"] };
+  let broken = false;
+  const baseScale = (k) => SCALE[k] || { ...SEVEN, model: 6 };
+  const scaleOf = (k) => {
+    const b = baseScale(k);
+    return broken ? { ...b, stops: b.stops.concat(EXTRA.stops), labels: b.labels.concat(EXTRA.labels), out: b.out.concat(EXTRA.out) } : b;
+  };
 
   let all = [], rows = [], FLOOR = 10;
   let view = "p17", pos = "WR";
@@ -88,7 +95,7 @@
           `<div class="slider-top"><button type="button" class="comp-link" data-comp="${c.key}">${esc(c.label)}</button>` +
           `<output for="${id}" id="${id}-out">${sc.out[sc.model]}</output></div>${note}` +
           `<div class="range"><input type="range" id="${id}" min="0" max="${sc.stops.length - 1}" step="1" value="${sc.model}" aria-label="Weight for ${esc(c.label)}" aria-valuetext="${sc.out[sc.model]}"></div>` +
-          `<div class="ticks" aria-hidden="true">${sc.labels.map((l, i) => `<span class="${i === sc.model ? "model" : ""}">${l}</span>`).join("")}</div>`;
+          `<div class="ticks" aria-hidden="true">${sc.labels.map((l, i) => `<span class="${i === sc.model ? "model" : sc.stops[i] > 1 ? "x" : ""}">${l}</span>`).join("")}</div>`;
         grp.appendChild(div);
         const input = $("input", div);
         const paint = () => {
@@ -96,6 +103,7 @@
           $("output", div).textContent = sc.out[idx[c.key]];
           input.setAttribute("aria-valuetext", sc.out[idx[c.key]]);
           div.classList.toggle("off", idx[c.key] === 0);
+          div.classList.toggle("over", sc.stops[idx[c.key]] > 1);
         };
         input.addEventListener("input", () => {
           idx[c.key] = +input.value;
@@ -109,6 +117,31 @@
       box.appendChild(grp);
     });
   }
+
+  const breakBtn = $("#break");
+  breakBtn.addEventListener("click", () => {
+    broken = !broken;
+    if (!broken) ADJ.forEach((c) => {
+      const sc = scaleOf(c.key);
+      if (idx[c.key] > sc.stops.length - 1) { idx[c.key] = sc.stops.length - 1; w[c.key] = sc.stops[idx[c.key]] / sc.stops[sc.model]; }
+    });
+    breakBtn.setAttribute("aria-pressed", String(broken));
+    $(".bk-label", breakBtn).textContent = broken ? "Scale broken: up to 3" : "Break the scale";
+    $("#sliders").classList.toggle("broken", broken);
+    buildSliders();
+    render();
+    if (broken && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      [breakBtn, $("#sliders")].forEach((el) => { el.classList.remove("flare"); void el.offsetWidth; el.classList.add("flare"); });
+      const burst = document.createElement("span");
+      burst.className = "sparks";
+      burst.innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2 + Math.random() * 0.4, d = 26 + Math.random() * 22;
+        return `<i style="--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d).toFixed(1)}px;--dl:${(Math.random() * 80) | 0}ms"></i>`;
+      }).join("");
+      breakBtn.appendChild(burst);
+      setTimeout(() => burst.remove(), 900);
+    }
+  });
 
   $("#reset").addEventListener("click", () => {
     ADJ.forEach((c) => {
