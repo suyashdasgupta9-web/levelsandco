@@ -16,9 +16,8 @@
   // Slider scales. Thirds components sit on the raw scale (1 = full value) and start at the model's share.
   const QUART = { stops: [0, 0.25, 0.5, 0.75, 1], labels: ["0", "¼", "½", "¾", "1"], out: ["0", "0.25", "0.5", "0.75", "1"], model: 4 };
   const THIRDS = { stops: [0, 1 / 3, 2 / 3, 1], labels: ["0", "1/3", "2/3", "1"], out: ["0", "1/3", "2/3", "1"] };
-  const SCALE = { int: { ...THIRDS, model: 1 }, dep: { ...THIRDS, model: 2 }, catch: { ...THIRDS, model: 1 }, yac: { ...THIRDS, model: 1 }, dpi: { ...THIRDS, model: 1 }, sched: { ...THIRDS, model: 1 } };
-  const SHRINK = "Share of the full value. Regressed toward average because it repeats less than earning targets.";
-  const NOTE = { int: "Share of the interception's extra cost he keeps.", dep: "Share of the depth value he gets credit for.", catch: SHRINK, yac: SHRINK, dpi: SHRINK, sched: "Matches Catching and YAC, the columns it adjusts." };
+  const SCALE = { int: { ...THIRDS, model: 1 }, dep: { ...THIRDS, model: 2 }, dpi: { ...THIRDS, model: 1 } };
+  const NOTE = { int: "Share of the interception's extra cost he keeps.", dep: "Share of the depth value he gets credit for.", dpi: "Share of the full value. Drawing flags barely repeats, so most of it is treated as luck." };
   const scaleOf = (k) => SCALE[k] || { ...THIRDS, model: 3 };
 
   let all = [], rows = [], FLOOR = 10;

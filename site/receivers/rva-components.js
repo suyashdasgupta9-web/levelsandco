@@ -23,7 +23,7 @@ window.RVA_COMPONENTS = [
       ["Team volume", "Routes are rescaled to a league-average passing team: routes × league dropbacks per game ÷ his team's dropbacks per game."],
       ["Replacement level", "The 20th percentile of targets per route among WRs with at least 150 routes: 0.135."],
       ["Formula", "(targets per route − replacement rate) × team-neutral routes × 0.246, the league's average value per target."],
-      ["Weight", "Full weight. Fitting every column against the next half-season's value, Earned carried over about three times as well as Catching or YAC."],
+      ["Weight", "Full weight. Fitting every column against the next half-season's value, Earned carried over about three times as well as Catching or YAC, which is why it's the largest column for most receivers."],
       ["Check", "In a split-season test on 2023 to 2025 and 2026, the team-volume step cost nothing in predicting second-half EPA."]
     ]
   },
@@ -62,7 +62,7 @@ window.RVA_COMPONENTS = [
       "Did he catch the balls he should have, and the hard ones too? Every catchable ball has a chance of being caught based on its depth, location and whether the passer was hit. Catching above that adds value, and drops take it away.",
       "Bad throws he had no chance at count for nothing here. Contested catches and catches on poorly thrown balls get the most credit, because an average receiver often doesn't make them.",
       "Drops already live inside this number, so there is no separate drop penalty.",
-      "It counts at one-third by default. Catching over expected barely carries over from one half of a season to the next, so a hot or cold stretch is mostly pulled back toward average."
+      "It counts in full, because this is a ranking of what happened this season. Catching over expected barely carries over from one half of a season to the next, so for predicting next season you might slide it down to one-third."
     ],
     detail: [
       ["Catch chance", "A gradient-boosted model trained on 39,845 catchable targets from 2023 to 2025 (FTN charting), using nflverse cp, air yards, pass location, yard line, down, distance and QB hit. On 2026 catchable balls it predicts 90.3% caught against 90.2% actual."],
@@ -76,7 +76,7 @@ window.RVA_COMPONENTS = [
     simple: [
       "Some yards after the catch are made by the receiver: a broken tackle, a cut, plain speed. Others are made by the play: a screen with blockers in front, a crosser with no one near him.",
       "This credits only the after-catch yards beyond what an average receiver gains from the same catch spot. Of the per-catch skills, it's the one that repeats most.",
-      "It counts at one-third by default, since in the split-season test it carried over at about a third of the rate of earning targets."
+      "It counts in full, because this is a ranking of what happened this season. It carries over at about a third of the rate of earning targets, so for predicting next season you might slide it down to one-third."
     ],
     detail: [
       ["Formula", "Per catch = EPA of the play − (air_epa + xyac_epa). Catches without an expected-YAC estimate (mostly catches in the end zone) count zero."],
@@ -111,7 +111,7 @@ window.RVA_COMPONENTS = [
     key: "sched", short: "Schedule", label: "Schedule", group: "Context",
     simple: [
       "Catching everything against a soft secondary is easier than against a good one.",
-      "This adjusts his catching and after-catch numbers for the pass defenses he faced, based on how those defenses did against every receiver. It counts at one-third, the same as the columns it adjusts."
+      "This adjusts his catching and after-catch numbers for the pass defenses he faced, based on how those defenses did against every receiver. It counts in full, the same as the columns it adjusts."
     ],
     detail: [
       ["Defense rating", "Each defense's catching plus YAC over expected allowed per target, shrunk toward zero by N ÷ (N + 150), where N is targets it faced."],
