@@ -3,6 +3,7 @@
 window.PVA_COMPONENTS = [
   {
     key: "raw",
+    ends: { hi: "His dropbacks are adding the most expected points: lots of successful plays, few sacks and turnovers.", lo: "His dropbacks are costing points: incompletions, sacks and turnovers outweigh the gains." },
     short: "Raw EPA",
     label: "Raw EPA",
     group: "Start",
@@ -21,6 +22,7 @@ window.PVA_COMPONENTS = [
   },
   {
     key: "yac",
+    ends: { hi: "His receivers are gaining fewer yards after the catch than usual from the same spots, so he gets some of that back.", lo: "His receivers are gaining far more after the catch than expected, so he hands some of those yards back to them." },
     short: "YAC",
     label: "Yards after catch",
     group: "Receivers",
@@ -39,6 +41,7 @@ window.PVA_COMPONENTS = [
   },
   {
     key: "drops",
+    ends: { hi: "His receivers drop the most catchable balls, so he gets the most credit back.", lo: "His receivers rarely drop anything, so there is little to give back." },
     short: "Drops",
     label: "Receiver drops",
     group: "Receivers",
@@ -56,6 +59,7 @@ window.PVA_COMPONENTS = [
   },
   {
     key: "dint",
+    ends: { hi: "Defenders have almost never dropped one of his would-be interceptions, so there is little to charge.", lo: "He has thrown the most balls defenders should have picked off and got away with it. Those now count against him." },
     short: "Dropped INTs",
     label: "Dropped interceptions",
     group: "Receivers",
@@ -73,6 +77,7 @@ window.PVA_COMPONENTS = [
   },
   {
     key: "fum",
+    ends: { hi: "He lost more of his fumbles than usual, so he gets part of that bad bounce back.", lo: "His team keeps recovering his fumbles, so he is charged for the ones luck bailed him out of." },
     short: "Fumbles",
     label: "Fumbles",
     group: "Luck",
@@ -88,6 +93,7 @@ window.PVA_COMPONENTS = [
   },
   {
     key: "erased",
+    ends: { hi: "Teammate penalties have wiped out the most of his good completions, so he gets part of them back.", lo: "Roughing-the-passer calls cancelled interceptions he threw, so those count against him." },
     short: "Erased plays",
     label: "Erased plays",
     group: "Luck",
@@ -105,6 +111,7 @@ window.PVA_COMPONENTS = [
   },
   {
     key: "dpi",
+    ends: { hi: "His throws draw the most pass interference flags.", lo: "He draws few or no interference flags, so there is little to add." },
     short: "DPI drawn",
     label: "Pass interference drawn",
     group: "Luck",
@@ -120,6 +127,7 @@ window.PVA_COMPONENTS = [
   },
   {
     key: "base",
+    ends: { hi: "His drives tend to start in tough spots, deep in his own end or when plays are usually worth less, so he clears a lower bar.", lo: "His drives tend to start in good field position, so he is measured against a higher bar." },
     short: "Baseline",
     label: "Situation baseline",
     group: "Context",
@@ -139,6 +147,7 @@ window.PVA_COMPONENTS = [
   },
   {
     key: "sched",
+    ends: { hi: "He has played his best against strong defenses, or struggled only against them, so the schedule step lifts him.", lo: "His big games came against weak defenses, so they are trimmed, or he struggled against weak ones, so those count more." },
     short: "Schedule",
     label: "Schedule",
     group: "Context",
@@ -155,6 +164,7 @@ window.PVA_COMPONENTS = [
   },
   {
     key: "line",
+    ends: { hi: "He faces more pressure than his time to throw explains, behind a line that loses its blocks, so he gets the most credit.", lo: "His line protects him unusually well, so some of his production is credited to the blockers." },
     short: "Line credit",
     label: "Line credit",
     group: "Context",

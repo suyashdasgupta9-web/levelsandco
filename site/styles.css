@@ -517,3 +517,12 @@ table.cgrid2 .gap { border-left: 8px solid transparent; }
 .hero .swap::after { content: ""; position: absolute; left: -0.04em; top: 54%; height: 0.075em; width: 0; background: var(--neg); border-radius: 0.04em; transition: width 0.8s cubic-bezier(.6,.05,.3,1); }
 .hero .swap.struck::after { width: calc(100% + 0.08em); }
 .hero .swap.reset::after { transition: none; width: 0; }
+
+.comp-ends { margin: 4px 0 18px; }
+.comp-ends .ends-h { font-size: 0.82rem; color: var(--text-3); margin: 0 0 6px; }
+.comp-ends ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.comp-ends li { padding-left: 12px; border-left: 3px solid var(--pos); }
+.comp-ends li.lo { border-left-color: var(--neg); }
+.comp-ends .who { display: block; font-size: 0.86rem; font-weight: 600; color: var(--text); }
+.comp-ends .who b { font-weight: 600; color: var(--text-2); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.comp-ends .what { display: block; font-size: 0.86rem; color: var(--text-2); line-height: 1.45; }
