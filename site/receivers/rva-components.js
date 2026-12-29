@@ -12,17 +12,33 @@ window.RVA_COMPONENTS = [
     ]
   },
   {
-    key: "vol", short: "Targets", label: "Targets earned", group: "Volume",
+    key: "cnt", short: "Earned", label: "Targets earned", group: "Volume",
     simple: [
-      "Getting open and getting the ball is the biggest part of a receiver's value, and it's the most repeatable thing he does.",
-      "Each target is credited with what a league-average throw and an average receiver would produce on it, given its depth, where on the field it went and the down and distance. Deep targets are worth more than screens.",
-      "Using an average throw means a receiver isn't held back by an inaccurate quarterback, or carried by a great one."
+      "Getting open and getting the ball is the most repeatable thing a receiver does. This credits how often he earns a target on the routes he runs, above what a fringe player at his position earns.",
+      "It's measured per route so playing time counts, and it's evened out for how much his team throws. A receiver on a pass-heavy team doesn't get extra credit just because there were more passes to go around.",
+      "Each target above the replacement rate is worth the league's average target value. How deep his targets were is a separate column."
     ],
     detail: [
-      ["Value per target", "cp × (air_epa + xyac_epa) + (1 − cp) × incompletion EPA. cp is nflverse's completion probability, air_epa is the EPA of a catch at the catch point, and xyac_epa adds the expected yards after the catch."],
-      ["Incompletion EPA", "What an incompletion would have cost on that down, distance and yard line. Learned by a gradient-boosted model on 2016 to 2025 incompletions."],
-      ["Garbage time", "Plays are left out when the offense's win probability is below 3% or above 97% in the first three quarters, or outside 10% to 90% in the fourth quarter."],
-      ["Why full weight", "In a split-season test on 2023 to 2025 and 2026, this part repeated from the first half to the second at a correlation of 0.75. Every skill part repeated at 0.22 or less."]
+      ["Routes", "2026 route data isn't published yet, so routes are estimated: his offensive snap share in each game × his team's dropbacks in that game (garbage time removed). Against real 2025 route data, the estimate correlated 0.99 for WRs and 0.95 for TEs and RBs. It runs about 7% low for WRs, so WR routes are scaled up to match."],
+      ["Team volume", "Routes are rescaled to a league-average passing team: routes × league dropbacks per game ÷ his team's dropbacks per game."],
+      ["Replacement level", "The 20th percentile of targets per route at his position, among players with at least 150 routes: 0.135 for WRs, 0.075 for TEs, 0.104 for RBs."],
+      ["Formula", "(targets per route − replacement rate) × team-neutral routes × 0.246, the league's average value per target."],
+      ["Check", "In a split-season test on 2023 to 2025 and 2026, the team-volume step cost nothing in predicting second-half EPA. The replacement step cost a little (0.42 to 0.40), which is the price of rewarding volume less."]
+    ]
+  },
+  {
+    key: "dep", short: "Depth", label: "Target depth", group: "Volume",
+    simple: [
+      "A target 15 yards downfield is worth about three times one at the line of scrimmage, before anyone knows if it'll be caught. Receivers who earn deep targets add more value per target.",
+      "Part of that is the receiver beating coverage, and part is the quarterback and play caller choosing to throw deep. So it counts at two-thirds by default."
+    ],
+    scale: "dep",
+    detail: [
+      ["Value per target", "cp × (air_epa + xyac_epa) + (1 − cp) × incompletion EPA, using nflverse's completion probability for that throw. That's what a league-average throw and receiver produce on it. Incompletion EPA comes from a gradient-boosted model of 2016 to 2025 incompletions."],
+      ["Formula", "Sum over his targets of (value per target − 0.246, the league average), × the same team-volume factor as Targets earned. RVA counts 2/3 of it at the model weight."],
+      ["By depth", "Average value per target: −0.02 behind the line, +0.15 at 0 to 5 air yards, +0.32 at 5 to 10, +0.46 at 10 to 15, +0.52 at 15 to 20, +0.45 at 20 to 30, +0.58 beyond 30."],
+      ["Check", "Depth repeated from the first half of a season to the second at 0.75, the most of any part."],
+      ["Garbage time", "Plays are left out when the offense's win probability is below 3% or above 97% in the first three quarters, or outside 10% to 90% in the fourth quarter. That applies to every column."]
     ]
   },
   {
