@@ -46,29 +46,51 @@ window.RVA_COMPONENTS = [
     key: "big", short: "Big plays", label: "Big plays", group: "Skill",
     simple: [
       "Plenty of receivers can rack up catches on checkdowns and quick outs. Getting open 15 or more yards downfield, or turning a catch into 20 or more yards, again and again, is harder and rarer.",
-      "This credits how often he makes a big play on the routes he runs, above what a fringe receiver manages. It's a bonus on top of the value those plays already add in the other columns."
+      "This credits how many big plays he makes per game, above what a fringe receiver manages, so doing it every week counts the most. It's a bonus on top of the value those plays already add in the other columns."
     ],
     detail: [
       ["Big play", "A catch 15 or more air yards downfield, or any catch that gains 20 or more yards. Garbage time is left out."],
-      ["Replacement level", "The 20th percentile of big plays per route among WRs with at least 150 routes: 0.0167, about one every 60 routes."],
-      ["Formula", "(big plays per route − replacement rate) × team-neutral routes × 0.5. Routes and the team-volume factor are the same as in Targets earned."],
+      ["Replacement level", "The 20th percentile of big plays per game among WRs with at least 8 games: 0.29, about one every three or four games."],
+      ["Formula", "(big plays per game − replacement rate) × games × team-volume factor × 0.5. The team-volume factor is the same one used in Targets earned."],
       ["Why 0.5", "In the split-season test on WRs (2023 to 2025 and 2026), each extra big play per game in the first half predicted about +0.46 EPA per game in the second half, on top of every other column."],
-      ["Check", "Big plays per route repeated from one half of a season to the next at 0.47. Catch rate on deep targets alone repeated at only 0.06, so the skill is getting open deep often, not just catching once there."]
+      ["Check", "Big plays repeated from one half of a season to the next at about 0.47 to 0.5. Catch rate on deep targets alone repeated at only 0.06, so the skill is getting open deep often, not just catching once there."]
+    ]
+  },
+  {
+    key: "created", short: "Created", label: "Created catches", group: "Skill",
+    simple: [
+      "Some catches shouldn't happen: a ball thrown behind him, too high or into tight coverage that he still comes down with. FTN charts these as created receptions.",
+      "Each one is credited against the throw's full chance of failing, including the chance it was a bad ball, so these catches get a big boost."
+    ],
+    detail: [
+      ["Data", "FTN Data charting via nflverse (is_created_reception), through Week 15."],
+      ["Formula", "Per created catch = (1 − nflverse completion probability) × (value if caught − incompletion EPA). nflverse's completion probability includes the normal risk of an off-target throw. On these plays it averages about 49%."],
+      ["No double count", "These catches are taken out of the Catching column."]
     ]
   },
   {
     key: "catch", short: "Catching", label: "Catching", group: "Skill",
     simple: [
-      "Did he catch the balls he should have, and the hard ones too? Every catchable ball has a chance of being caught based on its depth, location and whether the passer was hit. Catching above that adds value, and drops take it away.",
-      "Bad throws he had no chance at count for nothing here. Contested catches and catches on poorly thrown balls get the most credit, because an average receiver often doesn't make them.",
-      "Drops already live inside this number, so there is no separate drop penalty.",
-      "It counts in full, because this is a ranking of what happened this season. Catching over expected barely carries over from one half of a season to the next, so for predicting next season you might slide it down to one-third."
+      "Did he catch the balls he should have? Every catchable ball has a chance of being caught based on its depth, location and whether the passer was hit. Catching above that adds value. Drops on routine balls take it away in full.",
+      "Hard balls he makes count here too. Hard balls he doesn't make go in the next column, at a much smaller penalty.",
+      "Bad throws he had no chance at count for nothing."
     ],
     detail: [
       ["Catch chance", "A gradient-boosted model trained on 39,845 catchable targets from 2023 to 2025 (FTN charting), using nflverse cp, air yards, pass location, yard line, down, distance and QB hit. On 2026 catchable balls it predicts 90.3% caught against 90.2% actual."],
-      ["Formula", "Per target = (caught − catch chance) × (value if caught − incompletion EPA). Summed over catchable targets."],
-      ["Bad throws", "Incompletions FTN charts as not catchable are left out entirely. Week 16 throws aren't charted yet, so incompletions there count at the league's share of catchable incompletions (23%)."],
-      ["Centring", "Shifted so the league's receivers total zero."]
+      ["Formula", "Per target = (caught − catch chance) × (value if caught − incompletion EPA)."],
+      ["What's in it", "Routine balls, caught or not, and hard balls he caught. A hard ball is one with under an 80% catch chance, or one FTN charts as contested. Created catches have their own column."],
+      ["Bad throws", "Incompletions FTN charts as not catchable are left out entirely. Week 16 throws aren't charted yet, so incompletions there count at the league's share of catchable incompletions (23%)."]
+    ]
+  },
+  {
+    key: "hmiss", short: "Hard misses", label: "Hard balls missed", group: "Skill",
+    simple: [
+      "Missing a contested ball or a low-percentage catch is common, even for great receivers. It counts as a small penalty here, one-third of its value by default, and the slider can switch it off."
+    ],
+    scale: "hmiss",
+    detail: [
+      ["Which balls", "Catchable balls with under an 80% catch chance, or charted as contested by FTN, that he didn't catch."],
+      ["Formula", "Per ball = (0 − catch chance) × (value if caught − incompletion EPA), and RVA keeps 1/3 of it."]
     ]
   },
   {

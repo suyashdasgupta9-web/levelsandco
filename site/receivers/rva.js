@@ -16,8 +16,8 @@
   // Slider scales. Thirds components sit on the raw scale (1 = full value) and start at the model's share.
   const QUART = { stops: [0, 0.25, 0.5, 0.75, 1], labels: ["0", "¼", "½", "¾", "1"], out: ["0", "0.25", "0.5", "0.75", "1"], model: 4 };
   const THIRDS = { stops: [0, 1 / 3, 2 / 3, 1], labels: ["0", "1/3", "2/3", "1"], out: ["0", "1/3", "2/3", "1"] };
-  const SCALE = { int: { ...THIRDS, model: 1 }, dep: { ...THIRDS, model: 2 }, dpi: { ...THIRDS, model: 1 } };
-  const NOTE = { int: "Share of the interception's extra cost he keeps.", dep: "Share of the depth value he gets credit for.", dpi: "Share of the full value. Drawing flags barely repeats, so most of it is treated as luck." };
+  const SCALE = { int: { ...THIRDS, model: 1 }, dep: { ...THIRDS, model: 2 }, dpi: { ...THIRDS, model: 1 }, hmiss: { ...THIRDS, model: 1 } };
+  const NOTE = { int: "Share of the interception's extra cost he keeps.", dep: "Share of the depth value he gets credit for.", dpi: "Share of the full value. Drawing flags barely repeats, so most of it is treated as luck.", hmiss: "Share of the miss he's charged for." };
   const scaleOf = (k) => SCALE[k] || { ...THIRDS, model: 3 };
 
   let all = [], rows = [], FLOOR = 10;
@@ -430,7 +430,7 @@
       <tr><td>Estimated routes<small>Snap share in each game × team dropbacks, garbage time out</small></td><td>${f.routes}</td></tr>
       <tr><td>Targets per route<small>WR replacement level is ${f.rep != null ? f.rep.toFixed(3) : "\u2013"}</small></td><td>${f.tprr != null ? f.tprr.toFixed(3) : "\u2013"}</td></tr>
       <tr><td>Team pass volume factor<small>Above 1 means his team throws less than average, so his volume is scaled up</small></td><td>${f.nf != null ? f.nf.toFixed(2) : "\u2013"}</td></tr>
-      <tr><td>Big plays<small>Catches 15+ air yards or gains of 20+, per route against replacement (${f.rep_big != null ? f.rep_big.toFixed(4) : "\u2013"})</small></td><td>${f.big_n} (${f.bprr != null ? f.bprr.toFixed(4) : "\u2013"})</td></tr>
+      <tr><td>Big plays<small>Catches 15+ air yards or gains of 20+, per game against a replacement rate of 0.29</small></td><td>${f.big_n} (${(f.big_n / r.games).toFixed(2)} a game)</td></tr>
       <tr><td>Average depth of target<small>Air yards per target, and the average value of his targets (league 0.246)</small></td><td>${f.adot != null ? f.adot.toFixed(1) : "\u2013"} yds, ${f.vpt != null ? f.vpt.toFixed(3) : "\u2013"}</td></tr>
       <tr><td>Catch chance on catchable balls<small>Average from the catchable-ball model</small></td><td>${pct(f.cp)}</td></tr>
       <tr><td>Drops<small>FTN charting, through Week 15</small></td><td>${f.drops}</td></tr>
