@@ -40,6 +40,7 @@
   function value(r, key, weights = w) {
     if (key === "name") return r.name;
     if (key === "db") return r.db;
+    if (key === "raw_all") return per(r, r.raw_all);
     if (key === "pva") return per(r, pvaOf(r, weights));
     return per(r, r[key] * weightOf(key, weights));
   }
@@ -220,7 +221,7 @@
 
   // ---------- Callouts ----------
   function renderCallouts() {
-    const raw = rankMap("raw", w), pva = rankMap("pva", w);
+    const raw = rankMap("raw_all", w), pva = rankMap("pva", w);
     const moves = rows.map((r) => ({ r, a: raw.get(r.name), b: pva.get(r.name), m: raw.get(r.name) - pva.get(r.name) }));
     const up = moves.slice().sort((x, y) => y.m - x.m)[0];
     const dn = moves.slice().sort((x, y) => x.m - y.m)[0];
@@ -247,7 +248,7 @@
     const H = top + rows.length * rowH + 8;
     const labW = narrow ? 118 : 190;
     const x1 = labW, x2 = W - labW - (narrow ? 0 : 10);
-    const rawRank = rankMap("raw", w);
+    const rawRank = rankMap("raw_all", w);
     const pvaRank = rankMap("pva", w);
     const y = (rk) => top + (rk - 0.5) * rowH;
     const d = dec();
@@ -414,7 +415,7 @@
     if (!r) return;
     const d = dec();
     const rk = rankMap("pva", w).get(r.name);
-    const rawRk = rankMap("raw", w).get(r.name);
+    const rawRk = rankMap("raw_all", w).get(r.name);
     $("#qb-team").textContent = r.team;
     $("#qb-title").textContent = r.name;
     $("#qb-summary").innerHTML =
@@ -537,7 +538,7 @@
 
   buildSliders();
   buildHead();
-  fetch("/data/pva_2026.json?v=3")
+  fetch("/data/pva_2026.json?v=4")
     .then((r) => r.json())
     .then((j) => {
       rows = j.rows;

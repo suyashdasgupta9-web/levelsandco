@@ -3,21 +3,22 @@
 window.PVA_COMPONENTS = [
   {
     key: "raw",
-    ends: { hi: "His dropbacks are adding the most expected points: lots of successful plays, few sacks and turnovers.", lo: "His dropbacks are costing points: incompletions, sacks and turnovers outweigh the gains." },
-    short: "Raw EPA",
-    label: "Raw EPA",
+    ends: { hi: "His passes and sacks are adding the most expected points: lots of successful throws, few sacks and turnovers.", lo: "His passes and sacks are costing points: incompletions, sacks and turnovers outweigh the gains." },
+    short: "Passing EPA",
+    label: "Passing EPA",
     group: "Start",
     adjustable: false,
     simple: [
       "Every play changes how many points an offense can expect to score on that drive. A 15-yard completion on 3rd and 10 pushes that number up. A sack on 2nd and 5 pulls it down. That change is called expected points added, or EPA.",
-      "Raw EPA adds that up for every one of a quarterback's dropbacks: completions, incompletions, interceptions, sacks and scrambles. It's the starting point, and every other column adjusts it.",
+      "Passing EPA adds that up for every pass and sack: completions, incompletions, interceptions and sacks. It's the starting point, and every other column adjusts it. Scrambles are split out into their own column, so you can decide how much they count.",
       "Because it's the base, it has no slider. Turning it off would leave nothing to adjust."
     ],
     detail: [
       ["Data", "nflverse play-by-play, regular season only."],
-      ["Plays counted", "Every play with qb_dropback = 1: pass attempts, sacks and scrambles. Designed runs are left out."],
+      ["Plays counted", "Every play with qb_dropback = 1 that isn't a scramble: pass attempts and sacks. Designed runs are left out."],
       ["Value per play", "qb_epa, nflverse's version of EPA that credits the quarterback for the pass and not for a receiver's fumble after the catch."],
-      ["Formula", "Raw EPA = sum of qb_epa over the quarterback's dropbacks. Per dropback = that sum divided by dropbacks."]
+      ["Formula", "Passing EPA = sum of qb_epa over the quarterback's passes and sacks. Per dropback divides by all dropbacks, scrambles included."],
+      ["Raw EPA", "Raw EPA, used for the rank comparison and the slope chart, is the usual all-dropback number: Passing EPA plus the EPA on scrambles."]
     ]
   },
   {
@@ -126,6 +127,23 @@ window.PVA_COMPONENTS = [
     ]
   },
   {
+    key: "scr",
+    ends: { hi: "He turns broken plays into the most value with his legs, well above what an average play from the same spot is worth.", lo: "His scrambles lose value: short gains or fumbles that come out below an average play from the same spot." },
+    short: "Scrambles",
+    label: "Scrambles",
+    group: "Context",
+    simple: [
+      "When a pass play breaks down and the quarterback takes off running, that scramble is part of how the dropback turned out, the same way a sack is. Escaping for 8 yards instead of taking a sack is a real quarterback skill.",
+      "Some people want a quarterback rating to measure passing only. This column holds each scramble's value above an average play from the same starting spot. At 1 it counts in full. At 0, every scramble is treated as an average play, so it neither helps nor hurts."
+    ],
+    detail: [
+      ["Plays counted", "Dropbacks nflverse marks as qb_scramble = 1. Kneels, spikes and designed runs aren't dropbacks, so they're never in PVA."],
+      ["Formula", "Sum over scrambles of (qb_epa − the situation baseline's prediction for that play). The baseline's share for scrambles moves here from the Situation baseline column, so at slider 1 PVA is exactly what it was before scrambles were split out."],
+      ["At slider 0", "Each scramble counts as an average play from its spot. It stays in the dropback count, so per-dropback values aren't inflated for quarterbacks who scramble less."],
+      ["Fumbles", "A fumble on a scramble is still handled by the Fumbles column."]
+    ]
+  },
+  {
     key: "base",
     ends: { hi: "His drives tend to start in tough spots, deep in his own end or when plays are usually worth less, so he clears a lower bar.", lo: "His drives tend to start in good field position, so he is measured against a higher bar." },
     short: "Baseline",
@@ -138,6 +156,7 @@ window.PVA_COMPONENTS = [
     ],
     detail: [
       ["Model", "Gradient-boosted regression (depth 3, 150 trees, at least 200 plays per leaf), fit on all 2026 regular-season dropbacks."],
+      ["Scrambles", "The baseline for scramble plays sits in the Scrambles column, so this column covers passes and sacks."],
       ["Inputs", "Yard line at the start of the series (first down of that set of downs) and seconds left in the game."],
       ["Target", "Each play's EPA after the yards-after-catch, drop, dropped-interception and fumble steps."],
       ["Formula", "Baseline = − sum of predicted EPA over the quarterback's dropbacks. A league-average quarterback lands near zero after this step."],
