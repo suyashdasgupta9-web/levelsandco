@@ -76,9 +76,10 @@
     const s = Fd.s;
     const zone = (x0, x1, y0, y1, hi, label) => {
       const [ax, ay] = Fd.px(Math.min(x0, x1), Math.max(y0, y1)); const w = Math.abs(x1 - x0) * s, h = Math.abs(y1 - y0) * s;
-      el("rect", { x: ax + 1.5, y: ay + 1.5, width: w - 3, height: h - 3, rx: 5, class: "zone" + (hi ? " hi" : "") }, g);
-      if (label && w > 34) { const t = el("text", { x: ax + w / 2, y: ay + 13, class: "zlab" + (hi ? " hi" : ""), "text-anchor": "middle" }, g); t.textContent = label; }
-      return [Math.min(x0, x1), Math.max(x0, x1), Math.min(y0, y1), Math.max(y0, y1)];
+      const rect = el("rect", { x: ax + 1.5, y: ay + 1.5, width: w - 3, height: h - 3, rx: 5, class: "zone" + (hi ? " hi" : "") }, g);
+      let lab = null;
+      if (label && w > 34) { lab = el("text", { x: ax + w / 2, y: ay + 13, class: "zlab" + (hi ? " hi" : ""), "text-anchor": "middle" }, g); lab.textContent = label; }
+      const z = [Math.min(x0, x1), Math.max(x0, x1), Math.min(y0, y1), Math.max(y0, y1)]; z.els = [rect, lab].filter(Boolean); return z;
     };
     const dman = (x, y, t, hi, role) => {
       const [px, py] = Fd.px(x, y);
@@ -163,43 +164,64 @@
     };
     return { at, len: L[L.length - 1] };
   }
+  // Pre-set choreography: one defender owns the receiver, everyone else drops to his landmark and holds.
+  const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  function owner(defs, end) {
+    const man = defs.find((d) => d.role.man); if (man) return man;
+    const inZ = defs.filter((d) => d.role.zone && end[0] >= d.role.zone[0] - 0.5 && end[0] <= d.role.zone[1] + 0.5 && end[1] >= d.role.zone[2] - 0.5 && end[1] <= d.role.zone[3] + 0.5);
+    const pool = inZ.length ? inZ : defs.filter((d) => d.role.zone);
+    if (!pool.length) return null;
+    const home = (d) => zoneHome(d.role.zone);
+    return pool.sort((p, q) => Math.hypot(home(p)[0] - end[0], home(p)[1] - end[1]) - Math.hypot(home(q)[0] - end[0], home(q)[1] - end[1]))[0];
+  }
+  const zoneHome = ([x0, x1, y0, y1]) => [(x0 + x1) / 2, y0 + Math.min(6, (y1 - y0) * 0.45)];
+  function highlight(Fd, own) {
+    Fd.def.querySelectorAll(".hi").forEach((n) => n.classList.remove("hi"));
+    if (!own) return;
+    own.g.querySelectorAll("circle, text").forEach((n) => n.classList.add("hi"));
+    if (own.role.zone && own.role.zone.els) own.role.zone.els.forEach((n) => n.classList.add("hi"));
+  }
   function animatePlay(Fd, route, start, inside, loop) {
     stopAnim(Fd);
-    if (REDUCED) return;
     Fd.runG.innerHTML = "";
-    const pl = polyline(route, start, inside), SPD = 8.5, PRE = 0.55, RUN = Math.max(0.9, pl.len / SPD), HOLD = loop ? 1.4 : 0;
+    const pl = polyline(route, start, inside), SPD = 8.5, PRE = 0.5, RUN = Math.max(0.9, pl.len / SPD), HOLD = loop ? 1.4 : 0;
+    const end = pl.at(pl.len), defs = Fd.defs, own = owner(defs, end);
+    highlight(Fd, own);
+    if (REDUCED) return;
+    const wrAt = (t) => pl.at(Math.max(0, t - PRE) * SPD);
+    // where the owner finishes: just off the catch point, on the defense's side of it
+    const finish = (d) => {
+      const h = d.role.zone ? zoneHome(d.role.zone) : [d.ax, d.ay];
+      const dx = h[0] - end[0], dy = h[1] - end[1], m = Math.hypot(dx, dy) || 1;
+      return [end[0] + (dx / m) * 1.3, end[1] + (dy / m) * 1.3];
+    };
+    const posAt = (d, t) => {
+      const ts = t - PRE, r = d.role;
+      if (ts <= 0) return [d.ax, d.ay];
+      if (r.man && d === own) { const w = wrAt(t - 0.16); return [w[0] - inside * 0.9 * ease(ts / 0.4), w[1] + 0.5 * ease(ts / 0.4)]; }
+      if (r.blitz) return lerp([d.ax, d.ay], [d.ax, -1.8], ease(ts / 0.9));
+      const home = r.zone ? zoneHome(r.zone) : r.drop || [d.ax, d.ay];
+      const drop = lerp([d.ax, d.ay], home, ease(ts / 0.8));
+      if (d !== own) return drop;
+      const k0 = RUN * 0.5, k1 = RUN + 0.1; // break on the throw for the back half of the route
+      return lerp(drop, finish(d), ease((ts - k0) / (k1 - k0)));
+    };
     const trail = el("path", { d: "", class: "trail" }, Fd.runG);
     const [sx, sy] = Fd.px(start[0], start[1]);
     const dot = el("circle", { cx: sx, cy: sy, r: 6.5, class: "runner" }, Fd.runG);
-    const wrAt = (t) => pl.at(Math.max(0, t - PRE) * SPD);
-    let defs, t0 = null, last = null, pts;
-    const reset = () => { defs = Fd.defs.map((d) => ({ ...d, p: [d.ax, d.ay] })); pts = []; };
-    reset();
-    const move = (d, target, spd, dt) => { const dx = target[0] - d.p[0], dy = target[1] - d.p[1], m = Math.hypot(dx, dy), st = spd * dt; if (m <= st) d.p = target.slice(); else { d.p[0] += (dx / m) * st; d.p[1] += (dy / m) * st; } };
+    let t0 = null;
     const frame = (now) => {
-      if (t0 == null) { t0 = now; last = now; }
-      let t = (now - t0) / 1000; const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (t > PRE + RUN + HOLD) {
-        if (!loop) { Fd.anim = null; return; }
-        t0 = now; t = 0; reset(); trail.setAttribute("d", "");
-      }
-      const w = wrAt(t), live = t > PRE && t < PRE + RUN + 0.6;
-      if (t > PRE && t <= PRE + RUN + 0.05) { pts.push(Fd.px(w[0], w[1])); trail.setAttribute("d", "M" + pts.map((q) => q.join(",")).join("L")); }
-      const [wx, wy] = Fd.px(w[0], w[1]); dot.setAttribute("cx", wx); dot.setAttribute("cy", wy);
-      defs.forEach((d) => {
-        if (t < PRE || !live) return;
-        const r = d.role;
-        if (r.man) { const lag = wrAt(t - 0.2); move(d, [lag[0] - inside * 0.9, lag[1] + 0.6], 9, dt); }
-        else if (r.blitz) move(d, [d.ax, -2], 6.5, dt);
-        else if (r.drop) move(d, r.drop, 3.5, dt);
-        else if (r.zone) {
-          const [x0, x1, y0, y1] = r.zone, home = [(x0 + x1) / 2, y0 + Math.min(6, (y1 - y0) * 0.45)];
-          const inside_ = w[0] > x0 - 1 && w[0] < x1 + 1 && w[1] > y0 - 1 && w[1] < y1 + 1 && t > PRE + 0.15;
-          if (inside_) { const dx = w[0] - d.p[0], dy = w[1] - d.p[1], m = Math.hypot(dx, dy) || 1; move(d, [Math.min(x1, Math.max(x0, w[0] - (dx / m) * 1.4)), Math.min(y1, Math.max(y0, w[1] - (dy / m) * 1.4))], 7, dt); }
-          else move(d, home, 6, dt);
-        }
-      });
-      defs.forEach((d) => { const [px, py] = Fd.px(d.p[0], d.p[1]); d.g.setAttribute("transform", `translate(${px},${py})`); });
+      if (t0 == null) t0 = now;
+      let t = (now - t0) / 1000;
+      if (t > PRE + RUN + 0.25 + HOLD) { if (!loop) { Fd.anim = null; return; } t0 = now; t = 0; }
+      const tr = Math.min(t, PRE + RUN), pts = [];
+      for (let u = PRE; u <= tr; u += 0.04) pts.push(Fd.px(...wrAt(u)));
+      if (tr > PRE) pts.push(Fd.px(...wrAt(tr)));
+      trail.setAttribute("d", pts.length > 1 ? "M" + pts.map((q) => q.join(",")).join("L") : "");
+      const [wx, wy] = Fd.px(...wrAt(t)); dot.setAttribute("cx", wx); dot.setAttribute("cy", wy);
+      const tt = Math.min(t, PRE + RUN + 0.25);
+      defs.forEach((d) => { const [px, py] = Fd.px(...posAt(d, tt)); d.g.setAttribute("transform", `translate(${px},${py})`); });
       Fd.anim = requestAnimationFrame(frame);
     };
     Fd.anim = requestAnimationFrame(frame);
