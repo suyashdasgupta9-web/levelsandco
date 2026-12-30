@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181b">
+  <title>Backfield Value Added, 2026 | Levels and Concepts</title>
+  <meta name="description" content="Backfield Value Added (BVA): an EPA-based running back rating that combines running and receiving, takes out what the blocking provided using expected yards before contact and run block win rate, and charges fumbles at a fixed cost.">
+  <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 28 V11 Q5.5 6 10.5 6 H27" fill="none" stroke="#eceae4" stroke-width="4" stroke-linecap="round"/><path d="M14 28 V20.5 Q14 16 18.5 16 H27" fill="none" stroke="#3b93e6" stroke-width="4" stroke-linecap="round"/><path d="M22.5 28 V26" fill="none" stroke="#4a4f57" stroke-width="4" stroke-linecap="round"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Quarterbacks<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/quarterbacks/">Passer value added</a>
+            <a href="/zones/">Throws by field zone</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Receivers<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/receivers/">Receiving value added</a>
+            <a href="/routes/">Route efficiency</a>
+          </div>
+        </div>
+        <div class="nav-group cur">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Running backs<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/backs/" aria-current="page">Backfield value added</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Teams<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/super-bowl/">Super Bowl profile</a>
+            <a href="/defense-zones/">Pass defense by field zone</a>
+            <a href="/playcallers/">Playcallers</a>
+          </div>
+        </div>
+        <a class="nav-link" href="/methodology/">Methodology</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap titlebar">
+      <div>
+        <h1>Backfield Value Added</h1>
+        <p class="lede">What a running back adds on the ground and as a receiver, once the room his blocking gave him is taken out. Blocking is estimated from expected yards before contact, built from tracking data at the handoff, and from his line's run block win rate. Fumbles cost the same whoever recovers.</p>
+      </div>
+      <dl class="meta" id="meta">
+        <div><dt>Season</dt><dd id="meta-season">2026 regular season</dd></div>
+        <div><dt>Through</dt><dd id="meta-through">Week 16</dd></div>
+        <div><dt>Updated</dt><dd id="meta-updated">December 28, 2026</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap toolbar" aria-label="Table controls">
+      <div class="toggle" role="group" aria-label="Season" id="season">
+        <button type="button" data-v="2026" aria-pressed="true">2026</button>
+        <button type="button" data-v="2025" aria-pressed="false">2025</button>
+        <button type="button" data-v="2024" aria-pressed="false">2024</button>
+        <button type="button" data-v="2023" aria-pressed="false">2023</button>
+      </div>
+      <div class="toggle" role="group" aria-label="Show values" id="view">
+        <button type="button" data-v="p17" aria-pressed="true">Per 17 games</button>
+        <button type="button" data-v="total" aria-pressed="false">Season total</button>
+        <button type="button" data-v="tgt" aria-pressed="false">Per touch</button>
+      </div>
+      <button type="button" class="tune-btn" id="tune-btn" aria-expanded="false" aria-controls="tuner">Adjust weights</button>
+      <p class="hint" id="changed"></p>
+      <div class="scale-key" aria-hidden="true">
+        <span>Worse</span><span class="scale-bar"></span><span>Better than the other RBs</span>
+      </div>
+    </section>
+
+    <section class="wrap tuner" id="tuner" hidden aria-labelledby="tuner-title">
+      <div class="tuner-head">
+        <h2 id="tuner-title">Weight each adjustment</h2>
+        <p>Drag a slider to change how much an adjustment counts, or to 0 to switch it off. The table and the chart follow along. Select a name to read how it works.</p>
+        <div class="tuner-btns"><button type="button" class="break-btn" id="break" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1 4 9h4l-1.5 6L12 7H8z" fill="currentColor"/></svg><span class="bk-label">Break the scale</span></button><button type="button" class="reset" id="reset">Reset to model</button></div>
+      </div>
+      <div class="slider-groups" id="sliders"></div>
+    </section>
+
+    <p class="wrap how-to">Click any column name, like <button type="button" class="comp-link" data-comp="lxy">Expected yards before contact</button>, to see what it measures and exactly how it's calculated. Click a back for his full breakdown. Per 17 games counts anyone who has played fewer than 12 games as 12, so a short stretch isn't blown up to a full season. Tiers group players whose gap is within normal game-to-game variation.</p>
+
+    <div class="board-scroll">
+      <table class="board" id="board">
+        <caption class="visually-hidden">Backfield Value Added by running back, with every component</caption>
+        <thead id="board-head"></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <section class="wrap">
+      <p class="note" id="stamp"></p>
+      <p class="note">Running backs with 100 or more touches (carries plus targets). Pass protection isn't in BVA: there's no public play-by-play measure of a back's blocking. Cells are shaded by how far each number sits from the other backs.</p>
+    </section>
+
+    <section class="wrap slope-sec" aria-labelledby="slope-title">
+      <div class="sec-head">
+        <h2 id="slope-title">Who context helps, and who it hurts</h2>
+        <p>Each line runs from a player's rank on raw EPA to his rank on BVA, for everyone in the top 30 of either. Blue lines climbed, orange lines fell.</p>
+      </div>
+      <div class="callouts" id="callouts"></div>
+      <div class="slope" id="slope"></div>
+    </section>
+  </main>
+
+  <dialog class="drawer" id="comp-drawer" aria-labelledby="comp-title">
+    <div class="drawer-inner">
+      <button type="button" class="close" data-close>Close</button>
+      <p class="drawer-kicker" id="comp-group"></p>
+      <h2 id="comp-title"></h2>
+      <div class="prose-sm" id="comp-simple"></div>
+      <figure class="dist">
+        <figcaption id="comp-dist-cap">Where the starters land</figcaption>
+        <div id="comp-dist"></div>
+      </figure>
+      <div class="comp-ends" id="comp-ends"></div>
+      <details class="nerd" id="comp-detail-wrap">
+        <summary>Full calculation</summary>
+        <dl id="comp-detail"></dl>
+      </details>
+    </div>
+  </dialog>
+
+  <dialog class="drawer wide" id="qb-drawer" aria-labelledby="qb-title">
+    <div class="drawer-inner">
+      <button type="button" class="close" data-close>Close</button>
+      <p class="drawer-kicker" id="qb-team"></p>
+      <h2 id="qb-title"></h2>
+      <div class="qb-summary" id="qb-summary"></div>
+      <h3>How his BVA adds up</h3>
+      <p class="sub">Each step is one part. Blue steps add value, orange steps take it away.</p>
+      <div id="qb-waterfall"></div>
+      <p class="sub" id="raw-note"></p>
+      <div id="qb-compare-wrap"><h3>Against the others at his position</h3>
+      <p class="sub">Every dot is a player. His is the larger one.</p>
+      <div id="qb-compare"></div></div>
+      <h3>His carries and targets</h3>
+      <div id="qb-line"></div>
+    </div>
+  </dialog>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Play-by-play, rosters and snap counts from nflverse. Charting data from FTN Data via nflverse (CC BY-SA 4.0). See <a href="/methodology/">the method</a> for details.</p>
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+
+  <script src="/backs/bva-components.js?v=1"></script>
+  <script src="/backs/bva.js?v=1"></script>
+  <script src="/nav.js?v=1" defer></script>
+</body>
+</html>
