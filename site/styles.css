@@ -987,3 +987,7 @@ table.na-board { border-collapse: separate; border-spacing: 0; width: 100%; min-
 @media (max-width: 860px) { .na-top { grid-template-columns: 1fr; } }
 .na-scroll { overflow-x: auto; }
 .na-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.na-why { display: grid; grid-template-columns: 1fr 1.3fr; gap: 36px; margin-bottom: 30px; padding-bottom: 26px; border-bottom: 1px solid var(--rule); }
+.na-why h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.na-why p { margin: 0 0 10px; color: var(--text-2); max-width: 62ch; line-height: 1.55; }
+@media (max-width: 860px) { .na-why { grid-template-columns: 1fr; gap: 10px; } }

@@ -8,7 +8,7 @@
   <title>Team net ANY/A | Levels and Concepts</title>
   <meta name="description" content="Every NFL team's net adjusted net yards per pass attempt, split into offense and defense, with what drives each side: yards, touchdowns, interceptions and sacks.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=46">
+  <link rel="stylesheet" href="/styles.css?v=47">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -61,13 +61,26 @@
     <section class="wrap titlebar">
       <div>
         <h1>Net ANY/A</h1>
-        <p class="lede">Adjusted net yards per pass attempt for each offense, minus the same number allowed by its defense. It counts touchdowns, interceptions and sacks along with yards, and of the simple team passing numbers it tracks winning about as well as any. Each side is split into the four things that make it up.</p>
+        <p class="lede">Adjusted net yards per pass attempt for each offense, minus the same number allowed by its defense, with each side split into the four things that make it up.</p>
       </div>
       <dl class="meta">
         <div><dt>Season</dt><dd id="m-season"></dd></div>
         <div><dt>Through</dt><dd id="m-through"></dd></div>
         <div><dt>League ANY/A</dt><dd id="m-lg"></dd></div>
       </dl>
+    </section>
+
+
+    <section class="wrap na-why">
+      <div>
+        <h2>What ANY/A is</h2>
+        <p>Passing yards, plus 20 for every touchdown pass, minus 45 for every interception, minus yards lost to sacks, all divided by dropbacks. It covers the part of the game when the ball is in the air: how far the passes go, how often they score, how often they are picked off and how often the quarterback goes down before throwing. Net ANY/A is the offense's number minus the defense's.</p>
+      </div>
+      <div>
+        <h2>Why this one</h2>
+        <p>In every regular season from 2000 to 2025, the team ranked first in net ANY/A reached the Super Bowl 11 times out of 26. The No. 1 team in net EPA per play and in DVOA each made it 7 times. Over a season, net EPA explains a team's record slightly better (correlation 0.88 against 0.83) and both predict next year about equally (0.35 and 0.33), but net ANY/A is the best of the three at finding the best team.</p>
+        <p>The run game barely changes that. Net ANY/A alone accounts for 69% of the spread in win percentage across those 26 seasons. Adding net rushing EPA per carry only takes it to 75%, and for next season's record it adds about one point.</p>
+      </div>
     </section>
 
     <section class="wrap na-controls">
