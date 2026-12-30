@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181b">
+  <title>Playcallers, 2006 to 2026 | Levels and Concepts</title>
+  <meta name="description" content="Every NFL offensive playcaller with five or more seasons since 2006: how their offenses performed, what stays the same from team to team, and how their quarterbacks played with them and without them.">
+  <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=37">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 28 V11 Q5.5 6 10.5 6 H27" fill="none" stroke="#eceae4" stroke-width="4" stroke-linecap="round"/><path d="M14 28 V20.5 Q14 16 18.5 16 H27" fill="none" stroke="#3b93e6" stroke-width="4" stroke-linecap="round"/><path d="M22.5 28 V26" fill="none" stroke="#4a4f57" stroke-width="4" stroke-linecap="round"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Quarterbacks<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/quarterbacks/">Passer value added</a>
+            <a href="/zones/">Throws by field zone</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Receivers<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/receivers/">Receiving value added</a>
+            <a href="/routes/">Route efficiency</a>
+          </div>
+        </div>
+        <div class="nav-group cur">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Teams<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/super-bowl/">Super Bowl profile</a>
+            <a href="/defense-zones/">Pass defense by field zone</a>
+            <a href="/playcallers/" aria-current="page">Playcallers</a>
+          </div>
+        </div>
+        <a class="nav-link" href="/methodology/">Methodology</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap titlebar">
+      <div>
+        <h1>Playcallers</h1>
+        <p class="lede">Every offensive playcaller with five or more seasons calling plays since 2006. How his offenses did, what he carries from team to team, and how his quarterbacks played with him compared with the rest of their careers.</p>
+      </div>
+      <dl class="meta">
+        <div><dt>Seasons</dt><dd>2006 to 2026</dd></div>
+        <div><dt>Through</dt><dd id="meta-through">Week 16</dd></div>
+        <div><dt>Playcallers</dt><dd id="meta-n">45</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap pc-board-sec">
+      <div class="pc-board-head">
+        <h2>All playcallers</h2>
+        <p class="hint">Select a name to see his offenses, his quarterbacks and his habits. Click a column to sort.</p>
+      </div>
+      <div class="pc-scroll"><table class="pc-board" id="board"></table></div>
+    </section>
+
+    <section class="wrap pc-detail" id="detail" aria-live="polite">
+      <div class="pc-dhead">
+        <div>
+          <h2 id="d-name"></h2>
+          <p class="pc-stints" id="d-stints"></p>
+          <p class="pc-notes" id="d-notes"></p>
+        </div>
+        <label class="zn-pick"><span class="sr">Playcaller</span><select id="pick"></select></label>
+      </div>
+      <dl class="zn-stats pc-kpis" id="d-kpis"></dl>
+
+      <div class="pc-block">
+        <h3>Quarterbacks with him and without him</h3>
+        <p class="pc-note">EPA per dropback compared with the league average that season, adjusted for age. The grey dot is the same quarterback's plays for every other playcaller; the colored dot is his plays with this one. Select a quarterback to see his whole career.</p>
+        <div class="pc-qbs" id="d-qbs"></div>
+      </div>
+
+      <div class="pc-two">
+        <div class="pc-block">
+          <h3>His offenses, season by season</h3>
+          <p class="pc-note">EPA per play compared with the league average, garbage time removed. The number under each bar is the league rank.</p>
+          <div class="pc-seasons" id="d-seasons"></div>
+        </div>
+        <div class="pc-block">
+          <h3>First season with a new team</h3>
+          <p class="pc-note">What the offense did in his first year against what last year's offense predicted. Offenses drift about halfway back to average from one year to the next, so the prediction allows for that.</p>
+          <div id="d-arrivals"></div>
+        </div>
+      </div>
+
+      <div class="pc-block">
+        <h3>What he carries from team to team</h3>
+        <p class="pc-note">How far each habit sits from the league that season, in standard deviations. Ticks are his separate stints. A habit is marked as a signature when it points the same way at every stop.</p>
+        <div class="pc-finger" id="d-finger"></div>
+      </div>
+    </section>
+
+    <section class="wrap pc-method">
+      <h2>How this works</h2>
+      <ul>
+        <li><strong>Who called plays.</strong> Built by hand for each team and season from team and league reporting, including mid-season handoffs where they were reported. Assignments that are harder to confirm, mostly coordinator years before 2016, are listed under each name. Seasons where the head coach and coordinator shared calls, like Andy Reid's later Eagles years, are left out.</li>
+        <li><strong>Quarterbacks.</strong> Every dropback, including scrambles and sacks, with garbage time removed. EPA is compared with the league average that season, so a 2008 number and a 2024 number line up. Each season is adjusted for age with an aging curve fit on quarterbacks' year-to-year changes, plus a small bump for rookies, who improve about 0.04 per dropback the next year.</li>
+        <li><strong>What it can't separate.</strong> A quarterback's numbers also move with his line, his receivers and his health. A few quarterbacks drive most playcallers' numbers, so read each one as that coach's results with those quarterbacks, not a precise measure of coaching. The ± is one standard error.</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Play-by-play, player ages and expected pass rate from nflverse. Playcaller assignments compiled from team and league reporting. See <a href="/methodology/">the method</a> for details.</p>
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+
+  <script src="/playcallers/pc.js?v=1"></script>
+  <script src="/nav.js?v=1" defer></script>
+</body>
+</html>
