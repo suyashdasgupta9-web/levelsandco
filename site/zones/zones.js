@@ -20,15 +20,50 @@
   };
   const QB = { x: W / 2, y: yToPx(-6.5) };
 
-  let D, rows, lg, cur, metric = "epa", zoneSel = 4, showThrows = true;
+  let D, rows, lg, cur, metric = "epa", showThrows = true;
+  let sel = [4], lastZ = 4, combine = false; // selected zones, in click order
+  const PRESETS = [
+    { id: "deep", lab: "Deep", z: [6, 7, 8], name: "deep throws" },
+    { id: "int", lab: "Intermediate", z: [3, 4, 5], name: "intermediate throws" },
+    { id: "short", lab: "Short", z: [0, 1, 2], name: "short throws" },
+    { id: "behind", lab: "Behind the line", z: [9], name: "the area behind the line" },
+    { id: "past", lab: "Past the line", z: [0, 1, 2, 3, 4, 5, 6, 7, 8], name: "everything past the line" },
+    { id: "left", lab: "Left side", z: [0, 3, 6], name: "the left side" },
+    { id: "mid", lab: "Middle", z: [1, 4, 7], name: "the middle" },
+    { id: "right", lab: "Right side", z: [2, 5, 8], name: "the right side" },
+    { id: "ten", lab: "10+ yards", z: [3, 4, 5, 6, 7, 8], name: "throws 10+ yards downfield" },
+  ];
+  const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  // Combine several zones into one line of stats (counts add, rates weight by throws)
+  function pickQ(zs) {
+    if (sel.length === 1) return zs[sel[0]];
+    const o = { att: 0, cmp: 0, yds: 0, td: 0, int: 0, drops: 0, charted: 0, air: 0, share: 0 };
+    let e = 0, c = 0, cn = 0;
+    sel.forEach((z) => {
+      const q = zs[z];
+      for (const k in o) o[k] += q[k] || 0;
+      if (q.att) { e += q.epa * q.att; if (q.cpoe != null) { c += q.cpoe * q.att; cn += q.att; } }
+    });
+    o.epa = o.att ? e / o.att : null; o.cpoe = cn ? c / cn : null;
+    return o;
+  }
+  const selQ = (r) => pickQ(r.zones), selL = () => pickQ(lg);
+  function selName(lower) {
+    const p = PRESETS.find((p) => sameSet(p.z, sel));
+    if (sel.length === 1) return lower ? "the " + D.meta.zones[sel[0]].toLowerCase() : D.meta.zones[sel[0]];
+    if (p) return lower ? p.name : p.lab;
+    const names = [...sel].sort((a, b) => b - a).map((z) => D.meta.zones[z]);
+    const s = names.length <= 3 ? names.join(" + ") : `${names.length} zones combined`;
+    return lower ? "the " + s.toLowerCase() : s;
+  }
   let anim = null;
 
   const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
   // Where a QB ranks in a zone among QBs with 10+ throws there (share: all QBs)
-  function rankOf(r, z, m) {
-    const pool = rows.filter((x) => m === "share" || x.zones[z].att >= 10);
+  function rankOf(r, m) {
+    const pool = rows.filter((x) => m === "share" || selQ(x).att >= 10);
     if (!pool.includes(r)) return null;
-    const v = (x) => (m === "share" ? x.zones[z].share : x.zones[z][m]);
+    const v = (x) => (m === "share" ? selQ(x).share : selQ(x)[m]);
     const better = (a, b) => (m === "share" ? a > b : GOOD * (a - b) > 0);
     const k = 1 + pool.filter((x) => better(v(x), v(r))).length;
     return { k, of: pool.length };
@@ -39,8 +74,8 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // ---------- grading ----------
-  function grade(zs, z, m) {
-    const q = zs[z], L = lg[z];
+  const grade = (zs, z, m) => gradeQ(zs[z], lg[z], m);
+  function gradeQ(q, L, m) {
     if (m === "share") return { diff: q.share - L.share, shown: pct(q.share), sub: `league ${pct(L.share)}`, n: q.att, val: q.share };
     if (!q.att || q[m] == null) return { diff: 0, shown: "\u2013", sub: "", n: 0, val: null };
     const raw = GOOD * (q[m] - L[m]);
@@ -85,7 +120,7 @@
       const n = el("text", { x: cx, y: top + 34, class: "zn-n", "text-anchor": "middle" }, g);
       const rkBg = el("rect", { x: cx - 52, y: z === BEHIND ? top + 41 : r.y + 10, width: 104, height: 20, rx: 10, class: "zn-rkbg" }, g);
       const rk = el("text", { x: cx, y: (z === BEHIND ? top + 41 : r.y + 10) + 14, class: "zn-rk", "text-anchor": "middle" }, g);
-      g.addEventListener("click", () => pickZone(z));
+      g.addEventListener("click", (e) => pickZone(z, e.shiftKey || e.metaKey || e.ctrlKey));
       g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickZone(z); } });
       zoneEls.push({ g, rect, big, sub, n, rk, rkBg });
     }
@@ -107,9 +142,10 @@
       z.rect.style.fill = h.c;
       z.rect.style.fillOpacity = h.a;
       z.g.classList.toggle("small", metric !== "share" && g.n < 10);
-      z.g.classList.toggle("sel", i === zoneSel);
-      if (i === zoneSel) {
-        const r = rankOf(cur, i, metric);
+      z.g.classList.toggle("sel", sel.includes(i));
+      z.g.classList.toggle("pill", i === lastZ && sel.includes(i));
+      if (i === lastZ) {
+        const r = rankOf(cur, metric);
         z.rk.textContent = r ? (metric === "share" ? `${ordinal(r.k)} most${DEF ? " thrown at" : ""} of ${r.of}` : `${ordinal(r.k)} of ${r.of} ${DEF ? "defenses" : "QBs"}`) : "Under 10 throws";
       }
       z.sub.textContent = g.sub;
@@ -283,11 +319,11 @@
     { k: "cpoe", lab: DEF ? "Completion over expected allowed" : "Completion over expected", f: (q) => q.cpoe, fmt: (v) => sign(v, 1) + "%", hi: true, show: (q) => sign(q.cpoe, 1) + "%", big: true },
     { k: "drops", lab: DEF ? "Drops by receivers they faced" : "Drops by receivers", f: (q) => (q.charted ? q.drops / q.charted : 0), fmt: (v) => (v * 100).toFixed(1) + "% of charted throws", hi: null, show: (q) => q.drops },
   ];
-  function statRank(st, z) {
+  function statRank(st) {
     if (st.hi == null) return null;
-    const pool = rows.filter((x) => x.zones[z].att >= 10);
+    const pool = rows.filter((x) => selQ(x).att >= 10);
     if (!pool.includes(cur)) return null;
-    const v = (x) => st.f(x.zones[z]);
+    const v = (x) => st.f(selQ(x));
     const me = v(cur);
     const hi = DEF ? !st.hi : st.hi;
     const k = 1 + pool.filter((x) => (hi ? v(x) > me : v(x) < me)).length;
@@ -295,18 +331,18 @@
     return `${tie}${ordinal(k)} of ${pool.length}`;
   }
   function zoneCard(animate) {
-    const z = zoneSel, q = cur.zones[z], L = lg[z];
+    const q = selQ(cur), L = selL();
     const box = $("#zone-card");
-    if (!q.att) { box.innerHTML = `<h3>${D.meta.zones[z]}</h3><p class="zc-none">No throws here this season.</p>`; return; }
-    const r = rankOf(cur, z, metric);
+    if (!q.att) { box.innerHTML = `<h3>${selName()}</h3><p class="zc-none">No throws here this season.</p>`; return; }
+    const r = rankOf(cur, metric);
     const mLab = metric === "epa" ? (DEF ? "EPA allowed" : "EPA per throw") : metric === "cpoe" ? (DEF ? "completion over expected allowed" : "completion over expected") : "share of throws";
     const cells = ZSTATS.map((st) => {
-      const rk = q.att >= 10 ? statRank(st, z) : null;
+      const rk = q.att >= 10 ? statRank(st) : null;
       return `<div class="zc-cell${st.big ? " big" : ""}"><dt>${st.lab}</dt><dd><b>${st.show(q)}</b>` +
         (st.big ? "" : `<span>${st.fmt(st.f(q))}</span>`) + `<span>league ${st.fmt(st.f(L))}</span>` +
         (rk ? `<em>${rk}</em>` : "") + `</dd></div>`;
     }).join("");
-    box.innerHTML = `<div class="zc-head"><h3>${D.meta.zones[z]}</h3><span class="zc-rank">${r ? `${ordinal(r.k)} of ${r.of} by ${mLab}` : "Under 10 throws, not ranked"}</span></div>` +
+    box.innerHTML = `<div class="zc-head"><h3>${selName()}${sel.length > 1 ? ` <small>${sel.length} zones</small>` : ""}</h3><span class="zc-rank">${r ? `${ordinal(r.k)} of ${r.of} by ${mLab}` : "Under 10 throws, not ranked"}</span></div>` +
       (DEF ? `<p class="zc-sub">${q.att} throws, ${pct(q.share)} of all throws against them. Ranks are among defenses with 10+ throws faced here; 1st is the stingiest.</p>` : `<p class="zc-sub">${q.att} throws, ${pct(q.share)} of his attempts. Ranks are among quarterbacks with 10+ throws here.</p>`) +
       `<dl class="zc-grid">${cells}</dl>` +
       `<p class="zc-fine">AY/A is adjusted yards per attempt: yards plus 20 per touchdown, minus 45 per interception. It stands in for ANY/A because sacks happen before a throw has a zone. Time to throw isn't published play by play, so it can't be split by zone. Drops are from FTN charting through Week ${D.meta.ftn_through}.</p>`;
@@ -316,22 +352,22 @@
   // ---------- zone ranking ----------
   const mini = $("#mini");
   function buildMini() {
-    mini.innerHTML = [6, 7, 8, 3, 4, 5, 0, 1, 2, 9].map((z) => `<button type="button" data-z="${z}" class="${z === BEHIND ? "wide" : ""}" aria-label="${D.meta.zones[z]}" aria-pressed="${z === zoneSel}"></button>`).join("");
-    mini.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => pickZone(+b.dataset.z)));
+    mini.innerHTML = [6, 7, 8, 3, 4, 5, 0, 1, 2, 9].map((z) => `<button type="button" data-z="${z}" class="${z === BEHIND ? "wide" : ""}" aria-label="${D.meta.zones[z]}" aria-pressed="${sel.includes(z)}"></button>`).join("");
+    mini.querySelectorAll("button").forEach((b) => b.addEventListener("click", (e) => pickZone(+b.dataset.z, e.shiftKey || e.metaKey || e.ctrlKey)));
   }
   const rankBox = $("#rank");
   const rowEls = new Map();
   function rank(animate) {
-    const z = zoneSel, m = metric;
-    $("#rank-zone").textContent = zname(z);
+    const m = metric;
+    $("#rank-zone").textContent = selName(true);
     $("#rank-verb").textContent = DEF ? "shuts down" : "owns";
-    mini.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.z === z)));
-    const list = rows.map((r) => ({ r, g: grade(r.zones, z, m) })).filter((x) => m === "share" || x.g.n >= 10);
+    mini.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(sel.includes(+b.dataset.z))));
+    const L = selL();
+    const list = rows.map((r) => ({ r, g: gradeQ(selQ(r), L, m) })).filter((x) => m === "share" || x.g.n >= 10);
     list.sort((a, b) => (m === "share" ? b.g.val - a.g.val : GOOD * (b.g.val - a.g.val)));
-    const L = lg[z];
     $("#rank-note").textContent = m === "share"
       ? (DEF ? `Share of the throws each defense faced that went here. League: ${pct(L.share)}.` : `Share of each quarterback's throws that go here. League: ${pct(L.share)}.`)
-      : `${m === "epa" ? "EPA per throw" : "Completion over expected"}${DEF ? " allowed" : ""} in this zone, minimum 10 throws. League: ${m === "epa" ? sign(L.epa, 2) : sign(L.cpoe, 1) + "%"} on ${L.att.toLocaleString()} throws. ${rows.length - list.length ? `${rows.length - list.length} with fewer throws left off.` : ""}`;
+      : `${m === "epa" ? "EPA per throw" : "Completion over expected"}${DEF ? " allowed" : ""} ${sel.length > 1 ? " across these zones" : " in this zone"}, minimum 10 throws. League: ${m === "epa" ? sign(L.epa, 2) : sign(L.cpoe, 1) + "%"} on ${L.att.toLocaleString()} throws. ${rows.length - list.length ? `${rows.length - list.length} with fewer throws left off.` : ""}`;
     const vals = list.map((x) => x.g.val);
     const ref = m === "share" ? 0 : L[m];
     const span = Math.max(...vals.map((v) => Math.abs(v - ref)), m === "epa" ? 0.2 : m === "cpoe" ? 5 : 0.05);
@@ -378,11 +414,31 @@
   }
 
   // ---------- wiring ----------
-  function pickZone(z) {
-    zoneSel = z;
+  function pickZone(z, add) {
+    if (combine || add) {
+      if (sel.includes(z)) { if (sel.length > 1) sel = sel.filter((x) => x !== z); }
+      else sel = sel.concat(z);
+      if (add && !combine) setCombine(true);
+    } else sel = [z];
+    lastZ = sel.includes(z) ? z : sel[sel.length - 1];
+    refreshSel();
+  }
+  function refreshSel() {
+    document.querySelectorAll(".zn-presets [data-p]").forEach((b) => {
+      const p = PRESETS.find((x) => x.id === b.dataset.p);
+      b.setAttribute("aria-pressed", String(sameSet(p.z, sel)));
+    });
     paintZones(false);
     zoneCard(true);
     rank(true);
+  }
+  function setCombine(on) {
+    combine = on;
+    const b = $("#combine");
+    b.setAttribute("aria-pressed", String(on));
+    $("#presets").hidden = !on;
+    $("#field").classList.toggle("combining", on);
+    if (!on && sel.length > 1) { sel = [lastZ]; refreshSel(); }
   }
   let pts = [];
   function selectQB(id, scrollUp) {
@@ -411,13 +467,22 @@
     D = d; rows = d.rows; lg = d.meta.league;
     $("#meta-through").textContent = "Week " + d.meta.through;
     $("#meta-n").textContent = DEF ? `All ${rows.length}` : `${rows.length}, with ${d.meta.min_att}+ attempts`;
-    const sel = $("#qb");
+    const qbSel = $("#qb");
     [...rows].sort((a, b) => (DEF ? a.name.localeCompare(b.name) : a.name.split(" ").slice(-1)[0].localeCompare(b.name.split(" ").slice(-1)[0]))).forEach((r) => {
-      const o = document.createElement("option"); o.value = r.id; o.textContent = DEF ? r.name : `${r.name} (${r.team})`; sel.appendChild(o);
+      const o = document.createElement("option"); o.value = r.id; o.textContent = DEF ? r.name : `${r.name} (${r.team})`; qbSel.appendChild(o);
     });
-    sel.addEventListener("change", () => selectQB(sel.value));
+    qbSel.addEventListener("change", () => selectQB(qbSel.value));
     document.querySelectorAll("[data-metric]").forEach((b) => b.addEventListener("click", () => setMetric(b.dataset.metric)));
     $("#replay").addEventListener("click", () => play(pts));
+    $("#combine").addEventListener("click", () => setCombine(!combine));
+    $("#presets").innerHTML = PRESETS.map((p) => `<button type="button" data-p="${p.id}" aria-pressed="false">${p.lab}</button>`).join("");
+    document.querySelectorAll(".zn-presets [data-p]").forEach((b) => b.addEventListener("click", () => {
+      const p = PRESETS.find((x) => x.id === b.dataset.p);
+      if (!combine) setCombine(true);
+      sel = p.z.slice(); lastZ = p.z[0];
+      if (!REDUCE) zoneEls.forEach((ze, i) => { if (sel.includes(i)) { ze.g.classList.remove("flash"); void ze.g.getBBox(); ze.g.classList.add("flash"); } });
+      refreshSel();
+    }));
     $("#show-throws").addEventListener("change", (e) => { showThrows = e.target.checked; drawStatic(pts, DIM); if (showThrows) play(pts); });
     drawField(); sizeCanvas(); buildMini();
     const want = new URLSearchParams(location.search).get(DEF ? "team" : "qb");
