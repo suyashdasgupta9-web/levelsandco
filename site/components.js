@@ -22,7 +22,7 @@ window.PVA_COMPONENTS = [
     ]
   },
   {
-    key: "yac", why: {"w": "⅓", "basis": "Judgment", "text": "What happens after the catch is mostly the receiver: breaking a tackle, outrunning an angle. But hitting him in stride and in space is the quarterback. Moving a third of the gap toward average takes back the clearest receiver part and leaves most of the result with the quarterback. It has not been fit to data yet."},
+    key: "yac", why: {"w": "⅓", "basis": "Tested", "text": "Some offenses are built for the quarterback to get the ball to receivers in space, so part of the yards after the catch is the quarterback running the scheme well, and the step shouldn't strip all of it. The data backs a partial share. A quarterback's YAC over expected carries over only about 0.10 to 0.13 when he changes teams, against about 0.48 when he stays, so much of it belongs to the receivers and scheme around him. In a split-half test, PVA held up best with little or none of YAC removed (0.50 at none, 0.42 at a quarter, 0.28 at half). One third sits between those, moving the clearest receiver part and leaving most with the quarterback."},
     ends: { hi: "His receivers are gaining fewer yards after the catch than usual from the same spots, so he gets some of that back.", lo: "His receivers are gaining far more after the catch than expected, so he hands some of those yards back to them." },
     short: "YAC",
     label: "Yards after catch",
@@ -112,7 +112,7 @@ window.PVA_COMPONENTS = [
     ]
   },
   {
-    key: "erased", why: {"w": "⅔", "basis": "Judgment", "text": "Some offensive penalties helped the play happen, like a hold that bought time, so a completion wiped out by a flag isn't credited in full. Two thirds sits between full credit and none."},
+    key: "erased", why: {"w": "⅔", "basis": "Judgment", "text": "Some offensive penalties helped the play happen, like a hold that bought the quarterback time, so a completion wiped out by a flag is credited at two thirds rather than in full. Erased plays don't repeat across halves of a season, which fits treating them as mostly luck."},
     ends: { hi: "Teammate penalties have wiped out the most of his good completions, so he gets part of them back.", lo: "Roughing-the-passer calls cancelled interceptions he threw, so those count against him." },
     short: "Erased plays",
     label: "Erased plays",
@@ -130,7 +130,7 @@ window.PVA_COMPONENTS = [
     ]
   },
   {
-    key: "dpi", why: {"w": "⅓", "basis": "Judgment", "text": "A good throw draws some flags, but most of a pass interference call is the receiver, the defender and the officials. For receivers, drawing flags barely repeats from one half of a season to the next. A third keeps a small share with the quarterback."},
+    key: "dpi", why: {"w": "⅓", "basis": "Tested", "text": "A good throw draws some flags, but most of a pass interference call is the receiver, the defender and the officials. Tested on quarterbacks: his rate of drawing interference correlated 0.27 between odd and even weeks, against 0.72 for the rest of his production, and 0.08 from one season to the next, against 0.45. That makes it about a fifth to two fifths as repeatable as normal production, and one third sits at the top of that range."},
     ends: { hi: "His throws draw the most pass interference flags.", lo: "He draws few or no interference flags, so there is little to add." },
     short: "DPI drawn",
     label: "Pass interference drawn",
