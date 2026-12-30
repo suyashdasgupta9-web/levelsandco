@@ -583,8 +583,8 @@ table.cgrid2 .gap { border-left: 8px solid transparent; }
 .zn-rkbg, .zn-rk { opacity: 0; transition: opacity .3s ease; }
 .zn-rkbg { fill: var(--text); }
 .zn-rk { fill: var(--bg); font-size: 11px; font-weight: 600; }
-.zn-zone.sel .zn-rkbg, .zn-zone.sel .zn-rk { opacity: 1; }
-.zn-zone.sel .zn-rkbg { animation: zn-pop .45s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: center; }
+.zn-zone.pill .zn-rkbg, .zn-zone.pill .zn-rk { opacity: 1; }
+.zn-zone.pill .zn-rkbg { animation: zn-pop .45s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: center; }
 @keyframes zn-pop { from { transform: scale(.4); } to { transform: scale(1); } }
 .zn-zone.small .zn-cell { stroke-dasharray: 4 4; stroke: #4a4f57; }
 .zn-big { fill: var(--text); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: rgba(22,24,27,0.55); stroke-width: 3px; }
@@ -660,3 +660,17 @@ table.cgrid2 .gap { border-left: 8px solid transparent; }
 .zc-fine { font-size: 0.7rem; color: var(--text-3); line-height: 1.45; margin: 12px 0 0; }
 .zc-none { color: var(--text-3); font-size: 0.85rem; }
 @media (max-width: 1100px) { .zc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.zn-combine { display: inline-flex; align-items: center; gap: 7px; }
+.zn-combine svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; transition: transform .3s; }
+.zn-combine[aria-pressed="true"] { border-color: var(--pos); color: var(--text); background: rgba(59,147,230,0.12); }
+.zn-combine[aria-pressed="true"] svg { transform: rotate(45deg) scale(.9); stroke: var(--pos); }
+.zn-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.zn-presets[hidden] { display: none; }
+.zn-presets button { font: inherit; font-size: 0.78rem; color: var(--text-2); background: none; border: 1px solid var(--rule); border-radius: 14px; padding: 3px 11px; cursor: pointer; transition: all .2s; }
+.zn-presets button:hover { border-color: var(--text-2); color: var(--text); }
+.zn-presets button[aria-pressed="true"] { background: var(--pos); border-color: var(--pos); color: #fff; }
+.zn-field.combining .zn-zone.sel .zn-cell { stroke: var(--pos); stroke-width: 2.5; }
+.zn-zone.flash .zn-cell { animation: zn-flash .5s ease-out; }
+@keyframes zn-flash { 0% { fill-opacity: .75; } 100% { } }
+.zc-head h3 small { font-size: 0.72rem; color: var(--text-3); font-weight: 400; margin-left: 6px; }
