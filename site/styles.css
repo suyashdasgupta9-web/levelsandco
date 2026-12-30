@@ -919,3 +919,11 @@ table.pc-arr { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .pl-art { transition: opacity .4s; }
 @media (max-width: 900px) { .pl-grid { grid-template-columns: 1fr; gap: 14px; } .pl-side { display: flex; flex-direction: column; } #pl-snap, #pl-btns, #pl-result { order: -1; margin-bottom: 12px; } #pl-snap { align-self: flex-start; } }
 .qs-row.wq-rc { grid-template-columns: minmax(0, 1.3fr) 96px minmax(0, 1.4fr); }
+.pl-d { fill: #e46f3a; stroke: #16181b; stroke-width: 1.5; }
+.pl-dr { fill: #c95a2b; }
+.pl-r { fill: #3b93e6; stroke: #16181b; stroke-width: 1.5; }
+.pl-rc { fill: #8a9099; }
+.pl-def .pl-num { fill: #16181b; font-size: 9.5px; }
+.pl-rid { fill: var(--text-2); font-size: 10.5px; font-weight: 600; paint-order: stroke; stroke: rgba(22,24,27,0.8); stroke-width: 3px; }
+.pl-zlab { fill: #e9a27f; font-size: 10.5px; paint-order: stroke; stroke: rgba(22,24,27,0.75); stroke-width: 3px; }
+.pl-cov { transition: opacity .4s; }
