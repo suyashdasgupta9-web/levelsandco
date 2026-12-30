@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#16181b">
-  <title>Passer Value Added, 2026 | Levels and Concepts</title>
+  <title>Passer Value Added | Levels and Concepts</title>
   <meta name="description" content="Passer Value Added (PVA): an EPA-based quarterback rating that adjusts for receivers, protection, situation and schedule. Every component is visible and adjustable.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css?v=32">
@@ -59,14 +59,20 @@
         <p class="lede">What a quarterback adds on each dropback once his receivers, his line, his situation and his opponents are taken out. Zero is an average quarterback in the same spot.</p>
       </div>
       <dl class="meta" id="meta">
-        <div><dt>Season</dt><dd>2026 regular season</dd></div>
+        <div><dt>Season</dt><dd id="meta-season">2026 regular season</dd></div>
         <div><dt>Through</dt><dd id="meta-through">Week 16</dd></div>
         <div><dt>Updated</dt><dd id="meta-updated">December 28, 2026</dd></div>
       </dl>
     </section>
 
     <section class="wrap toolbar" aria-label="Table controls">
-      <div class="toggle" role="group" aria-label="Show values">
+      <div class="toggle" role="group" aria-label="Season" id="season">
+        <button type="button" data-v="2026" aria-pressed="true">2026</button>
+        <button type="button" data-v="2025" aria-pressed="false">2025</button>
+        <button type="button" data-v="2024" aria-pressed="false">2024</button>
+        <button type="button" data-v="2023" aria-pressed="false">2023</button>
+      </div>
+      <div class="toggle" role="group" aria-label="Show values" id="view">
         <button type="button" data-view="db" aria-pressed="true">Per dropback</button>
         <button type="button" data-view="total" aria-pressed="false">Season total</button>
       </div>
@@ -155,8 +161,8 @@
     </div>
   </footer>
 
-  <script src="/components.js?v=11"></script>
-  <script src="/app.js?v=17"></script>
+  <script src="/components.js?v=13"></script>
+  <script src="/app.js?v=19"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
