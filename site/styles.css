@@ -856,3 +856,4 @@ table.pc-arr { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 @media (max-width: 640px) { .qs-row { grid-template-columns: 110px 60px 1fr; } .qs-heat { font-size: 0.76rem; } }
 @media (prefers-reduced-motion: reduce) { .qs-dot, .qs-mix span { transition: none; } }
 .toggle button:disabled { color: var(--text-3); opacity: .5; cursor: not-allowed; }
+.steps.plain li { padding-left: 0; } .steps.plain li::before { content: none; }
