@@ -927,3 +927,9 @@ table.pc-arr { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .pl-rid { fill: var(--text-2); font-size: 10.5px; font-weight: 600; paint-order: stroke; stroke: rgba(22,24,27,0.8); stroke-width: 3px; }
 .pl-zlab { fill: #e9a27f; font-size: 10.5px; paint-order: stroke; stroke: rgba(22,24,27,0.75); stroke-width: 3px; }
 .pl-cov { transition: opacity .4s; }
+.why-w { border-left: 3px solid var(--pos); background: var(--bg-2); padding: 10px 14px; margin: 14px 0 4px; border-radius: 0 6px 6px 0; }
+.why-w p { margin: 0; }
+.why-w .why-h { font-weight: 500; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.why-b { font-size: 0.72rem; font-weight: 500; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--rule); color: var(--text-2); }
+.why-tested { border-color: var(--pos); color: var(--pos); }
+table.wtab th, table.wtab td { text-align: left; vertical-align: top; } table.wtab td { padding: 8px 10px; border-bottom: 1px solid var(--rule-2); color: var(--text-2); } table.wtab td:nth-child(-n+3) { color: var(--text); white-space: nowrap; }

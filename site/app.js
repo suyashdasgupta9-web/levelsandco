@@ -86,7 +86,7 @@
         const id = "w-" + c.key;
         const div = document.createElement("div");
         div.className = "slider";
-        const note = SCALE[c.key] ? `<span class="slider-note">Share of the play's full value. The model uses ${sc.out[sc.model]}.</span>` : "";
+        const note = SCALE[c.key] ? `<span class="slider-note">${c.key === "cre" ? "Share moved to the receiver." : "Share of the play's full value."} The model uses ${sc.out[sc.model]}${c.why ? `: ${c.why.basis === "Tested" ? "set from data" : "a judgment call"}. Select the name for why` : ""}.</span>` : "";
         div.innerHTML =
           `<div class="slider-top"><button type="button" class="comp-link" data-comp="${c.key}">${esc(c.label)}</button>` +
           `<output for="${id}" id="${id}-out">${sc.out[sc.model]}</output></div>${note}` +
@@ -399,7 +399,7 @@
     const c = comp(key);
     $("#comp-group").textContent = GROUPS.find((g) => g[0] === c.group)[1];
     $("#comp-title").textContent = c.label;
-    $("#comp-simple").innerHTML = c.simple.map((p) => `<p>${p}</p>`).join("");
+    $("#comp-simple").innerHTML = c.simple.map((p) => `<p>${p}</p>`).join("") + (c.why ? `<div class="why-w"><p class="why-h">Why it counts at ${c.why.w}<span class="why-b why-${c.why.basis.toLowerCase()}">${c.why.basis === "Tested" ? "Tested on data" : "Judgment call"}</span></p><p>${c.why.text}</p></div>` : "");
     $("#comp-detail").innerHTML = c.detail.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     $("#comp-detail-wrap").open = false;
     renderCompDist();

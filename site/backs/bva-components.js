@@ -25,7 +25,7 @@ window.RVA_COMPONENTS = [
     ]
   },
   {
-    key: "big", short: "Breakaways", label: "Breakaway runs", group: "Run",
+    key: "big", why: {"w": "⅓", "basis": "Judgment", "text": "Long runs already count in full in the rushing column. This is a bonus for breaking them regularly, so it counts at a third."}, short: "Breakaways", label: "Breakaway runs", group: "Run",
     ends: { hi: "He hits 15-yard runs week after week, well above a fringe back's rate.", lo: "He rarely breaks a long run." },
     simple: [
       "A small extra credit for consistently ripping off runs of 15 yards or more, counted per game so a single 80-yarder doesn't carry it.",
@@ -37,7 +37,7 @@ window.RVA_COMPONENTS = [
     ]
   },
   {
-    key: "vol", short: "Workload", label: "Workload above replacement", group: "Run",
+    key: "vol", why: {"w": "½", "basis": "Judgment", "text": "Carrying a starter's load at an average level is real value, but how many carries a back gets is partly the coach's call. Half splits it between the two."}, short: "Workload", label: "Workload above replacement", group: "Run",
     ends: { hi: "He carries a full starter's load at a level a fringe back couldn't match.", lo: "He gets few carries, so there's little workload credit." },
     simple: [
       "An average carry is worth more than a fringe back's carry. Taking 250 of them at an average level is real value, and the rushing column alone gives it zero.",
@@ -113,7 +113,7 @@ window.RVA_COMPONENTS = [
     detail: [["Formula", "Sum of (EPA on the catch − expected EPA at the catch point), fumbles left out, re-centred to the league average."]]
   },
   {
-    key: "int", short: "INTs", label: "Interceptions on his targets", group: "Rec",
+    key: "int", why: {"w": "⅓", "basis": "Judgment", "text": "Most interceptions on throws to a back are the quarterback's, as they are for receivers, so he keeps a third."}, short: "INTs", label: "Interceptions on his targets", group: "Rec",
     ends: { hi: "Few or no interceptions have come on throws to him.", lo: "Interceptions have come on throws to him; he takes a small share." },
     simple: ["The extra cost of interceptions on throws to him, over an incompletion. Most of that is on the quarterback, so a third counts by default."],
     detail: [["Formula", "Sum of (interception EPA − incompletion EPA), then a third by default."]]

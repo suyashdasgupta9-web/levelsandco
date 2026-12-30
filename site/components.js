@@ -22,7 +22,7 @@ window.PVA_COMPONENTS = [
     ]
   },
   {
-    key: "yac",
+    key: "yac", why: {"w": "⅓", "basis": "Judgment", "text": "What happens after the catch is mostly the receiver: breaking a tackle, outrunning an angle. But hitting him in stride and in space is the quarterback. Moving a third of the gap toward average takes back the clearest receiver part and leaves most of the result with the quarterback. It has not been fit to data yet."},
     ends: { hi: "His receivers are gaining fewer yards after the catch than usual from the same spots, so he gets some of that back.", lo: "His receivers are gaining far more after the catch than expected, so he hands some of those yards back to them." },
     short: "YAC",
     label: "Yards after catch",
@@ -60,7 +60,7 @@ window.PVA_COMPONENTS = [
     ]
   },
   {
-    key: "cre",
+    key: "cre", why: {"w": "¾ to the receiver", "basis": "Tested", "text": "On 2022 to 2026, a receiver's created-catch value per target repeats from one season to the next at about 0.5, and just as much after he changes quarterbacks. A quarterback's repeats at about 0.17. That is roughly a 75/25 split, so the receiver gets three quarters."},
     ends: { hi: "Few of his completions needed a receiver to bail him out, so he loses almost nothing here.", lo: "His receivers made the most catches on throws that usually fall incomplete, so the most credit moves from him to them." },
     short: "Created catches",
     label: "Receiver-created catches",
@@ -112,7 +112,7 @@ window.PVA_COMPONENTS = [
     ]
   },
   {
-    key: "erased",
+    key: "erased", why: {"w": "⅔", "basis": "Judgment", "text": "Some offensive penalties helped the play happen, like a hold that bought time, so a completion wiped out by a flag isn't credited in full. Two thirds sits between full credit and none."},
     ends: { hi: "Teammate penalties have wiped out the most of his good completions, so he gets part of them back.", lo: "Roughing-the-passer calls cancelled interceptions he threw, so those count against him." },
     short: "Erased plays",
     label: "Erased plays",
@@ -130,7 +130,7 @@ window.PVA_COMPONENTS = [
     ]
   },
   {
-    key: "dpi",
+    key: "dpi", why: {"w": "⅓", "basis": "Judgment", "text": "A good throw draws some flags, but most of a pass interference call is the receiver, the defender and the officials. For receivers, drawing flags barely repeats from one half of a season to the next. A third keeps a small share with the quarterback."},
     ends: { hi: "His throws draw the most pass interference flags.", lo: "He draws few or no interference flags, so there is little to add." },
     short: "DPI drawn",
     label: "Pass interference drawn",

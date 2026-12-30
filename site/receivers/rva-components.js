@@ -41,7 +41,7 @@ window.RVA_COMPONENTS = [
     ]
   },
   {
-    key: "dep", short: "Depth", label: "Target depth", group: "Volume",
+    key: "dep", why: {"w": "⅔", "basis": "Judgment", "text": "A deep target is partly the receiver beating coverage and partly the quarterback and play caller choosing to throw deep. Two thirds gives the receiver most of it."}, short: "Depth", label: "Target depth", group: "Volume",
     ends: { hi: "His targets come far downfield, where each throw is worth more before anyone knows if it will be caught.", lo: "His targets come short or behind the line, where each one is worth little on average." },
     simple: [
       "A target 15 yards downfield is worth about three times one at the line of scrimmage, before anyone knows if it'll be caught. Receivers who earn deep targets add more value per target.",
@@ -69,7 +69,7 @@ window.RVA_COMPONENTS = [
     ]
   },
   {
-    key: "bigyac", short: "Big YAC", label: "Big YAC plays", group: "Skill",
+    key: "bigyac", why: {"w": "⅓", "basis": "Judgment", "text": "The YAC column already credits every yard after the catch over expected. This is a bonus for doing it in big chunks, so it counts at a third to avoid counting the same yards twice."}, short: "Big YAC", label: "Big YAC plays", group: "Skill",
     ends: { hi: "He turns short catches into 20-plus-yard gains more often than anyone.", lo: "Few or none of his short catches turn into long gains." },
     simple: [
       "A short catch turned into 20 or more yards is a different skill from a deep catch: breaking a tackle or outrunning the angle.",
@@ -136,7 +136,7 @@ window.RVA_COMPONENTS = [
     ]
   },
   {
-    key: "dpi", short: "DPI drawn", label: "Pass interference drawn", group: "Luck",
+    key: "dpi", why: {"w": "⅓", "basis": "Tested", "text": "In the split-season test, drawing interference flags barely repeated from one half of a season to the next, so most of it is treated as luck."}, short: "DPI drawn", label: "Pass interference drawn", group: "Luck",
     ends: { hi: "He draws the most pass interference flags, big gains that never show up in his catches or yards.", lo: "He draws few or no interference flags, so there is little to add." },
     simple: [
       "Getting a defender flagged for pass interference is a receiver skill. It's often a big gain and an automatic first down, but it never shows up in his catches or yards.",
@@ -160,7 +160,7 @@ window.RVA_COMPONENTS = [
     ]
   },
   {
-    key: "int", short: "INTs", label: "Interceptions", group: "Luck",
+    key: "int", why: {"w": "⅓", "basis": "Tested", "text": "94% of interceptions on his targets are charted uncatchable and 86% as throws that should have been picked, so most are on the quarterback. In the split-season test, interception cost on a receiver's targets didn't repeat at all (correlation −0.005)."}, short: "INTs", label: "Interceptions", group: "Luck",
     ends: { hi: "Few or no interceptions have come on throws to him, so there is little to charge.", lo: "The most interceptions have come on throws to him. He takes a small share of the blame, since most are on the quarterback." },
     simple: [
       "Interceptions on throws to a receiver are mostly the quarterback's fault: 94% are charted uncatchable and 86% as throws that should have been picked. A receiver can still be at fault, by running the wrong depth or letting the ball bounce off his hands.",
