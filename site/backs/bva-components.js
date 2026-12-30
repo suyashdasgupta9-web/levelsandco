@@ -49,7 +49,7 @@ window.RVA_COMPONENTS = [
     ]
   },
   {
-    key: "lxy", short: "Blocking", label: "Expected yards before contact", group: "Line",
+    key: "lxy", short: "Blocking", label: "Expected yards before contact", group: "Line", why: {"w": "¼ of expected yards", "basis": "Tested", "text": "Expected rushing yards are read at the handoff, so part of them is the back himself: they follow him about three quarters as strongly when he changes teams. Removing them in full made the rushing number less repeatable from year to year (0.09 against 0.13 at a quarter). A quarter is treated as the line's. Box counts are removed in full."},
     ends: { hi: "His blocking and fronts leave him less room than other backs get, so he's credited for the harder runs.", lo: "His line and fronts hand him more room than most backs get, so some of his production goes to them." },
     simple: [
       "How much room the blocking gives a back before anyone touches him is mostly up to his line, tight ends and scheme. This takes that part out, the same way PVA takes out pass protection.",
@@ -60,8 +60,8 @@ window.RVA_COMPONENTS = [
       ["Model", "Fit on 186 running back seasons from 2022 to 2025 with 80+ carries, after the box step: EPA per carry against expected rushing yards (Next Gen Stats) and team run block win rate. Each yard of expected rushing room was worth 0.052 EPA per carry."],
       ["Expected yards before contact", "The same inputs predict a back's yards before contact: league average + 0.85 × his expected-yards gap + 0.075 × his team's run block win rate z-score. It explains about a third of the gap between backs; the rest is the back himself and noise. His number and his actual yards before contact are in his breakdown."],
       ["Backs without tracking rows", "Next Gen Stats only lists backs with enough carries in a week. Others take their team's average expected yards."],
-      ["Formula", "−0.052 × (his expected rushing yards per carry − league average) × carries, minus the sum of his carries' box values."],
-      ["A caveat", "About a third of a back's expected yards follow him when he changes teams, so tracking-based expectation isn't pure blocking. Turn this down if you think backs earn more of their room."]
+      ["Formula", "−¼ × 0.052 × (his expected rushing yards per carry − league average) × carries, minus the sum of his carries' box values."],
+      ["Why only a quarter of expected yards", "Expected rushing yards are read at the handoff, so they include the back's own speed and path, not just his blocking. A back's expected yards repeat 0.42 when he stays on a team and 0.32 when he changes teams, and at his new team his old number predicts them better than the team's previous year does. Removing them in full also made the rushing number less repeatable: 0.09 year to year at full weight against 0.13 at a quarter. So a quarter is treated as the line's; box counts are still removed in full."]
     ]
   },
   {

@@ -554,7 +554,7 @@
   let season = 2026, META = {};
   function load(y) {
   season = y;
-  fetch(`/data/bva_${y}.json?v=2`)
+  fetch(`/data/bva_${y}.json?v=3`)
     .then((r) => r.json())
     .then((j) => {
       all = j.rows; FLOOR = j.meta.games_floor || 10; META = j.meta;
