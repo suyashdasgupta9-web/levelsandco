@@ -6,9 +6,9 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#16181b">
   <title>Which quarterback are you? | Levels and Concepts</title>
-  <meta name="description" content="Seven questions about how you would play quarterback, matched against how every NFL starter from 2024 to 2026 actually plays.">
+  <meta name="description" content="Seven plays called live, matched against how every NFL starter from 2024 to 2026 actually plays.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=41">
+  <link rel="stylesheet" href="/styles.css?v=43">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -59,13 +59,27 @@
   <main>
     <section class="wrap wq" id="wq-intro">
       <h1>Which quarterback are you?</h1>
-      <p class="lede">Seven questions about how you'd play the position. Your answers are matched against how every starter from 2024 to 2026 actually plays: which read he throws to, how deep, how often he leaves the pocket or runs, and how long he holds it.</p>
-      <button type="button" class="wq-go" id="wq-start" disabled>Start</button>
+      <p class="lede">Seven plays, called live. You see the play art before the snap, then the routes run, the rush closes in and you decide: throw to a read, check it down, escape the pocket, take off or throw it away. How you play is matched against how every starter from 2024 to 2026 actually plays.</p>
+      <button type="button" class="wq-go" id="wq-start" disabled>Take the field</button>
       <p class="zn-fine" id="wq-pool">Loading quarterbacks</p>
     </section>
-    <section class="wrap wq" id="wq-quiz" hidden>
-      <div class="wq-prog" id="wq-prog" aria-hidden="true"></div>
-      <div class="wq-card" id="wq-card" aria-live="polite"></div>
+    <section class="wrap pl" id="wq-play" hidden>
+      <div class="wq-prog" id="pl-prog" aria-hidden="true"></div>
+      <div class="pl-grid">
+        <div class="pl-fieldwrap">
+          <div class="pl-clock" id="pl-clock" aria-hidden="true"><span>Pocket clock</span><i><b></b></i></div>
+          <svg id="pl-svg" class="qs-svg" viewBox="0 0 540 560" role="img" aria-label="The play on the field"></svg>
+        </div>
+        <div class="pl-side">
+          <p class="wq-n" id="pl-title"></p>
+          <h2 id="pl-sub"></h2>
+          <p class="pl-help" id="pl-help"></p>
+          <button type="button" class="wq-go" id="pl-snap">Snap the ball</button>
+          <div class="pl-btns" id="pl-btns"></div>
+          <div class="pl-result" id="pl-result" hidden aria-live="polite"><p id="pl-line"></p><button type="button" class="wq-go" id="pl-next">Next play</button></div>
+          <p class="zn-fine">Click a receiver, or press his number (C for the checkdown), to throw. Space snaps the ball. The play runs a little slower than real time.</p>
+        </div>
+      </div>
     </section>
     <section class="wrap" id="wq-result" hidden>
       <div class="wq-res">
@@ -76,6 +90,7 @@
         <div>
           <div class="wq-who" id="wq-who"></div>
           <div class="wq-bars" id="wq-bars"></div>
+          <div class="wq-bars" id="wq-recap"></div>
           <div class="wq-actions"><button type="button" class="zn-btn" id="wq-again">Take it again</button><button type="button" class="zn-btn" id="wq-copy">Copy my result</button></div>
         </div>
       </div>
@@ -92,7 +107,7 @@
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/which-qb/game.js?v=2"></script>
+  <script src="/which-qb/game.js?v=4"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>

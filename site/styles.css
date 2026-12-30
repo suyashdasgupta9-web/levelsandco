@@ -896,3 +896,26 @@ table.pc-arr { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .wq-actions { display: flex; gap: 10px; margin-top: 22px; }
 @media (max-width: 900px) { .wq-res { grid-template-columns: 1fr; gap: 24px; } .wq-bar { grid-template-columns: 140px 1fr; height: auto; min-height: 30px; line-height: 1.2; padding: 3px 0; } }
 @media (prefers-reduced-motion: reduce) { .wq-card, .wq-who, .wq-track b, .wq-opt { transition: none; } }
+/* Which QB: play mode */
+.pl { max-width: 1160px; padding-top: 30px; padding-bottom: 60px; }
+.pl-grid { display: grid; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); gap: 40px; align-items: start; }
+.pl-fieldwrap { position: relative; }
+.pl-clock { display: flex; align-items: center; gap: 10px; font-size: 0.76rem; color: var(--text-3); margin-bottom: 8px; }
+.pl-clock i { flex: 1; height: 6px; background: var(--rule); border-radius: 3px; position: relative; overflow: hidden; }
+.pl-clock b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--text-2); border-radius: 3px; }
+.pl-clock.hot b { background: var(--neg); }
+.pl-clock.hot i { box-shadow: 0 0 0 1px var(--neg); }
+.pl-side h2 { font-size: clamp(1.3rem, 2.6vw, 1.7rem); font-weight: 400; margin: 0 0 12px; line-height: 1.25; }
+.pl-help { color: var(--text-2); font-size: 0.9rem; margin: 0 0 18px; }
+.pl-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.pl-btns .zn-btn { font-size: 0.95rem; padding: 9px 16px; }
+.pl-btns .zn-btn.on { border-color: var(--pos); background: rgba(59,147,230,0.14); }
+.pl-btns .zn-btn:disabled { opacity: .45; cursor: default; }
+.pl-result { margin-top: 20px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.pl-result p { font-size: 1.15rem; margin: 0 0 4px; }
+.pl-rec { cursor: pointer; outline: none; }
+.pl-rec:focus-visible circle:nth-child(2) { opacity: 1 !important; stroke: var(--text); }
+.pl-num { fill: var(--bg); font-size: 11px; font-weight: 700; pointer-events: none; }
+.pl-art { transition: opacity .4s; }
+@media (max-width: 900px) { .pl-grid { grid-template-columns: 1fr; gap: 14px; } .pl-side { display: flex; flex-direction: column; } #pl-snap, #pl-btns, #pl-result { order: -1; margin-bottom: 12px; } #pl-snap { align-self: flex-start; } }
+.qs-row.wq-rc { grid-template-columns: minmax(0, 1.3fr) 96px minmax(0, 1.4fr); }
