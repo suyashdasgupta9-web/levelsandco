@@ -857,3 +857,42 @@ table.pc-arr { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 @media (prefers-reduced-motion: reduce) { .qs-dot, .qs-mix span { transition: none; } }
 .toggle button:disabled { color: var(--text-3); opacity: .5; cursor: not-allowed; }
 .steps.plain li { padding-left: 0; } .steps.plain li::before { content: none; }
+
+/* ---------- Which QB are you ---------- */
+.wq { max-width: 760px; margin: 0 auto; padding-top: 48px; padding-bottom: 70px; }
+.wq h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 250; font-stretch: 112%; letter-spacing: -0.02em; margin: 0; line-height: 1.02; }
+.wq .lede { margin-top: 16px; }
+.wq-go { font: inherit; font-size: 1rem; margin-top: 26px; background: var(--text); color: var(--bg); border: 0; border-radius: 4px; padding: 11px 22px; cursor: pointer; }
+.wq-go:disabled { opacity: .5; cursor: wait; }
+.wq-prog { display: flex; gap: 6px; margin: 0 0 22px; }
+.wq-prog i { flex: 1; height: 3px; background: var(--rule); border-radius: 2px; transition: background .3s; }
+.wq-prog i.done { background: var(--pos); } .wq-prog i.now { background: var(--text-2); }
+.wq-card { opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .35s cubic-bezier(.3,.8,.3,1); }
+.wq-card.in { opacity: 1; transform: none; }
+.wq-n { font-size: 0.8rem; color: var(--text-3); margin: 0 0 6px; }
+.wq-card h2, .wq-who h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); font-weight: 400; margin: 0 0 22px; line-height: 1.2; }
+.wq-opts { display: grid; gap: 10px; }
+.wq-opt { font: inherit; font-size: 1rem; text-align: left; color: var(--text); background: var(--bg-2); border: 1px solid var(--rule); border-radius: 6px; padding: 15px 18px; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.wq-opt:hover { border-color: var(--text-3); background: var(--bg-3); }
+.wq-opt.pick { border-color: var(--pos); background: rgba(59,147,230,0.14); transform: translateX(4px); }
+.wq-back { font: inherit; font-size: 0.86rem; color: var(--text-3); background: none; border: 0; margin-top: 16px; cursor: pointer; padding: 0; }
+.wq-res { max-width: 1100px; margin: 0 auto; padding-top: 40px; padding-bottom: 60px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.wq-who { opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
+.wq-who.in { opacity: 1; transform: none; }
+.wq-who h2 { font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 300; margin: 0; }
+.wq-team { color: var(--text-2); margin: 6px 0 14px; }
+.wq-why { font-size: 1.05rem; margin: 0 0 10px; }
+.wq-also { color: var(--text-3); font-size: 0.88rem; margin: 0 0 16px; }
+.wq-links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.88rem; }
+.wq-bars { margin-top: 28px; }
+.wq-bars h3 { font-size: 1rem; font-weight: 500; margin: 0 0 4px; }
+.wq-key { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--text-3); margin: 0 0 12px; }
+.wq-key span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; } .k-you { background: var(--text); } .k-him { background: var(--pos); margin-left: 10px; }
+.wq-bar { display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: center; height: 26px; font-size: 0.84rem; color: var(--text-2); }
+.wq-track { position: relative; height: 4px; background: var(--rule); border-radius: 2px; }
+.wq-track .mid { position: absolute; left: 50%; top: -5px; bottom: -5px; width: 1px; background: #4a4f57; }
+.wq-track b { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; transition: left .8s cubic-bezier(.3,.8,.3,1); }
+.wq-track .you { background: var(--text); box-shadow: 0 0 0 2px var(--bg); } .wq-track .him { background: var(--pos); }
+.wq-actions { display: flex; gap: 10px; margin-top: 22px; }
+@media (max-width: 900px) { .wq-res { grid-template-columns: 1fr; gap: 24px; } .wq-bar { grid-template-columns: 150px 1fr; } }
+@media (prefers-reduced-motion: reduce) { .wq-card, .wq-who, .wq-track b, .wq-opt { transition: none; } }

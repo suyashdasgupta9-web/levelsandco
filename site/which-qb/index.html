@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181b">
+  <title>Which quarterback are you? | Levels and Concepts</title>
+  <meta name="description" content="Seven questions about how you would play quarterback, matched against how every NFL starter from 2024 to 2026 actually plays.">
+  <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=40">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 28 V11 Q5.5 6 10.5 6 H27" fill="none" stroke="#eceae4" stroke-width="4" stroke-linecap="round"/><path d="M14 28 V20.5 Q14 16 18.5 16 H27" fill="none" stroke="#3b93e6" stroke-width="4" stroke-linecap="round"/><path d="M22.5 28 V26" fill="none" stroke="#4a4f57" stroke-width="4" stroke-linecap="round"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <div class="nav-group cur">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Quarterbacks<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/quarterbacks/">Passer value added</a>
+            <a href="/zones/">Throws by field zone</a>
+            <a href="/reads/">Progression reads</a>
+            <a href="/offscript/">Off-script value</a>
+            <a href="/blitz/">Against the blitz</a>
+            <a href="/which-qb/" aria-current="page">Which QB are you?</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Receivers<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/receivers/">Receiving value added</a>
+            <a href="/routes/">Route efficiency</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Running backs<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/backs/">Backfield value added</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Teams<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/super-bowl/">Super Bowl profile</a>
+            <a href="/defense-zones/">Pass defense by field zone</a>
+            <a href="/playcallers/">Playcallers</a>
+          </div>
+        </div>
+        <a class="nav-link" href="/methodology/">Methodology</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap wq" id="wq-intro">
+      <h1>Which quarterback are you?</h1>
+      <p class="lede">Seven questions about how you'd play the position. Your answers are matched against how every starter from 2024 to 2026 actually plays: which read he throws to, how deep, how often he leaves the pocket or runs, and how long he holds it.</p>
+      <button type="button" class="wq-go" id="wq-start" disabled>Start</button>
+      <p class="zn-fine" id="wq-pool">Loading quarterbacks</p>
+    </section>
+    <section class="wrap wq" id="wq-quiz" hidden>
+      <div class="wq-prog" id="wq-prog" aria-hidden="true"></div>
+      <div class="wq-card" id="wq-card" aria-live="polite"></div>
+    </section>
+    <section class="wrap" id="wq-result" hidden>
+      <div class="wq-res">
+        <figure style="margin:0">
+          <svg id="wq-map" class="qs-svg" viewBox="0 0 620 440" role="img" aria-label="Every quarterback season by style, with you placed among them" style="background:var(--bg-2)"></svg>
+          <figcaption class="zn-cap">Every quarterback season from 2024 to 2026, placed by style. Across is structure to improvisation; up is how far downfield he throws. Hover a dot to see who it is.</figcaption>
+        </figure>
+        <div>
+          <div class="wq-who" id="wq-who"></div>
+          <div class="wq-bars" id="wq-bars"></div>
+          <div class="wq-actions"><button type="button" class="zn-btn" id="wq-again">Take it again</button><button type="button" class="zn-btn" id="wq-copy">Copy my result</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Quarterback styles from FTN Data charting via nflverse (CC BY-SA 4.0): read thrown, pocket location, scrambles, depth of throw and sacks. See <a href="/methodology/">the method</a> for details.</p>
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+
+  <script src="/qbstyle/common.js?v=1"></script>
+  <script src="/which-qb/game.js?v=1"></script>
+  <script src="/nav.js?v=1" defer></script>
+</body>
+</html>
