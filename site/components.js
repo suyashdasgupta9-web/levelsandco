@@ -59,6 +59,24 @@ window.PVA_COMPONENTS = [
     ]
   },
   {
+    key: "cre",
+    ends: { hi: "Few of his completions needed a receiver to bail him out, so he loses almost nothing here.", lo: "His receivers made the most catches on throws that usually fall incomplete, so the most credit moves from him to them." },
+    short: "Created catches",
+    label: "Receiver-created catches",
+    group: "Receivers",
+    simple: [
+      "Some catches happen because the receiver made a play on a ball that usually isn't caught: a tough contested grab, a diving catch, a throw he had to adjust to.",
+      "The quarterback keeps the part of the play his throw earned, its usual chance of being caught, plus a quarter of the rest. The other three quarters goes to the receiver."
+    ],
+    detail: [
+      ["Data", "FTN Data charting via nflverse (is_created_reception), with nflverse's completion probability (cp) for each throw."],
+      ["Plays counted", "Completions FTN charts as created by the receiver. About 500 a season, roughly 5% of completions."],
+      ["Formula", "Cut per catch = 0.75 × (1 − cp) × (play value − value of an incompletion). Play value is qb_epa after the yards-after-catch step. An incompletion is worth about −0.7 EPA."],
+      ["Why three quarters", "Tested on 2022 to 2026. A receiver's created-catch value per target repeats from one season to the next at about 0.5, and just as much when he changes quarterbacks. A quarterback's repeats at only about 0.17. So most of it belongs to the receiver: 0.5 against 0.17 is about a 75/25 split."],
+      ["Typical size", "About −1 EPA per created catch. Over a season, −2 to −23 EPA for starters."]
+    ]
+  },
+  {
     key: "dint",
     ends: { hi: "Defenders have almost never dropped one of his would-be interceptions, so there is little to charge.", lo: "He has thrown the most balls defenders should have picked off and got away with it. Those now count against him." },
     short: "Dropped INTs",
@@ -183,24 +201,23 @@ window.PVA_COMPONENTS = [
   },
   {
     key: "line",
-    ends: { hi: "He faces more pressure than his time to throw explains, behind a line that loses its blocks, so he gets the most credit.", lo: "His line protects him unusually well, so some of his production is credited to the blockers." },
+    ends: { hi: "He faces more pressure than his time to throw explains, so he gets the most credit.", lo: "He faces less pressure than his time to throw explains, so some of his production is credited to his blockers." },
     short: "Line credit",
     label: "Line credit",
     group: "Context",
     simple: [
       "Pressure ruins passing plays, and much of it comes from the offensive line, not the quarterback. This step gives credit to quarterbacks playing behind bad protection and takes some away from those behind great protection.",
       "It's careful about whose fault pressure is. Holding the ball longer naturally draws more pressure, so each quarterback is compared with what's normal for how fast he throws.",
-      "It also uses ESPN's pass block win rate, a separate grade of how often the line holds its blocks. How much each measure is worth was learned from past seasons, so the size of the credit comes from data rather than guesswork."
+      "Each extra pressure is priced at what a pressure costs an average quarterback, with an average chance of turning into a sack. A quarterback who escapes pressure or avoids sacks keeps that value for himself."
     ],
     detail: [
-      ["Expected pressure", "From 2016 to 2025 quarterback seasons with nflverse's per-play pressure flag: expected pressure rate = −0.042 + 0.121 × time to throw (seconds)."],
-      ["Pressure, 2023 to 2025", "The real per-play pressure flag from nflverse participation data, with time to throw from the same file."],
-      ["2026 pressure", "This season's per-play pressure file isn't published yet, so pressure is estimated from hits that weren't sacks: pressure rate = −0.056 + 1.06 × non-sack hit rate + 0.094 × time to throw. That fit explains 39% of real pressure across 364 past quarterback seasons. Sacks are left out on purpose: avoiding sacks is mostly the quarterback's skill, so a quarterback who escapes or gets rid of the ball shouldn't make his line look better. Time to throw comes from Next Gen Stats via nflverse."],
-      ["Pressure over expected", "Pressure rate (estimated for 2026) − expected pressure rate."],
-      ["Pass block win rate", "ESPN Analytics team pass block win rate, converted to a z-score within the season. It counts at half its fitted weight, because at the team level it only partly agrees with real pressure, and ESPN changed its formula in 2026."],
-      ["Fit", "Weighted by dropbacks, on 2016 to 2025 seasons: EPA per dropback = a − 0.655 × pressure over expected + 0.0208 × PBWR z. That's about −0.0066 EPA per dropback for each extra point of pressure. For 2023 to 2025 the fit is redone without the season being graded, so a season is never scored by a model that saw it: pressure −0.550 (2023), −0.655 (2024), −0.623 (2025)."],
-      ["Formula", "Line credit per dropback = 0.655 × pressure over expected − 0.0104 × PBWR z (half of the fitted 0.0208). Season credit = that × dropbacks."],
-      ["Limit", "The 2026 estimate leans on hits, which only explain part of real pressure, so 2026 line credit is less certain than 2023 to 2025. It will switch to real pressure once the 2026 file is published."]
+      ["Pressure", "A dropback counts as pressured if nflverse's per-play pressure flag is set or the play is a sack. 2023 to 2025 use the real flag."],
+      ["Expected pressure", "From 2023 to 2025 quarterback seasons: expected pressure rate rises 0.136 for each extra second of time to throw. Each season is centered so the average starter is at zero."],
+      ["2026 pressure", "The 2026 pressure file isn't published yet, so pressure is estimated: −0.084 + 0.841 × (non-sack hit rate + ¾ × sack rate) + 0.103 × time to throw. That explains 58% of real pressure on 2023 to 2025 seasons. Sacks count at ¾ because at that weight the estimate's error is unrelated to how often a quarterback turns pressure into sacks. Time to throw comes from Next Gen Stats."],
+      ["Cost of a pressure", "From 2023 to 2025 plays: a clean dropback is worth +0.21 EPA, a pressured one that isn't a sack −0.05, and a sack −1.41. Pressures become sacks 22% of the time, so a pressure costs 0.22 × (−1.41 − 0.21) + 0.78 × (−0.05 − 0.21) = −0.56 EPA. For 2023 to 2025 these are refit without the season being graded."],
+      ["Formula", "Line credit per dropback = 0.56 × (pressure rate − expected pressure rate). Season credit = that × dropbacks."],
+      ["Not used", "ESPN's pass block win rate. At the team level it only loosely tracked real pressure, and ESPN changed its formula in 2026."],
+      ["Limit", "The 2026 estimate leans on hits and sacks, which explain part of real pressure, so 2026 line credit is less certain than 2023 to 2025. It will switch to real pressure once the 2026 file is published."]
     ]
   }
 ];

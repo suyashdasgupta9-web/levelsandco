@@ -13,7 +13,7 @@
 
   // Slider scales. Thirds components sit on the raw scale (1 = full value) and start at the model's share.
   const SEVEN = { stops: [0, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1], labels: ["0", "¼", "⅓", "½", "⅔", "¾", "1"], out: ["0", "0.25", "0.33", "0.5", "0.67", "0.75", "1"] };
-  const SCALE = { yac: { ...SEVEN, model: 2 }, erased: { ...SEVEN, model: 4 }, dpi: { ...SEVEN, model: 2 } };
+  const SCALE = { yac: { ...SEVEN, model: 2 }, cre: { ...SEVEN, model: 5 }, erased: { ...SEVEN, model: 4 }, dpi: { ...SEVEN, model: 2 } };
   // "Break the scale" adds stops past 1, up to 3x the play's full value.
   const EXTRA = { stops: [1.5, 2, 2.5, 3], labels: ["1.5", "2", "2.5", "3"], out: ["1.5", "2", "2.5", "3"] };
   let broken = false;
@@ -516,11 +516,12 @@
     const inp = r.inp || {};
     const pct = (x) => (x == null ? "\u2013" : (x * 100).toFixed(1) + "%");
     $("#qb-line").innerHTML = `<table class="line-inputs"><tbody>
-      ${inp.prs != null ? `<tr><td>Pressure rate<small>nflverse per-play pressure flag</small></td><td>${pct(inp.prs)}</td></tr>` : `<tr><td>Estimated pressure rate<small>From hits that weren't sacks, since 2026 pressure isn't public yet</small></td><td>${pct(inp.prs_hat)}</td></tr>`}
+      ${inp.prs != null ? `<tr><td>Pressure rate<small>nflverse per-play pressure flag, sacks included</small></td><td>${pct(inp.prs)}</td></tr>` : `<tr><td>Estimated pressure rate<small>From hits and sacks, since 2026 pressure isn't public yet</small></td><td>${pct(inp.prs_hat)}</td></tr>`}
       <tr><td>Average time to throw<small>${inp.prs != null ? "nflverse participation data" : "Next Gen Stats"}</small></td><td>${inp.ttt != null ? inp.ttt.toFixed(2) + "s" : "\u2013"}</td></tr>
-      <tr><td>Expected pressure rate<small>What a quarterback holding it that long usually faces</small></td><td>${pct(inp.prs_exp)}</td></tr>
+      <tr><td>Expected pressure rate<small>What a starter holding it that long usually faces</small></td><td>${pct(inp.prs_exp)}</td></tr>
       <tr><td>Pressure over expected<small>Positive means his line let more through than normal</small></td><td>${inp.poe != null ? sign(inp.poe * 100, 1) + " pts" : "\u2013"}</td></tr>
-      <tr><td>Team pass block win rate<small>ESPN Analytics, with its z-score against the league</small></td><td>${inp.pbwr != null ? inp.pbwr.toFixed(0) + "% (z " + sign(inp.pbwr_z, 2) + ")" : "\u2013"}</td></tr>
+      <tr><td>Sack rate<small>Not used for line credit. Avoiding sacks is his own value</small></td><td>${pct(inp.sk)}</td></tr>
+      ${inp.spp != null ? `<tr><td>Sacks per pressure<small>League average is about 22%</small></td><td>${pct(inp.spp)}</td></tr>` : ""}
     </tbody></table>`;
   }
 
@@ -579,7 +580,7 @@
   buildHead();
   function load(y) {
     season = y;
-    fetch(`/data/pva_${y}.json?v=6`)
+    fetch(`/data/pva_${y}.json?v=7`)
       .then((r) => r.json())
       .then((j) => {
         rows = j.rows;
