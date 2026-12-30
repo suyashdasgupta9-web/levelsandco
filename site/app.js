@@ -581,7 +581,7 @@
   buildHead();
   function load(y) {
     season = y;
-    fetch(`/data/pva_${y}.json?v=8`)
+    fetch(`/data/pva_${y}.json?v=9`)
       .then((r) => r.json())
       .then((j) => {
         rows = j.rows;

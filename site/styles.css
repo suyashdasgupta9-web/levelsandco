@@ -804,3 +804,55 @@ table.pc-arr { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .pc-notes { margin: 6px 0 0; font-size: 0.74rem; color: var(--text-3); max-width: 80em; line-height: 1.45; }
 .pc-notes span { display: block; }
 .pc-notes .unsure { color: #b08a6a; }
+
+/* ---------- QB style pages: reads, off-script, blitz ---------- */
+.qs-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.qs-svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.qs-line { fill: none; stroke-linecap: round; }
+.qs-ghost { fill: none; stroke: #5a6069; stroke-dasharray: 2 5; stroke-linecap: round; }
+.qs-end { cursor: pointer; outline: none; }
+.qs-end circle.ring { fill: var(--bg); stroke-width: 2; transition: r .3s; }
+.qs-end:hover circle.ring, .qs-end.on circle.ring { stroke: var(--text) !important; }
+.qs-lab { fill: var(--text); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: rgba(22,24,27,0.75); stroke-width: 3px; }
+.qs-lab2 { fill: var(--text-2); font-size: 11px; paint-order: stroke; stroke: rgba(22,24,27,0.75); stroke-width: 3px; }
+.qs-cone { fill: rgba(236,234,228,0.07); stroke: none; }
+.qs-defd { fill: none; stroke: #5a6069; stroke-width: 1.5; }
+.qs-ol { fill: var(--bg-3); stroke: #8a9099; stroke-width: 1.2; }
+.qs-rush { fill: var(--neg); }
+.qs-rush.blz { fill: none; stroke: var(--neg); stroke-width: 2; }
+.qs-axis { stroke: #3a3f46; stroke-width: 1; }
+.qs-axl { fill: var(--text-3); font-size: 11px; }
+.qs-quad { fill: #4a4f57; font-size: 12px; }
+.qs-dot { cursor: pointer; transition: r .5s cubic-bezier(.3,.8,.3,1), opacity .3s; }
+.qs-dot.dim { opacity: .35; }
+.qs-dlab { fill: var(--text-2); font-size: 10.5px; pointer-events: none; }
+.qs-dlab.me { fill: var(--text); font-size: 12px; font-weight: 600; }
+.qs-trail { fill: none; stroke: var(--text); stroke-width: 1.3; stroke-dasharray: 3 4; opacity: .8; }
+.qs-mix { display: flex; height: 26px; border-radius: 4px; overflow: hidden; margin: 8px 0 4px; }
+.qs-mix span { display: flex; align-items: center; justify-content: center; font-size: 0.74rem; color: var(--bg); font-weight: 600; transition: flex-basis .7s cubic-bezier(.3,.8,.3,1); white-space: nowrap; overflow: hidden; }
+.qs-rows { display: grid; gap: 6px; margin: 10px 0 0; }
+.qs-row { display: grid; grid-template-columns: 130px 116px 1fr; gap: 10px; align-items: baseline; font-size: 0.84rem; }
+.qs-row b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.qs-row small { color: var(--text-3); font-size: 0.75rem; }
+.qs-pick { display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; }
+.qs-pick button { font: inherit; font-size: 0.9rem; border: 0; background: none; color: var(--text-2); padding: 7px 15px; cursor: pointer; min-width: 3.2rem; }
+.qs-pick button + button { border-left: 1px solid var(--rule); }
+.qs-pick button[aria-pressed="true"] { background: var(--neg); color: var(--bg); }
+.qs-heat { border-collapse: separate; border-spacing: 2px; font-size: 0.84rem; width: 100%; max-width: 980px; }
+.qs-heat th { font-weight: 400; color: var(--text-3); font-size: 0.78rem; padding: 4px 6px; text-align: right; cursor: pointer; white-space: nowrap; }
+.qs-heat th.l, .qs-heat td.l { text-align: left; }
+.qs-heat th[aria-sort] { color: var(--text); }
+.qs-heat td { padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; border-radius: 3px; }
+.qs-heat td.l { color: var(--text); white-space: nowrap; }
+.qs-heat td.l small { color: var(--text-3); margin-left: 6px; font-size: 0.74rem; }
+.qs-heat tr { cursor: pointer; }
+.qs-heat tr.me td.l { box-shadow: inset 3px 0 0 var(--pos); }
+.qs-heat td.thin { opacity: .5; }
+.qs-sec { border-top: 1px solid var(--rule); padding-top: 26px; padding-bottom: 50px; }
+.qs-sec h2 { font-size: 1.3rem; font-weight: 500; margin: 0 0 6px; }
+.qs-sec .note { font-size: 0.84rem; color: var(--text-3); margin: 0 0 18px; max-width: 60em; }
+.qs-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+@media (max-width: 1000px) { .qs-two { grid-template-columns: 1fr; gap: 28px; } }
+@media (max-width: 640px) { .qs-row { grid-template-columns: 110px 60px 1fr; } .qs-heat { font-size: 0.76rem; } }
+@media (prefers-reduced-motion: reduce) { .qs-dot, .qs-mix span { transition: none; } }
+.toggle button:disabled { color: var(--text-3); opacity: .5; cursor: not-allowed; }

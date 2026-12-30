@@ -48,12 +48,13 @@ window.PVA_COMPONENTS = [
     group: "Receivers",
     simple: [
       "When a receiver drops a catchable ball, the play goes down as an incompletion against the quarterback, even though he did his job.",
-      "This step gives the quarterback the value the play would have had if it were caught, including the yards an average receiver gains after a catch at that spot."
+      "This step gives the quarterback the value the play would have had if it were caught, including the yards an average receiver gains after a catch at that spot. Drops on hard throws give back less: a contested ball or one that's usually incomplete was never a sure thing."
     ],
     detail: [
       ["Data", "FTN Data charting via nflverse (is_drop), joined to play-by-play."],
-      ["Plays counted", "Incomplete passes charted as drops, excluding interceptions."],
-      ["Formula", "Credit per drop = (air_epa + xyac_epa) − qb_epa. air_epa is the EPA of a catch at the catch point, xyac_epa adds the expected yards after the catch, and qb_epa is what the incompletion actually cost."],
+      ["Plays counted", "Incomplete passes charted as drops, excluding interceptions and any FTN also charts as not catchable."],
+      ["Formula", "Credit per drop = share × ((air_epa + xyac_epa) − qb_epa). air_epa is the EPA of a catch at the catch point, xyac_epa adds the expected yards after the catch, and qb_epa is what the incompletion actually cost."],
+      ["Share", "Full credit on ordinary drops. On a contested ball, the share is its catch probability (cp), so an 80% contested ball gives back 80%. On any throw under a 50% catch chance, the share is 2 × cp: a 40% ball gives back 80%, a 25% ball 50%. This trims total drop credit by about 10 to 13% and mirrors the created-catch step."],
       ["Typical size", "About +1.5 EPA per drop, on drops that average about 7 air yards."],
       ["Timing", "FTN charts each game within about 48 hours, so the newest week can be missing for a day or two."]
     ]
