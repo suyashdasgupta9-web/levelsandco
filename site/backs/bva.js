@@ -490,7 +490,9 @@
       <tr><td>Yards before contact, expected<small>What his blocking, fronts and line predict for a typical back (league ${META.lg_ybc.toFixed(2)})</small></td><td>${f.xybc != null ? f.xybc.toFixed(2) : "\u2013"}</td></tr>
       <tr><td>Yards after contact<small>Per carry</small></td><td>${f.yac != null ? f.yac.toFixed(2) : "\u2013"}</td></tr>
       <tr><td>Expected rushing yards per carry<small>From ${src} (league ${META.lg_xry.toFixed(2)})</small></td><td>${f.xry != null ? f.xry.toFixed(2) : "\u2013"}</td></tr>
-      <tr><td>Carries against 8+ in the box<small>Next Gen Stats</small></td><td>${f.box != null ? f.box.toFixed(1) + "%" : "\u2013"}</td></tr>
+      <tr><td>Carries against light boxes (6 or fewer)<small>FTN charting</small></td><td>${f.light != null ? f.light + "%" : "\u2013"}</td></tr>
+      <tr><td>Carries against heavy boxes (8 or more)<small>FTN charting</small></td><td>${f.heavy != null ? f.heavy + "%" : "\u2013"}</td></tr>
+      <tr><td>Box count's effect on his carries<small>EPA a typical back would gain or lose from his boxes</small></td><td>${f.boxsum != null ? (f.boxsum > 0 ? "+" : f.boxsum < 0 ? "\u2212" : "") + Math.abs(f.boxsum).toFixed(1) : "\u2013"}</td></tr>
       <tr><td>Team run block win rate<small>ESPN Analytics${season === 2026 ? ", through Week 15" : ""}</small></td><td>${f.rbwr != null ? f.rbwr + "%" : "\u2013"}</td></tr>
       <tr><td>Runs of 15+ yards<small>Replacement is ${META.rep_big.toFixed(2)} a game</small></td><td>${f.big_n} (${(f.big_n / r.games).toFixed(2)} a game)</td></tr>
       <tr><td>Fumbles on carries<small>Each charged ${META.fum_cost.toFixed(1)} EPA, lost or not</small></td><td>${f.fum_n} (${f.fum_lost} lost)</td></tr>
@@ -552,7 +554,7 @@
   let season = 2026, META = {};
   function load(y) {
   season = y;
-  fetch(`/data/bva_${y}.json?v=1`)
+  fetch(`/data/bva_${y}.json?v=2`)
     .then((r) => r.json())
     .then((j) => {
       all = j.rows; FLOOR = j.meta.games_floor || 10; META = j.meta;

@@ -53,13 +53,14 @@ window.RVA_COMPONENTS = [
     ends: { hi: "His blocking and fronts leave him less room than other backs get, so he's credited for the harder runs.", lo: "His line and fronts hand him more room than most backs get, so some of his production goes to them." },
     simple: [
       "How much room the blocking gives a back before anyone touches him is mostly up to his line, tight ends and scheme. This takes that part out, the same way PVA takes out pass protection.",
-      "It uses Next Gen Stats' expected rushing yards, which reads where every blocker and defender is at the handoff, plus how often he faced eight or more in the box. From those it estimates the yards before contact a typical back would get on his carries, and removes their value."
+      "It uses Next Gen Stats' expected rushing yards, which reads where every blocker and defender is at the handoff, plus the number of defenders in the box on every one of his carries. A carry against six or fewer is worth about 0.03 EPA more than one against seven, and a carry against eight or more about 0.03 less. Both parts estimate what a typical back would get on his carries, and their value is removed."
     ],
     detail: [
-      ["Model", "Fit on 283 running back seasons from 2020 to 2025 with 80+ carries: EPA per carry against expected rushing yards (Next Gen Stats), share of carries against 8+ defenders in the box, and team run block win rate. Each yard of expected rushing room was worth 0.071 EPA per carry."],
+      ["Box count", "Every running back carry from 2022 to 2025 charted by FTN, split into light (6 or fewer in the box), 7, and heavy (8 or more), with down, distance, field position and shotgun held fixed. Against a 7-man box, light boxes were worth +0.032 EPA per carry and heavy boxes \u22120.033. Each carry gets its box value; he is charged for light boxes and credited for heavy ones."],
+      ["Model", "Fit on 186 running back seasons from 2022 to 2025 with 80+ carries, after the box step: EPA per carry against expected rushing yards (Next Gen Stats) and team run block win rate. Each yard of expected rushing room was worth 0.052 EPA per carry."],
       ["Expected yards before contact", "The same inputs predict a back's yards before contact: league average + 0.85 × his expected-yards gap + 0.075 × his team's run block win rate z-score. It explains about a third of the gap between backs; the rest is the back himself and noise. His number and his actual yards before contact are in his breakdown."],
       ["Backs without tracking rows", "Next Gen Stats only lists backs with enough carries in a week. Others take their team's average expected yards."],
-      ["Formula", "−0.071 × (his expected rushing yards per carry − league average) × carries, plus a tiny box-count term."],
+      ["Formula", "−0.052 × (his expected rushing yards per carry − league average) × carries, minus the sum of his carries' box values."],
       ["A caveat", "About a third of a back's expected yards follow him when he changes teams, so tracking-based expectation isn't pure blocking. Turn this down if you think backs earn more of their room."]
     ]
   },
