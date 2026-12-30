@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181b">
+  <title>Expected fantasy points | Levels and Concepts</title>
+  <meta name="description" content="Expected fantasy points for every NFL quarterback, running back, receiver and tight end: what an average player would score from the same targets, carries and dropbacks, in your league's scoring.">
+  <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=49">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 28 V11 Q5.5 6 10.5 6 H27" fill="none" stroke="#eceae4" stroke-width="4" stroke-linecap="round"/><path d="M14 28 V20.5 Q14 16 18.5 16 H27" fill="none" stroke="#3b93e6" stroke-width="4" stroke-linecap="round"/><path d="M22.5 28 V26" fill="none" stroke="#4a4f57" stroke-width="4" stroke-linecap="round"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Quarterbacks<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/quarterbacks/">Passer value added</a>
+            <a href="/zones/">Throws by field zone</a>
+            <a href="/reads/">Progression reads</a>
+            <a href="/offscript/">Off-script value</a>
+            <a href="/blitz/">Against the blitz</a>
+            <a href="/which-qb/">Which QB are you?</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Receivers<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/receivers/">Receiving value added</a>
+            <a href="/routes/">Route efficiency</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Running backs<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/backs/">Backfield value added</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Teams<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/super-bowl/">Super Bowl profile</a>
+            <a href="/defense-zones/">Pass defense by field zone</a>
+            <a href="/playcallers/">Playcallers</a>
+            <a href="/net-anya/">Net ANY/A</a>
+          </div>
+        </div>
+        <div class="nav-group cur">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Fantasy<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/fantasy/" aria-current="page">Expected fantasy points</a>
+          </div>
+        </div>
+        <a class="nav-link" href="/methodology/">Methodology</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap titlebar">
+      <div>
+        <h1>Expected fantasy points</h1>
+        <p class="lede">What an average player would have scored from the same targets, carries and dropbacks, next to what each player actually scored. Set the scoring to match your league.</p>
+      </div>
+      <dl class="meta">
+        <div><dt>Season</dt><dd id="m-season"></dd></div>
+        <div><dt>Through</dt><dd id="m-through"></dd></div>
+        <div><dt>Players</dt><dd id="m-n"></dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap na-why">
+      <div>
+        <h2>How it works</h2>
+        <p>Every target is valued by its depth, field position, down, distance and side of the field: how often a pass like that is caught, how many yards it gains, how often it scores. Every carry is valued the same way by field position, down, distance and whether it was a scramble or a quarterback run. A quarterback's passing is valued from the throws he made. Models are fit on 2021 to 2025. The gap between actual and expected points is what the player did with his chances.</p>
+      </div>
+      <div>
+        <h2>What it's good for</h2>
+        <p>Over a full season, expected points predict next season's scoring about as well as actual points do (0.70 against 0.72 for running backs, receivers and tight ends from 2023 to 2026), so a big season isn't something to fade just because expected points are lower. Points over expected carry over from year to year at 0.24 to 0.37: some players really do beat their chances.</p>
+        <p>Early in the season it helps more. After three or four weeks, averaging actual and expected points per game predicts the rest of the season better than either on its own (0.74 against 0.71 and 0.72). That average is the Blend column.</p>
+      </div>
+    </section>
+
+    <section class="wrap na-controls fx-controls">
+      <div class="fx-ctl"><span class="fx-lab">Season</span><div class="toggle" id="seasons" role="group" aria-label="Season"></div></div>
+      <div class="fx-ctl"><span class="fx-lab">Receptions</span><div class="toggle" id="ppr" role="group" aria-label="Points per reception">
+        <button type="button" data-v="0">Non-PPR</button><button type="button" data-v="0.5">Half</button><button type="button" data-v="1">PPR</button></div></div>
+      <div class="fx-ctl"><span class="fx-lab">Passing TD</span><div class="toggle" id="ptd" role="group" aria-label="Points per passing touchdown">
+        <button type="button" data-v="4">4 pts</button><button type="button" data-v="6">6 pts</button></div></div>
+      <div class="fx-ctl"><span class="fx-lab">Position</span><div class="toggle" id="pos" role="group" aria-label="Position">
+        <button type="button" data-v="ALL">All</button><button type="button" data-v="QB">QB</button><button type="button" data-v="RB">RB</button><button type="button" data-v="WR">WR</button><button type="button" data-v="TE">TE</button></div></div>
+      <div class="fx-ctl"><span class="fx-lab">Weeks</span><div class="toggle" id="span" role="group" aria-label="Weeks">
+        <button type="button" data-v="all">Season</button><button type="button" data-v="l4">Last 4</button></div></div>
+    </section>
+
+    <section class="wrap na-top">
+      <figure class="na-quad">
+        <figcaption><h2>Expected and actual, per game</h2><p class="hint">Above the line, a player scored more than his chances were worth. Bigger dots have more games. Players with six or more games are shown. Select a player.</p></figcaption>
+        <svg id="quad" viewBox="0 0 560 520" role="img" aria-label="Expected against actual fantasy points per game"></svg>
+      </figure>
+      <div class="na-detail" id="detail" aria-live="polite"></div>
+    </section>
+
+    <section class="wrap">
+      <div class="pc-board-head">
+        <h2>All players</h2>
+        <p class="hint">Per game unless noted. Over is actual minus expected. Blend is the average of the two. Click a column to sort, or a row to see the player.</p>
+      </div>
+      <div class="na-scroll"><table class="na-board fx-board" id="board"></table></div>
+      <button type="button" class="fx-more" id="more" hidden></button>
+    </section>
+  </main>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Play-by-play from nflverse. Regular season only. Scoring: 0.04 per passing yard, 0.1 per rushing or receiving yard, 6 per rushing or receiving touchdown, &minus;2 per interception or fumble lost; two-point conversions and return touchdowns are not counted. See <a href="/methodology/">the method</a> for details.</p>
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+
+  <script src="/qbstyle/common.js?v=1"></script>
+  <script src="/fantasy/fx.js?v=1"></script>
+  <script src="/nav.js?v=1" defer></script>
+</body>
+</html>

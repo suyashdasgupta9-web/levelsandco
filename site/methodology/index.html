@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <title>Methodology | Levels and Concepts</title>
   <meta name="description" content="Why Levels and Co built player-level stats on top of EPA, and how passer, receiving and backfield value added are calculated.">
-  <link rel="stylesheet" href="/styles.css?v=45">
+  <link rel="stylesheet" href="/styles.css?v=49">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -50,6 +50,12 @@
             <a href="/net-anya/">Net ANY/A</a>
           </div>
         </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Fantasy<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/fantasy/">Expected fantasy points</a>
+          </div>
+        </div>
         <a class="nav-link" href="/methodology/" aria-current="page">Methodology</a>
       </nav>
     </div>
@@ -89,6 +95,9 @@
 
     <h2>Backfield value added</h2>
     <p>Rushing and receiving value for running backs, with the blocking taken out. The line's share comes from Next Gen Stats' expected rushing yards, built from where every player is at the handoff, the number of defenders in the box on each carry (light boxes help a back, heavy boxes hurt), and ESPN's run block win rate. Receiving uses the parts of RVA that fit a back, without the deep-ball pieces. Ball security and schedule round it out. <a href="/backs/">See the rankings.</a></p>
+
+    <h2>Expected fantasy points</h2>
+    <p>Each target is priced by models fit on every 2021 to 2025 target: catch chance, yards and touchdown chance from its air yards, field position, down, distance and side of the field. Each carry is priced the same way from field position, down, distance, shotgun, the runner's position and whether it was a scramble. A quarterback's expected passing is the sum of his targeted throws; interceptions on throwaways use the league rate. Fumbles lost are expected at the league rate per catch, carry and dropback. Your scoring settings are applied to the expected and actual stat lines on the page. <a href="/fantasy/">See the rankings.</a></p>
 
     <h2>Why some steps count less than in full</h2>
     <p>Most adjustments count at their full value. A few count at a share, because the credit for that part of the play is split between players. Some shares come from tests on past seasons; the rest are judgment calls, each with its reasoning, and every one can be changed with its slider.</p>
