@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  const URLP = new URLSearchParams(location.search); const S0 = [2026, 2025, 2024].includes(+URLP.get("season")) ? +URLP.get("season") : 2026;
   const { el, $, sign, pct, ord, heat, shrink, load, seasonToggle, fillSelect, tip, untip, drawIn, field, reduce } = window.QS;
   const KEYS = ["1", "2", "CHK", "DES", "SD"];
   const LABEL = { "1": "First read", "2": "Later read", CHK: "Checkdown", DES: "Designed throw", SD: "Scramble drill" };
@@ -15,7 +16,7 @@
   const END = { "1": [250, 172], "2": [108, 262], CHK: [168, 410], DES: [462, 452], SD: [478, 300] };
   const CURVE = { "1": [236, 330], "2": [140, 360], CHK: [200, 470], DES: [400, 500], SD: [470, 420] };
   const LAB = { "1": "r", "2": "r", CHK: "r", DES: "below", SD: "l" };
-  let season = 2026, D = null, cur = "__nfl", focus = "2", metric = "epa", animT = [];
+  let season = S0, D = null, cur = URLP.get("qb") || "__nfl", focus = "2", metric = "epa", animT = [];
 
   const svg = $("#rd-svg");
   function row() { return cur === "__nfl" ? null : D.rows.find((r) => r.id === cur); }
@@ -154,6 +155,6 @@
   $("#qb").addEventListener("change", (e) => { cur = e.target.value; renderAll(); });
   $("#replay").addEventListener("click", drawField);
   document.querySelectorAll("#metric button").forEach((b) => b.addEventListener("click", () => { metric = b.dataset.m; document.querySelectorAll("#metric button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawField(); drawRank(); }));
-  seasonToggle($("#season"), window.QS.SEASONS, 2026, start);
-  start(2026);
+  seasonToggle($("#season"), window.QS.SEASONS, S0, start);
+  start(S0);
 })();

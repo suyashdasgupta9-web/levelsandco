@@ -894,5 +894,5 @@ table.pc-arr { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .wq-track b { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; transition: left .8s cubic-bezier(.3,.8,.3,1); }
 .wq-track .you { background: var(--text); box-shadow: 0 0 0 2px var(--bg); } .wq-track .him { background: var(--pos); }
 .wq-actions { display: flex; gap: 10px; margin-top: 22px; }
-@media (max-width: 900px) { .wq-res { grid-template-columns: 1fr; gap: 24px; } .wq-bar { grid-template-columns: 150px 1fr; } }
+@media (max-width: 900px) { .wq-res { grid-template-columns: 1fr; gap: 24px; } .wq-bar { grid-template-columns: 140px 1fr; height: auto; min-height: 30px; line-height: 1.2; padding: 3px 0; } }
 @media (prefers-reduced-motion: reduce) { .wq-card, .wq-who, .wq-track b, .wq-opt { transition: none; } }

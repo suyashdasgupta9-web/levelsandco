@@ -1,11 +1,12 @@
 (function () {
   "use strict";
+  const URLP = new URLSearchParams(location.search); const S0 = [2026, 2025, 2024].includes(+URLP.get("season")) ? +URLP.get("season") : 2026;
   const { el, $, sign, pct, ord, heat, shrink, load, seasonToggle, fillSelect, tip, untip, field, reduce } = window.QS;
   const LOS = 330, YPX = 11, QB = [270, 405];
   const RUSH = [["r3", "3 or fewer", 3], ["r4", "4", 4], ["r5", "5", 5], ["r6", "6 or more", 6]];
   const BLZ = [["std", "Standard four", 0], ["sim", "Simulated pressure", 1], ["blz", "Blitz", 2]];
   const hasSim = () => D && D.league.blitz.sim && D.league.blitz.sim.n > 200;
-  let season = 2026, D = null, cur = "__nfl", mode = "rush", pick = "r5", sortKey = "swing", sortDir = -1;
+  let season = S0, D = null, cur = URLP.get("qb") || "__nfl", mode = "rush", pick = "r5", sortKey = "swing", sortDir = -1;
   const row = () => (cur === "__nfl" ? null : D.rows.find((r) => r.id === cur));
   const grp = (r, m) => (r || D.league)[m === "rush" ? "rush" : "blitz"];
   const sh = (r, m, k) => shrink(grp(r, m)[k], D.league[m === "rush" ? "rush" : "blitz"][k]);
@@ -106,5 +107,5 @@
     if (!hasSim() && mode === "blitz") { mode = "rush"; document.querySelectorAll("#mode button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === "rush"))); buildPick(); } fillSelect($("#qb"), D.rows, cur); cur = $("#qb").value; $("#meta-through").textContent = D.meta.through; $("#meta-season").textContent = `${y} regular season`; renderAll(); }); }
   $("#qb").addEventListener("change", (e) => { cur = e.target.value; renderAll(); });
   document.querySelectorAll("#mode button").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.m; document.querySelectorAll("#mode button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); buildPick(); drawField(); }));
-  buildPick(); seasonToggle($("#season"), window.QS.SEASONS, 2026, start); start(2026);
+  buildPick(); seasonToggle($("#season"), window.QS.SEASONS, S0, start); start(S0);
 })();

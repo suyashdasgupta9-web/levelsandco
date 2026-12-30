@@ -98,7 +98,7 @@
       const line = why.length ? `Like him, you ${why.join(" and ")}.` : "You two land in the same part of the map without sharing one standout habit.";
       $("#wq-who").innerHTML = `<p class="wq-n">You play like</p><h2>${best.p.name}</h2><p class="wq-team">${best.p.team}, ${best.p.season} season, ${match(best.d)}% match</p><p class="wq-why">${line}</p>
         <p class="wq-also">Also close: ${top.slice(1).map((t) => `${t.p.name} (${t.p.season}, ${match(t.d)}%)`).join(" and ")}.</p>
-        <div class="wq-links"><a href="/reads/">His reads</a><a href="/offscript/">His off-script play</a><a href="/blitz/">Against the blitz</a><a href="/quarterbacks/">His PVA</a></div>`;
+        <div class="wq-links"><a href="/reads/?qb=${best.p.id}&season=${best.p.season}">His reads</a><a href="/offscript/?qb=${best.p.id}&season=${best.p.season}">His off-script play</a><a href="/blitz/?qb=${best.p.id}&season=${best.p.season}">Against the blitz</a><a href="/quarterbacks/">His PVA</a></div>`;
       $("#wq-who").classList.add("in");
       drawBars(me, best.p);
     }, reduce() ? 0 : 1900);

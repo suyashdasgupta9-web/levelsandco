@@ -1,8 +1,9 @@
 (function () {
   "use strict";
+  const URLP = new URLSearchParams(location.search); const S0 = [2026, 2025, 2024].includes(+URLP.get("season")) ? +URLP.get("season") : 2026;
   const { el, $, sign, pct, ord, heat, shrink, load, seasonToggle, fillSelect, tip, untip, drawIn, field, reduce } = window.QS;
   const LOS = 450, YPX = 11, QB = [270, 505];
-  let season = 2026, D = null, ALL = {}, cur = null, rankBy = "epa", timers = [];
+  let season = S0, D = null, ALL = {}, cur = URLP.get("qb") || null, rankBy = "epa", timers = [];
   const KIND = { pkt: ["In the pocket", "#8a9099"], oop: ["Out of pocket throw", "#3b93e6"], scr: ["Scramble", "#e6b43a"] };
   const offE = (q) => shrink(q.script.off, D.league.script.off, "epa", 40);
   const row = () => D.rows.find((r) => r.id === cur);
@@ -116,5 +117,5 @@
   $("#qb").addEventListener("change", (e) => { cur = e.target.value; renderAll(); });
   $("#replay").addEventListener("click", drawField);
   document.querySelectorAll("#rankby button").forEach((b) => b.addEventListener("click", () => { rankBy = b.dataset.m; document.querySelectorAll("#rankby button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawRank(); }));
-  Promise.all(window.QS.SEASONS.map((y) => load(y).then((d) => { ALL[y] = d; }))).then(() => { seasonToggle($("#season"), window.QS.SEASONS, 2026, start); start(2026); });
+  Promise.all(window.QS.SEASONS.map((y) => load(y).then((d) => { ALL[y] = d; }))).then(() => { seasonToggle($("#season"), window.QS.SEASONS, S0, start); start(S0); });
 })();
