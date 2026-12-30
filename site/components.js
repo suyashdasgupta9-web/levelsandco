@@ -212,13 +212,13 @@ window.PVA_COMPONENTS = [
       "It also uses ESPN's pass block win rate, a separate grade of how often the line holds its blocks, at half the weight the data gives it."
     ],
     detail: [
-      ["Pressure", "A dropback counts as pressured if nflverse's per-play pressure flag is set or the play is a sack. 2023 to 2025 use the real flag."],
-      ["Expected pressure", "From 2023 to 2025 quarterback seasons: expected pressure rate rises 0.136 for each extra second of time to throw. Each season is centered so the average starter is at zero."],
-      ["2026 pressure", "The 2026 pressure file isn't published yet, so pressure is estimated: −0.084 + 0.841 × (non-sack hit rate + ¾ × sack rate) + 0.103 × time to throw. That explains 58% of real pressure on 2023 to 2025 seasons. Sacks count at ¾ because at that weight the estimate's error is unrelated to how often a quarterback turns pressure into sacks. Time to throw comes from Next Gen Stats."],
-      ["Cost of a pressure", "From 2023 to 2025 plays: a clean dropback is worth +0.21 EPA, a pressured one that isn't a sack −0.05, and a sack −1.41. Pressures become sacks 22% of the time, so a pressure costs 0.22 × (−1.41 − 0.21) + 0.78 × (−0.05 − 0.21) = −0.56 EPA. For 2023 to 2025 these are refit without the season being graded."],
-      ["Formula", "Line credit per dropback = 0.56 × (pressure rate − expected pressure rate) − 0.016 × PBWR z. Season credit = that × dropbacks."],
-      ["Pass block win rate", "ESPN Analytics team pass block win rate, as a z-score within the season. On 2023 to 2025, after the pressure part is taken out, each 1 z of win rate is worth +0.032 EPA per dropback. It counts at half that, 0.016, because at the team level it only loosely tracks real pressure and ESPN changed its formula in 2026. For 2023 to 2025 the fit leaves out the season being graded."],
-      ["Limit", "The 2026 estimate leans on hits and sacks, which explain part of real pressure, so 2026 line credit is less certain than 2023 to 2025. It will switch to real pressure once the 2026 file is published."]
+      ["Pressure", "A dropback counts as pressured if nflverse's per-play pressure flag is set or the play is a sack. 2024 and 2025 use the real flag."],
+      ["Expected pressure", "From 2024 and 2025 quarterback seasons: expected pressure rate rises 0.114 for each extra second of time to throw. Each season is centered so the average starter is at zero."],
+      ["2026 pressure", "The 2026 pressure file isn't published yet, so pressure is estimated: −0.016 + 0.748 × (non-sack hit rate + ¾ × sack rate) + 0.083 × time to throw. That explains 54% of real pressure on 2024 and 2025 seasons. Sacks count at ¾ because at that weight the estimate's error is unrelated to how often a quarterback turns pressure into sacks. Time to throw comes from Next Gen Stats."],
+      ["Cost of a pressure", "From 2024 and 2025 plays: a clean dropback is worth +0.22 EPA, a pressured one that isn't a sack −0.04, and a sack −1.38. Pressures become sacks 21% of the time, so a pressure costs 0.21 × (−1.38 − 0.22) + 0.79 × (−0.04 − 0.22) = −0.54 EPA. For 2024 and 2025 these are refit on the other season only, so a season is never scored by a model that saw it."],
+      ["Formula", "Line credit per dropback = 0.54 × (pressure rate − expected pressure rate) − 0.016 × PBWR z. Season credit = that × dropbacks."],
+      ["Pass block win rate", "ESPN Analytics team pass block win rate, as a z-score within the season. On 2024 and 2025, after the pressure part is taken out, each 1 z of win rate is worth +0.031 EPA per dropback. It counts at half that, 0.016, because at the team level it only loosely tracks real pressure and ESPN changed its formula in 2026. For 2024 and 2025 the fit uses the other season only. 2023 is left out because ESPN's 2023 team numbers ran opposite to real pressure."],
+      ["Limit", "The 2026 estimate leans on hits and sacks, which explain part of real pressure, so 2026 line credit is less certain than 2024 and 2025. It will switch to real pressure once the 2026 file is published."]
     ]
   }
 ];
