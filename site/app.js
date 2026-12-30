@@ -520,6 +520,7 @@
       <tr><td>Average time to throw<small>${inp.prs != null ? "nflverse participation data" : "Next Gen Stats"}</small></td><td>${inp.ttt != null ? inp.ttt.toFixed(2) + "s" : "\u2013"}</td></tr>
       <tr><td>Expected pressure rate<small>What a starter holding it that long usually faces</small></td><td>${pct(inp.prs_exp)}</td></tr>
       <tr><td>Pressure over expected<small>Positive means his line let more through than normal</small></td><td>${inp.poe != null ? sign(inp.poe * 100, 1) + " pts" : "\u2013"}</td></tr>
+      <tr><td>Team pass block win rate<small>ESPN Analytics, with its z-score against the league. Counts at half weight</small></td><td>${inp.pbwr != null ? inp.pbwr.toFixed(0) + "% (z " + sign(inp.pbwr_z, 2) + ")" : "\u2013"}</td></tr>
       <tr><td>Sack rate<small>Not used for line credit. Avoiding sacks is his own value</small></td><td>${pct(inp.sk)}</td></tr>
       ${inp.spp != null ? `<tr><td>Sacks per pressure<small>League average is about 22%</small></td><td>${pct(inp.spp)}</td></tr>` : ""}
     </tbody></table>`;
@@ -580,7 +581,7 @@
   buildHead();
   function load(y) {
     season = y;
-    fetch(`/data/pva_${y}.json?v=7`)
+    fetch(`/data/pva_${y}.json?v=8`)
       .then((r) => r.json())
       .then((j) => {
         rows = j.rows;
