@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181b">
+  <title>Progression reads | Levels and Concepts</title>
+  <meta name="description" content="Which read every NFL quarterback throws to, from first read to checkdown, and the EPA each one is worth against the league.">
+  <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=38">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 28 V11 Q5.5 6 10.5 6 H27" fill="none" stroke="#eceae4" stroke-width="4" stroke-linecap="round"/><path d="M14 28 V20.5 Q14 16 18.5 16 H27" fill="none" stroke="#3b93e6" stroke-width="4" stroke-linecap="round"/><path d="M22.5 28 V26" fill="none" stroke="#4a4f57" stroke-width="4" stroke-linecap="round"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <div class="nav-group cur">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Quarterbacks<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/quarterbacks/">Passer value added</a>
+            <a href="/zones/">Throws by field zone</a>
+            <a href="/reads/" aria-current="page">Progression reads</a>
+            <a href="/offscript/">Off-script value</a>
+            <a href="/blitz/">Against the blitz</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Receivers<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/receivers/">Receiving value added</a>
+            <a href="/routes/">Route efficiency</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Running backs<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/backs/">Backfield value added</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Teams<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/super-bowl/">Super Bowl profile</a>
+            <a href="/defense-zones/">Pass defense by field zone</a>
+            <a href="/playcallers/">Playcallers</a>
+          </div>
+        </div>
+        <a class="nav-link" href="/methodology/">Methodology</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap titlebar">
+      <div>
+        <h1>Progression reads</h1>
+        <p class="lede">Which read every pass went to: the first option, a later one, the checkdown, a throw decided before the snap, or one thrown after the play broke down. It shows who works through a progression and who lives on the first look, and what each habit is worth.</p>
+      </div>
+      <dl class="meta">
+        <div><dt>Season</dt><dd id="meta-season">2026 regular season</dd></div>
+        <div><dt>Charted through</dt><dd id="meta-through">Week 15</dd></div>
+        <div><dt>Quarterbacks</dt><dd>300+ dropbacks (200+ in 2026)</dd></div>
+      </dl>
+    </section>
+    <section class="wrap toolbar qs-tool" aria-label="Controls">
+      <div class="toggle" role="group" aria-label="Season" id="season"></div>
+      <label class="zn-pick"><span class="sr">Quarterback</span><select id="qb"></select></label>
+      <div class="toggle" role="group" aria-label="Color lines by" id="metric"><button type="button" data-m="epa" aria-pressed="true">EPA vs NFL</button><button type="button" data-m="share" aria-pressed="false">How often vs NFL</button></div><button type="button" class="zn-btn" id="replay">Replay the read</button>
+    </section>
+    <section class="wrap zn-main">
+      <figure class="zn-field-wrap" aria-labelledby="rd-cap">
+        <div class="zn-field"><svg id="rd-svg" class="qs-svg" viewBox="0 0 540 600" role="img" aria-label="Where his throws go by read"></svg></div>
+        <figcaption id="rd-cap" class="zn-cap">The cone is his eyes moving through the progression. Line thickness is how often he throws to that read; blue is better than the NFL on that read and orange worse. Dotted lines are the league. Select a read for the detail and the ranking below.</figcaption>
+      </figure>
+      <aside class="zn-side">
+        <h2 id="qb-name">Whole NFL</h2>
+        <p class="zn-team" id="qb-team"></p>
+        <dl class="zn-stats" id="qb-stats"></dl>
+        <div class="zn-card" id="read-card" aria-live="polite"></div>
+        <p class="zn-fine">FTN charts the read for most passes; sacks, spikes and some plays have none. Ranks use EPA pulled toward the league average in proportion to sample size, so a handful of throws can't top a list.</p>
+      </aside>
+    </section>
+    <section class="wrap qs-sec">
+      <h2>Who wins past the first read</h2>
+      <p class="note">Going off the first read is where quarterbacks separate: it takes the whole field. Right is more often, up is more value when he does. Lines mark the NFL average. Select a dot.</p>
+      <svg id="rd-scatter" class="qs-svg" viewBox="0 0 600 420" style="max-width:900px" role="img" aria-label="Share of throws past the first read against EPA on them"></svg>
+    </section>
+    <section class="wrap zn-rank-sec" aria-labelledby="rank-title">
+      <div class="zn-rank-head"><h2 id="rank-title">Every quarterback</h2></div>
+      <p class="zn-rank-note" id="rank-note"></p>
+      <div class="zn-rank" id="rank" role="list"></div>
+    </section>
+  </main>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Play-by-play from nflverse. Read thrown, pocket location, pass rushers and blitzers are charted by FTN Data via nflverse (CC BY-SA 4.0). See <a href="/methodology/">the method</a> for details.</p>
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+
+  <script src="/qbstyle/common.js?v=1"></script>
+  <script src="/reads/reads.js?v=1"></script>
+  <script src="/nav.js?v=1" defer></script>
+</body>
+</html>
