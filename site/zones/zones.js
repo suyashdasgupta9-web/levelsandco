@@ -6,19 +6,30 @@
   const K = 15; // shrink each zone toward the league by K throws before colouring
 
   // Field geometry: 540 x 600 viewBox. Width = 53.3 yards; depth shown from -9 to 45 yards.
-  const W = 540, H = 600, YMIN = -9, YMAX = 45, LOS = yToPx(0);
+  const W = 540, H = 600, YMIN = -9, YMAX = 45;
   function yToPx(y) { return H - ((y - YMIN) / (YMAX - YMIN)) * H; }
-  const BANDS = [[YMIN, 10], [10, 20], [20, YMAX]];
+  const LOS = yToPx(0);
+  const BANDS = [[0, 10], [10, 20], [20, YMAX]];
+  const BEHIND = 9, NZ = 10;
   const ZONE_RECT = (z) => {
+    if (z === BEHIND) return { x: 0, y: LOS, w: W, h: H - LOS, lx: W * 0.2 };
     const d = Math.floor(z / 3), l = z % 3;
-    const y0 = d === 0 ? 0 : BANDS[d][0];
-    return { x: (l * W) / 3, y: yToPx(BANDS[d][1]), w: W / 3, h: yToPx(y0) - yToPx(BANDS[d][1]) };
+    return { x: (l * W) / 3, y: yToPx(BANDS[d][1]), w: W / 3, h: yToPx(BANDS[d][0]) - yToPx(BANDS[d][1]) };
   };
   const QB = { x: W / 2, y: yToPx(-6.5) };
 
   let D, rows, lg, cur, metric = "epa", zoneSel = 4, showThrows = true;
   let anim = null;
 
+  const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+  // Where a QB ranks in a zone among QBs with 10+ throws there (share: all QBs)
+  function rankOf(r, z, m) {
+    const pool = rows.filter((x) => m === "share" || x.zones[z].att >= 10);
+    if (!pool.includes(r)) return null;
+    const v = (x) => (m === "share" ? x.zones[z].share : x.zones[z][m]);
+    const k = 1 + pool.filter((x) => v(x) > v(r)).length;
+    return { k, of: pool.length };
+  }
   const sign = (v, dp) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(dp);
   const pct = (v) => Math.round(v * 100) + "%";
   const zname = (z) => D.meta.zones[z].toLowerCase();
@@ -61,16 +72,19 @@
     }
     const zl = el("g", { class: "zn-zones" });
     zoneEls = [];
-    for (let z = 0; z < 9; z++) {
-      const r = ZONE_RECT(z);
+    for (let z = 0; z < NZ; z++) {
+      const r = ZONE_RECT(z), cx = r.lx || r.x + r.w / 2;
       const g = el("g", { class: "zn-zone", tabindex: 0, role: "button", "data-z": z }, zl);
       const rect = el("rect", { x: r.x + 3, y: r.y + 3, width: r.w - 6, height: r.h - 6, rx: 6, class: "zn-cell" }, g);
-      const big = el("text", { x: r.x + r.w / 2, y: r.y + r.h / 2 - 4, class: "zn-big", "text-anchor": "middle" }, g);
-      const sub = el("text", { x: r.x + r.w / 2, y: r.y + r.h / 2 + 18, class: "zn-sub", "text-anchor": "middle" }, g);
-      const n = el("text", { x: r.x + r.w / 2, y: r.y + r.h / 2 + 35, class: "zn-n", "text-anchor": "middle" }, g);
+      const top = z === BEHIND ? r.y + 30 : r.y + r.h / 2 - 4;
+      const big = el("text", { x: cx, y: top, class: "zn-big", "text-anchor": "middle" }, g);
+      const sub = el("text", { x: cx, y: top + 18, class: "zn-sub", "text-anchor": "middle" }, g);
+      const n = el("text", { x: cx, y: top + 34, class: "zn-n", "text-anchor": "middle" }, g);
+      const rkBg = el("rect", { x: cx - 52, y: z === BEHIND ? top + 41 : r.y + 10, width: 104, height: 20, rx: 10, class: "zn-rkbg" }, g);
+      const rk = el("text", { x: cx, y: (z === BEHIND ? top + 41 : r.y + 10) + 14, class: "zn-rk", "text-anchor": "middle" }, g);
       g.addEventListener("click", () => pickZone(z));
       g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickZone(z); } });
-      zoneEls.push({ g, rect, big, sub, n });
+      zoneEls.push({ g, rect, big, sub, n, rk, rkBg });
     }
     // depth dividers and labels
     [10, 20].forEach((y) => el("line", { x1: 0, x2: W, y1: yToPx(y), y2: yToPx(y), class: "zn-cut" }));
@@ -91,6 +105,10 @@
       z.rect.style.fillOpacity = h.a;
       z.g.classList.toggle("small", metric !== "share" && g.n < 10);
       z.g.classList.toggle("sel", i === zoneSel);
+      if (i === zoneSel) {
+        const r = rankOf(cur, i, metric);
+        z.rk.textContent = r ? (metric === "share" ? `${ordinal(r.k)} most of ${r.of}` : `${ordinal(r.k)} of ${r.of} QBs`) : "Under 10 throws";
+      }
       z.sub.textContent = g.sub;
       z.n.textContent = metric === "share" ? `${g.n} of ${cur.att} throws` : `${g.n} throw${g.n === 1 ? "" : "s"}`;
       z.g.setAttribute("aria-label", `${D.meta.zones[i]}: ${g.shown}, ${g.sub}, ${g.n} throws`);
@@ -124,8 +142,7 @@
   function landings(r) {
     let h = 0; for (const c of r.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const R = rng(h);
-    return r.throws.map(([z, ay, o, epa]) => {
-      const l = z % 3;
+    return r.throws.map(([z, ay, o, epa, wk, l]) => {
       const lo = l === 0 ? 0.04 : l === 1 ? 0.36 : 0.67, hi = l === 0 ? 0.33 : l === 1 ? 0.64 : 0.96;
       const x = (lo + R() * (hi - lo)) * W;
       const yy = Math.max(YMIN + 1, Math.min(YMAX - 1.2, ay + (R() - 0.5) * 0.9));
@@ -200,7 +217,7 @@
     anim.raf = requestAnimationFrame(f);
   }
   function settle(count) {
-    zoneEls.forEach((z, i) => setTimeout(() => z.g.classList.remove("hush"), REDUCE ? 0 : [6, 7, 8, 3, 4, 5, 0, 1, 2].indexOf(i) * 45));
+    zoneEls.forEach((z, i) => setTimeout(() => z.g.classList.remove("hush"), REDUCE ? 0 : [6, 7, 8, 3, 4, 5, 0, 1, 2, 9].indexOf(i) * 45));
     paintZones(count);
   }
 
@@ -218,18 +235,17 @@
       ["Thrown 20+ yards", pct(deep), `league ${pct(lgDeep)}`],
     ].map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}${c ? `<span>${c}</span>` : ""}</dd></div>`).join("");
     // where he throws: direction and depth bars vs league
-    const dir = [0, 1, 2].map((l) => [l, l + 3, l + 6].reduce((s, z) => s + cur.zones[z].share, 0));
-    const ldir = [0, 1, 2].map((l) => [l, l + 3, l + 6].reduce((s, z) => s + lg[z].share, 0));
-    const dep = [0, 1, 2].map((d) => [0, 1, 2].reduce((s, l) => s + cur.zones[d * 3 + l].share, 0));
-    const ldep = [0, 1, 2].map((d) => [0, 1, 2].reduce((s, l) => s + lg[d * 3 + l].share, 0));
+    const dir = cur.dir, ldir = D.meta.league_dir;
+    const dep = [cur.zones[BEHIND].share].concat([0, 1, 2].map((d) => [0, 1, 2].reduce((s, l) => s + cur.zones[d * 3 + l].share, 0)));
+    const ldep = [lg[BEHIND].share].concat([0, 1, 2].map((d) => [0, 1, 2].reduce((s, l) => s + lg[d * 3 + l].share, 0)));
     const bar = (lab, v, L) => `<div class="zs-row"><span class="zs-l">${lab}</span><span class="zs-bar"><i style="--w:${(v * 100).toFixed(1)}%"></i><b style="left:${(L * 100).toFixed(1)}%" title="League"></b></span><span class="zs-v">${pct(v)}</span></div>`;
     $("#qb-shape").innerHTML = `<h3>Where his throws go</h3><p class="zs-key">Bar: his share. Tick: league.</p>` +
       bar("Left", dir[0], ldir[0]) + bar("Middle", dir[1], ldir[1]) + bar("Right", dir[2], ldir[2]) +
-      `<div class="zs-gap"></div>` + bar("Short", dep[0], ldep[0]) + bar("Intermediate", dep[1], ldep[1]) + bar("Deep", dep[2], ldep[2]);
+      `<div class="zs-gap"></div>` + bar("Behind line", dep[0], ldep[0]) + bar("Short", dep[1], ldep[1]) + bar("Intermediate", dep[2], ldep[2]) + bar("Deep", dep[3], ldep[3]);
     requestAnimationFrame(() => $("#qb-shape").classList.add("grow"));
     // best and worst zones
     const m = metric === "share" ? "epa" : metric;
-    const gs = [...Array(9).keys()].filter((z) => cur.zones[z].att >= 10).map((z) => ({ z, ...grade(cur.zones, z, m) }));
+    const gs = [...Array(NZ).keys()].filter((z) => cur.zones[z].att >= 10).map((z) => ({ z, ...grade(cur.zones, z, m) }));
     gs.sort((a, b) => b.diff - a.diff);
     const best = gs[0], worst = gs[gs.length - 1];
     const unit = m === "epa" ? "EPA per throw" : "completion over expected";
@@ -246,10 +262,51 @@
     $("#zn-fine").textContent = "Colours are pulled toward the league average in zones with few throws, so a hot 6-for-6 doesn't outshine a full season. Zones with fewer than 10 throws are faded.";
   }
 
+
+  // ---------- zone card: the selected zone's box score ----------
+  const ZSTATS = [
+    { k: "cmp", lab: "Completions", f: (q) => q.cmp / q.att, fmt: (v) => pct(v), hi: true, show: (q) => `${q.cmp} of ${q.att}` },
+    { k: "yds", lab: "Yards", f: (q) => q.yds / q.att, fmt: (v) => v.toFixed(1) + " per throw", hi: true, show: (q) => q.yds.toLocaleString() },
+    { k: "td", lab: "Touchdowns", f: (q) => q.td / q.att, fmt: (v) => (v * 100).toFixed(1) + "% of throws", hi: true, show: (q) => q.td },
+    { k: "int", lab: "Interceptions", f: (q) => q.int / q.att, fmt: (v) => (v * 100).toFixed(1) + "% of throws", hi: false, show: (q) => q.int },
+    { k: "aya", lab: "AY/A", f: (q) => (q.yds + 20 * q.td - 45 * q.int) / q.att, fmt: (v) => v.toFixed(1), hi: true, show: (q) => ((q.yds + 20 * q.td - 45 * q.int) / q.att).toFixed(1), big: true },
+    { k: "epa", lab: "EPA per throw", f: (q) => q.epa, fmt: (v) => sign(v, 2), hi: true, show: (q) => sign(q.epa, 2), big: true },
+    { k: "cpoe", lab: "Completion over expected", f: (q) => q.cpoe, fmt: (v) => sign(v, 1) + "%", hi: true, show: (q) => sign(q.cpoe, 1) + "%", big: true },
+    { k: "drops", lab: "Drops by receivers", f: (q) => (q.charted ? q.drops / q.charted : 0), fmt: (v) => (v * 100).toFixed(1) + "% of charted throws", hi: null, show: (q) => q.drops },
+  ];
+  function statRank(st, z) {
+    if (st.hi == null) return null;
+    const pool = rows.filter((x) => x.zones[z].att >= 10);
+    if (!pool.includes(cur)) return null;
+    const v = (x) => st.f(x.zones[z]);
+    const me = v(cur);
+    const k = 1 + pool.filter((x) => (st.hi ? v(x) > me : v(x) < me)).length;
+    const tie = pool.filter((x) => x !== cur && v(x) === me).length ? "T-" : "";
+    return `${tie}${ordinal(k)} of ${pool.length}`;
+  }
+  function zoneCard(animate) {
+    const z = zoneSel, q = cur.zones[z], L = lg[z];
+    const box = $("#zone-card");
+    if (!q.att) { box.innerHTML = `<h3>${D.meta.zones[z]}</h3><p class="zc-none">No throws here this season.</p>`; return; }
+    const r = rankOf(cur, z, metric);
+    const mLab = metric === "epa" ? "EPA per throw" : metric === "cpoe" ? "completion over expected" : "share of throws";
+    const cells = ZSTATS.map((st) => {
+      const rk = q.att >= 10 ? statRank(st, z) : null;
+      return `<div class="zc-cell${st.big ? " big" : ""}"><dt>${st.lab}</dt><dd><b>${st.show(q)}</b>` +
+        (st.big ? "" : `<span>${st.fmt(st.f(q))}</span>`) + `<span>league ${st.fmt(st.f(L))}</span>` +
+        (rk ? `<em>${rk}</em>` : "") + `</dd></div>`;
+    }).join("");
+    box.innerHTML = `<div class="zc-head"><h3>${D.meta.zones[z]}</h3><span class="zc-rank">${r ? `${ordinal(r.k)} of ${r.of} by ${mLab}` : "Under 10 throws, not ranked"}</span></div>` +
+      `<p class="zc-sub">${q.att} throws, ${pct(q.share)} of his attempts. Ranks are among quarterbacks with 10+ throws here.</p>` +
+      `<dl class="zc-grid">${cells}</dl>` +
+      `<p class="zc-fine">AY/A is adjusted yards per attempt: yards plus 20 per touchdown, minus 45 per interception. It stands in for ANY/A because sacks happen before a throw has a zone. Time to throw isn't published play by play, so it can't be split by zone. Drops are from FTN charting through Week ${D.meta.ftn_through}.</p>`;
+    if (animate && !REDUCE) box.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "ease-out" });
+  }
+
   // ---------- zone ranking ----------
   const mini = $("#mini");
   function buildMini() {
-    mini.innerHTML = [6, 7, 8, 3, 4, 5, 0, 1, 2].map((z) => `<button type="button" data-z="${z}" aria-label="${D.meta.zones[z]}" aria-pressed="${z === zoneSel}"></button>`).join("");
+    mini.innerHTML = [6, 7, 8, 3, 4, 5, 0, 1, 2, 9].map((z) => `<button type="button" data-z="${z}" class="${z === BEHIND ? "wide" : ""}" aria-label="${D.meta.zones[z]}" aria-pressed="${z === zoneSel}"></button>`).join("");
     mini.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => pickZone(+b.dataset.z)));
   }
   const rankBox = $("#rank");
@@ -312,7 +369,8 @@
   // ---------- wiring ----------
   function pickZone(z) {
     zoneSel = z;
-    zoneEls.forEach((e, i) => e.g.classList.toggle("sel", i === z));
+    paintZones(false);
+    zoneCard(true);
     rank(true);
   }
   let pts = [];
@@ -322,6 +380,7 @@
     pts = landings(cur);
     $("#qb-shape").classList.remove("grow");
     side();
+    zoneCard(false);
     paintZones(false);
     play(pts);
     rank(true);
@@ -333,10 +392,11 @@
     document.querySelectorAll("[data-metric]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.metric === m)));
     paintZones(true);
     side();
+    zoneCard(false);
     rank(true);
   }
 
-  fetch("/data/zones_2026.json?v=1").then((r) => r.json()).then((d) => {
+  fetch("/data/zones_2026.json?v=3").then((r) => r.json()).then((d) => {
     D = d; rows = d.rows; lg = d.meta.league;
     $("#meta-through").textContent = "Week " + d.meta.through;
     $("#meta-n").textContent = `${rows.length}, with ${d.meta.min_att}+ attempts`;
@@ -355,7 +415,7 @@
     // start the animation when the field scrolls into view
     const go = () => selectQB((start || love || rows[0]).id);
     if ("IntersectionObserver" in window && !REDUCE) {
-      cur = start || love || rows[0]; side(); paintZones(false); rank(false); $("#qb").value = cur.id;
+      cur = start || love || rows[0]; side(); zoneCard(false); paintZones(false); rank(false); $("#qb").value = cur.id;
       zoneEls.forEach((z) => z.g.classList.add("hush"));
       const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); go(); } }, { threshold: 0.35 });
       io.observe($("#field"));

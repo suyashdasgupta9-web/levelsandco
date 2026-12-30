@@ -8,7 +8,7 @@
   <title>Throws by field zone, 2026 | Levels and Concepts</title>
   <meta name="description" content="Where every 2026 NFL quarterback throws, and where he wins: EPA and completion percentage over expected in nine zones of the field, against the league.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=32">
+  <link rel="stylesheet" href="/styles.css?v=34">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -48,7 +48,7 @@
     <section class="wrap titlebar">
       <div>
         <h1>Throws by field zone</h1>
-        <p class="lede">Every pass a quarterback threw this season, landed where it was aimed: short, intermediate or deep, and left, middle or right. Each zone is graded against what the whole league does in that same zone.</p>
+        <p class="lede">Every pass a quarterback threw this season, landed where it was aimed: behind the line, short, intermediate or deep, and left, middle or right. Each zone is graded against what the whole league does in that same zone.</p>
       </div>
       <dl class="meta">
         <div><dt>Season</dt><dd>2026 regular season</dd></div>
@@ -74,7 +74,7 @@
           <svg id="zn-svg" viewBox="0 0 540 600" role="img" aria-label="Field divided into nine zones"></svg>
           <canvas id="zn-canvas" aria-hidden="true"></canvas>
         </div>
-        <figcaption id="zn-cap" class="zn-cap">Line of scrimmage at the bottom. Short is under 10 yards past it, intermediate 10 to 19, deep 20 or more. Select a zone to rank every quarterback in it.</figcaption>
+        <figcaption id="zn-cap" class="zn-cap">Line of scrimmage near the bottom. Behind the line covers screens and other throws caught behind it; short is 0 to 9 yards past it, intermediate 10 to 19, deep 20 or more. Select a zone to see where he ranks and to rank every quarterback in it.</figcaption>
         <div class="zn-legend" aria-hidden="true">
           <span><i class="lg-c"></i>Complete</span><span><i class="lg-i"></i>Incomplete</span><span><i class="lg-t"></i>Touchdown</span><span><i class="lg-x"></i>Interception</span>
         </div>
@@ -83,6 +83,7 @@
         <h2 id="qb-name">Quarterback</h2>
         <p class="zn-team" id="qb-team"></p>
         <dl class="zn-stats" id="qb-stats"></dl>
+        <div class="zn-card" id="zone-card" aria-live="polite"></div>
         <div class="zn-shape" id="qb-shape"></div>
         <div class="comp-ends zn-ends" id="qb-ends"></div>
         <p class="zn-fine" id="zn-fine"></p>
@@ -103,12 +104,12 @@
 
   <footer class="site-foot">
     <div class="wrap">
-      <p>Play-by-play from nflverse. Pass direction and depth are as charted in the play-by-play; completion percentage over expected is nflverse&#39;s model. See <a href="/methodology/">the method</a> for details.</p>
+      <p>Play-by-play from nflverse. Pass direction and depth are as charted in the play-by-play; completion percentage over expected is nflverse&#39;s model. Drops from FTN Data via nflverse (CC BY-SA 4.0). See <a href="/methodology/">the method</a> for details.</p>
       <p>Not affiliated with the NFL or any team.</p>
     </div>
   </footer>
 
-  <script src="/zones/zones.js?v=1"></script>
+  <script src="/zones/zones.js?v=3"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
