@@ -674,3 +674,12 @@ table.cgrid2 .gap { border-left: 8px solid transparent; }
 .zn-zone.flash .zn-cell { animation: zn-flash .5s ease-out; }
 @keyframes zn-flash { 0% { fill-opacity: .75; } 100% { } }
 .zc-head h3 small { font-size: 0.72rem; color: var(--text-3); font-weight: 400; margin-left: 6px; }
+
+.zn-merge { pointer-events: none; }
+.zm-base { fill: #1a1d20; }
+.zm-edge { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: square; }
+.zn-field.combining .zm-edge { stroke: var(--pos); }
+.zm-pill { opacity: 1 !important; }
+.zm-big { font-size: 30px; }
+.zn-zone.merged .zn-big, .zn-zone.merged .zn-sub, .zn-zone.merged .zn-n { opacity: 0; }
+.zn-field.combining .zn-zone.merged .zn-cell { stroke: transparent; }
