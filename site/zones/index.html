@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181b">
+  <title>Throws by field zone, 2026 | Levels and Concepts</title>
+  <meta name="description" content="Where every 2026 NFL quarterback throws, and where he wins: EPA and completion percentage over expected in nine zones of the field, against the league.">
+  <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 28 V11 Q5.5 6 10.5 6 H27" fill="none" stroke="#eceae4" stroke-width="4" stroke-linecap="round"/><path d="M14 28 V20.5 Q14 16 18.5 16 H27" fill="none" stroke="#3b93e6" stroke-width="4" stroke-linecap="round"/><path d="M22.5 28 V26" fill="none" stroke="#4a4f57" stroke-width="4" stroke-linecap="round"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <div class="nav-group cur">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Quarterbacks<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/quarterbacks/">Passer value added</a>
+            <a href="/zones/" aria-current="page">Throws by field zone</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Receivers<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/receivers/">Receiving value added</a>
+            <a href="/routes/">Route efficiency</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Teams<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/super-bowl/">Super Bowl profile</a>
+          </div>
+        </div>
+        <a class="nav-link" href="/methodology/">Methodology</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap titlebar">
+      <div>
+        <h1>Throws by field zone</h1>
+        <p class="lede">Every pass a quarterback threw this season, landed where it was aimed: short, intermediate or deep, and left, middle or right. Each zone is graded against what the whole league does in that same zone.</p>
+      </div>
+      <dl class="meta">
+        <div><dt>Season</dt><dd>2026 regular season</dd></div>
+        <div><dt>Through</dt><dd id="meta-through">Week 16</dd></div>
+        <div><dt>Quarterbacks</dt><dd id="meta-n">200+ attempts</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap toolbar" aria-label="Field controls">
+      <label class="zn-pick"><span class="sr">Quarterback</span><select id="qb"></select></label>
+      <div class="toggle" role="group" aria-label="Grade zones by">
+        <button type="button" data-metric="epa" aria-pressed="true">EPA per throw</button>
+        <button type="button" data-metric="cpoe" aria-pressed="false">Completion over expected</button>
+        <button type="button" data-metric="share" aria-pressed="false">Where he throws</button>
+      </div>
+      <button type="button" class="zn-btn" id="replay">Replay throws</button>
+      <label class="zn-check"><input type="checkbox" id="show-throws" checked> Show every throw</label>
+    </section>
+
+    <section class="wrap zn-main">
+      <figure class="zn-field-wrap" aria-labelledby="zn-cap">
+        <div class="zn-field" id="field">
+          <svg id="zn-svg" viewBox="0 0 540 600" role="img" aria-label="Field divided into nine zones"></svg>
+          <canvas id="zn-canvas" aria-hidden="true"></canvas>
+        </div>
+        <figcaption id="zn-cap" class="zn-cap">Line of scrimmage at the bottom. Short is under 10 yards past it, intermediate 10 to 19, deep 20 or more. Select a zone to rank every quarterback in it.</figcaption>
+        <div class="zn-legend" aria-hidden="true">
+          <span><i class="lg-c"></i>Complete</span><span><i class="lg-i"></i>Incomplete</span><span><i class="lg-t"></i>Touchdown</span><span><i class="lg-x"></i>Interception</span>
+        </div>
+      </figure>
+      <aside class="zn-side">
+        <h2 id="qb-name">Quarterback</h2>
+        <p class="zn-team" id="qb-team"></p>
+        <dl class="zn-stats" id="qb-stats"></dl>
+        <div class="zn-shape" id="qb-shape"></div>
+        <div class="comp-ends zn-ends" id="qb-ends"></div>
+        <p class="zn-fine" id="zn-fine"></p>
+      </aside>
+    </section>
+
+    <section class="wrap zn-rank-sec" aria-labelledby="rank-title">
+      <div class="zn-rank-head">
+        <h2 id="rank-title">Who owns the <span id="rank-zone">intermediate middle</span></h2>
+        <div class="zn-mini" id="mini" role="group" aria-label="Pick a zone"></div>
+      </div>
+      <p class="zn-rank-note" id="rank-note"></p>
+      <div class="zn-rank" id="rank" role="list"></div>
+    </section>
+  </main>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Play-by-play from nflverse. Pass direction and depth are as charted in the play-by-play; completion percentage over expected is nflverse&#39;s model. See <a href="/methodology/">the method</a> for details.</p>
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+
+  <script src="/zones/zones.js?v=1"></script>
+  <script src="/nav.js?v=1" defer></script>
+</body>
+</html>
