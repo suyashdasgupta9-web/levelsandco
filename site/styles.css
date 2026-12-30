@@ -1023,3 +1023,9 @@ table.na-board { border-collapse: separate; border-spacing: 0; width: 100%; min-
   .site-head .nav-group .nav-menu { right: auto; left: 0; }
   .site-head .nav-group:nth-child(n+4) .nav-menu { left: auto; right: 0; }
 }
+/* Dynasty aging */
+.ag-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-bottom: 36px; }
+.ag-charts svg { width: 100%; height: auto; display: block; }
+.ag-line { fill: none; stroke-width: 2; }
+.ag-band { display: inline-block; min-width: 1.6rem; text-align: center; border: 1.5px solid; border-radius: 10px; padding: 0 6px; }
+@media (max-width: 860px) { .ag-charts { grid-template-columns: 1fr; } }
