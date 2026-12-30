@@ -23,7 +23,7 @@
     return broken ? { ...b, stops: b.stops.concat(EXTRA.stops), labels: b.labels.concat(EXTRA.labels), out: b.out.concat(EXTRA.out) } : b;
   };
 
-  let rows = [];
+  let rows = [], season = 2026;
   let view = "db";
   let sortKey = "pva";
   let sortDir = -1;
@@ -449,7 +449,7 @@
     const d = dec();
     const rk = rankMap("pva", w).get(r.name);
     const rawRk = rankMap("raw_all", w).get(r.name);
-    $("#qb-team").textContent = r.team;
+    $("#qb-team").textContent = `${r.team}, ${season}`;
     $("#qb-title").textContent = r.name;
     $("#qb-summary").innerHTML =
       `<div><b>${sign(value(r, "pva"), d)}</b><span>PVA ${view === "db" ? "per dropback" : "season total"}</span></div>` +
@@ -516,8 +516,8 @@
     const inp = r.inp || {};
     const pct = (x) => (x == null ? "\u2013" : (x * 100).toFixed(1) + "%");
     $("#qb-line").innerHTML = `<table class="line-inputs"><tbody>
-      <tr><td>Estimated pressure rate<small>From his hit and sack rate, since 2026 pressure isn't public yet</small></td><td>${pct(inp.prs_hat)}</td></tr>
-      <tr><td>Average time to throw<small>Next Gen Stats</small></td><td>${inp.ttt != null ? inp.ttt.toFixed(2) + "s" : "\u2013"}</td></tr>
+      ${inp.prs != null ? `<tr><td>Pressure rate<small>nflverse per-play pressure flag</small></td><td>${pct(inp.prs)}</td></tr>` : `<tr><td>Estimated pressure rate<small>From hits that weren't sacks, since 2026 pressure isn't public yet</small></td><td>${pct(inp.prs_hat)}</td></tr>`}
+      <tr><td>Average time to throw<small>${inp.prs != null ? "nflverse participation data" : "Next Gen Stats"}</small></td><td>${inp.ttt != null ? inp.ttt.toFixed(2) + "s" : "\u2013"}</td></tr>
       <tr><td>Expected pressure rate<small>What a quarterback holding it that long usually faces</small></td><td>${pct(inp.prs_exp)}</td></tr>
       <tr><td>Pressure over expected<small>Positive means his line let more through than normal</small></td><td>${inp.poe != null ? sign(inp.poe * 100, 1) + " pts" : "\u2013"}</td></tr>
       <tr><td>Team pass block win rate<small>ESPN Analytics, with its z-score against the league</small></td><td>${inp.pbwr != null ? inp.pbwr.toFixed(0) + "% (z " + sign(inp.pbwr_z, 2) + ")" : "\u2013"}</td></tr>
@@ -553,11 +553,17 @@
     dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
     dlg.addEventListener("close", () => { if (dlg === qbDrawer) openQBName = null; else openCompKey = null; });
   });
-  document.querySelectorAll(".toggle button").forEach((b) =>
+  document.querySelectorAll("#view button").forEach((b) =>
     b.addEventListener("click", () => {
       view = b.dataset.view;
-      document.querySelectorAll(".toggle button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      document.querySelectorAll("#view button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       render();
+    })
+  );
+  document.querySelectorAll("#season button").forEach((b) =>
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#season button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      load(+b.dataset.v);
     })
   );
   const tuneBtn = $("#tune-btn");
@@ -571,17 +577,24 @@
 
   buildSliders();
   buildHead();
-  fetch("/data/pva_2026.json?v=4")
-    .then((r) => r.json())
-    .then((j) => {
-      rows = j.rows;
-      const upd = new Date(j.meta.updated + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-      $("#meta-through").textContent = j.meta.through;
-      $("#meta-updated").textContent = upd;
-      $("#stamp").textContent = j.meta.note;
-      render();
-    })
-    .catch(() => {
-      $("#board tbody").innerHTML = `<tr><td colspan="14" class="left">The rankings file didn't load. Refresh the page to try again.</td></tr>`;
-    });
+  function load(y) {
+    season = y;
+    fetch(`/data/pva_${y}.json?v=6`)
+      .then((r) => r.json())
+      .then((j) => {
+        rows = j.rows;
+        if (qbDrawer.open) qbDrawer.close();
+        if (compDrawer.open) compDrawer.close();
+        const upd = new Date(j.meta.updated + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+        $("#meta-season").textContent = `${y} regular season`;
+        $("#meta-through").textContent = j.meta.through;
+        $("#meta-updated").textContent = upd;
+        $("#stamp").textContent = j.meta.note;
+        render();
+      })
+      .catch(() => {
+        $("#board tbody").innerHTML = `<tr><td colspan="14" class="left">The rankings file didn't load. Refresh the page to try again.</td></tr>`;
+      });
+  }
+  load(2026);
 })();

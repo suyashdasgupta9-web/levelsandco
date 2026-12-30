@@ -155,7 +155,7 @@ window.PVA_COMPONENTS = [
       "It uses where each set of downs began, instead of the exact down and distance on each play. Down, distance and score depend on how well the quarterback played earlier in the drive, and using them would quietly penalize a quarterback for his own success."
     ],
     detail: [
-      ["Model", "Gradient-boosted regression (depth 3, 150 trees, at least 200 plays per leaf), fit on all 2026 regular-season dropbacks."],
+      ["Model", "Gradient-boosted regression (depth 3, 150 trees, at least 200 plays per leaf), fit separately on each season's regular-season dropbacks."],
       ["Scrambles", "The baseline for scramble plays sits in the Scrambles column, so this column covers passes and sacks."],
       ["Inputs", "Yard line at the start of the series (first down of that set of downs) and seconds left in the game."],
       ["Target", "Each play's EPA after the yards-after-catch, drop, dropped-interception and fumble steps."],
@@ -194,12 +194,13 @@ window.PVA_COMPONENTS = [
     ],
     detail: [
       ["Expected pressure", "From 2016 to 2025 quarterback seasons with nflverse's per-play pressure flag: expected pressure rate = −0.042 + 0.121 × time to throw (seconds)."],
-      ["2026 pressure", "This season's per-play pressure file isn't published yet, so pressure is estimated: pressure rate = −0.043 + 0.91 × hit-or-sack rate + 0.073 × time to throw. That fit explains 46% of real pressure across 364 past quarterback seasons. Time to throw comes from Next Gen Stats via nflverse."],
-      ["Pressure over expected", "Estimated pressure rate − expected pressure rate."],
-      ["Pass block win rate", "ESPN Analytics team pass block win rate, converted to a z-score within the season."],
-      ["Fit", "Weighted by dropbacks, on 2019 to 2025 seasons with both measures: EPA per dropback = a − 0.550 × pressure over expected + 0.0208 × PBWR z. That's about −0.0055 EPA per dropback for each extra point of pressure."],
-      ["Formula", "Line credit per dropback = 0.550 × pressure over expected − 0.0208 × PBWR z. Season credit = that × dropbacks."],
-      ["Limit", "The 2026 estimate includes sacks, so a quarterback who holds the ball into sacks can get some credit he partly earned. It will switch to real pressure once the 2026 file is published."]
+      ["Pressure, 2023 to 2025", "The real per-play pressure flag from nflverse participation data, with time to throw from the same file."],
+      ["2026 pressure", "This season's per-play pressure file isn't published yet, so pressure is estimated from hits that weren't sacks: pressure rate = −0.056 + 1.06 × non-sack hit rate + 0.094 × time to throw. That fit explains 39% of real pressure across 364 past quarterback seasons. Sacks are left out on purpose: avoiding sacks is mostly the quarterback's skill, so a quarterback who escapes or gets rid of the ball shouldn't make his line look better. Time to throw comes from Next Gen Stats via nflverse."],
+      ["Pressure over expected", "Pressure rate (estimated for 2026) − expected pressure rate."],
+      ["Pass block win rate", "ESPN Analytics team pass block win rate, converted to a z-score within the season. It counts at half its fitted weight, because at the team level it only partly agrees with real pressure, and ESPN changed its formula in 2026."],
+      ["Fit", "Weighted by dropbacks, on 2016 to 2025 seasons: EPA per dropback = a − 0.655 × pressure over expected + 0.0208 × PBWR z. That's about −0.0066 EPA per dropback for each extra point of pressure. For 2023 to 2025 the fit is redone without the season being graded, so a season is never scored by a model that saw it: pressure −0.550 (2023), −0.655 (2024), −0.623 (2025)."],
+      ["Formula", "Line credit per dropback = 0.655 × pressure over expected − 0.0104 × PBWR z (half of the fitted 0.0208). Season credit = that × dropbacks."],
+      ["Limit", "The 2026 estimate leans on hits, which only explain part of real pressure, so 2026 line credit is less certain than 2023 to 2025. It will switch to real pressure once the 2026 file is published."]
     ]
   }
 ];
