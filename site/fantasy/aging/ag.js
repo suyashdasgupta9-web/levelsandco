@@ -55,5 +55,5 @@
     history.replaceState(null, "", p.toString() ? "?" + p : location.pathname);
   }
   ["pos", "perf", "vol"].forEach((id) => $("#" + id).querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { S[id] = b.dataset.v; syncToggles(); render(); })));
-  fetch("/data/bands_2026.json?v=1").then((r) => r.json()).then((d) => { D = d; syncToggles(); render(); });
+  fetch("/data/bands_2026.json?v=2").then((r) => r.json()).then((d) => { D = d; syncToggles(); render(); });
 })();

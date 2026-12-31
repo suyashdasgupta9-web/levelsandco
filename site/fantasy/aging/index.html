@@ -86,7 +86,7 @@
       <div>
         <h2>How the bands are built</h2>
         <p>Production band is a player's per-game PPR rank at his position over his last two seasons. Workload is heavier or lighter than others in that band, by targets and carries per game (attempts and carries for quarterbacks) adjusted for era. Starter means top 24 per game for backs and receivers and top 12 for tight ends and quarterbacks, with six or more games. Players who get hurt, lose the job or retire count as not starters, so nothing is hidden by who drops out.</p>
-        <p>Projections are expected PPR points per team game, missed games counting as zero: the average of the band model and an age and talent model. Tested on 2008 to 2023, that average beat either alone over three seasons at every position, by 1% to 2%.</p>
+        <p>Projections are PPR points per game when he plays: the average of the band model and an age and talent model. The chance he stops being a starter, through injury, losing the job or leaving the league, is in the starter years instead. Tested on 2008 to 2025, next season's projection missed by 10% to 12% less than assuming a player repeats his season, and on average landed within half a point of what happened.</p>
       </div>
     </section>
 
@@ -114,7 +114,7 @@
     <section class="wrap">
       <div class="pc-board-head">
         <h2>Every current player</h2>
-        <p class="hint">Band from 2025 and 2026. Starter years is out of the next five; "under 50%" is the first season his band's odds of being a starter fall below half. Projections are PPR points per team game. Select a player to show his band above.</p>
+        <p class="hint">Band from 2025 and 2026. Starter years is out of the next five; "under 50%" is the first season his band's odds of being a starter fall below half. Projections are PPR points per game when he plays. Select a player to show his band above.</p>
       </div>
       <div class="na-scroll"><table class="na-board fx-board" id="board"></table></div>
     </section>
@@ -130,7 +130,7 @@
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/fantasy/aging/ag.js?v=3"></script>
+  <script src="/fantasy/aging/ag.js?v=4"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
