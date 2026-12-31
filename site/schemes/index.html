@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181b">
+  <title>Offensive scheme families | Levels and Concepts</title>
+  <meta name="description" content="Every NFL offense since 2022 mapped by what it does before and at the snap: motion, play action, under center, RPOs, screens, tempo and more, grouped into scheme families, with how each playcaller's style travels when he changes teams.">
+  <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=65">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 28 V11 Q5.5 6 10.5 6 H27" fill="none" stroke="#eceae4" stroke-width="4" stroke-linecap="round"/><path d="M14 28 V20.5 Q14 16 18.5 16 H27" fill="none" stroke="#3b93e6" stroke-width="4" stroke-linecap="round"/><path d="M22.5 28 V26" fill="none" stroke="#4a4f57" stroke-width="4" stroke-linecap="round"/></svg>
+        Levels and Concepts
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Quarterbacks<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/quarterbacks/">Passer value added</a>
+            <a href="/zones/">Throws by field zone</a>
+            <a href="/reads/">Progression reads</a>
+            <a href="/offscript/">Off-script value</a>
+            <a href="/blitz/">Against the blitz</a>
+            <a href="/allpro/">All-Pro help</a>
+            <a href="/playoffs/">Playoffs</a>
+            <a href="/which-qb/">Which QB are you?</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Receivers<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/receivers/">Receiving value added</a>
+            <a href="/routes/">Route efficiency</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Running backs<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/backs/">Backfield value added</a>
+          </div>
+        </div>
+        <div class="nav-group cur">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Teams<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/super-bowl/">Super Bowl profile</a>
+            <a href="/defense-zones/">Pass defense by field zone</a>
+            <a href="/playcallers/">Playcallers</a>
+            <a href="/schemes/" aria-current="page">Scheme families</a>
+            <a href="/net-anya/">Net ANY/A</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">Fantasy<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu">
+            <a href="/fantasy/">Expected fantasy points</a>
+            <a href="/fantasy/aging/">Dynasty aging</a>
+          </div>
+        </div>
+        <a class="nav-link" href="/methodology/">Methodology</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap titlebar">
+      <div>
+        <h1>Scheme families</h1>
+        <p class="lede">Every offense since 2022, mapped by what it does before and at the snap: where the quarterback lines up, how often it motions, fakes the handoff, runs an RPO, throws a screen or skips the huddle. Offenses that look alike sit together, and the style mostly travels with the playcaller.</p>
+      </div>
+      <dl class="meta">
+        <div><dt>Offenses</dt><dd id="m-n"></dd></div>
+        <div><dt>Seasons</dt><dd>2022&ndash;2026</dd></div>
+        <div><dt>Through</dt><dd>Week 16, 2026</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap na-why">
+      <div>
+        <h2>How it works</h2>
+        <p>For each team-season we measure 14 habits in neutral game situations (win probability between 15% and 85%, outside the last two minutes of each half), from FTN charting and play-by-play. Each habit is compared with the league that season, so a league-wide rise in motion doesn't move everyone. Offenses are grouped into six families by how similar their habits are. The families are loose: offenses run along a spectrum more than they fall into boxes, so the map and each team's closest matches matter more than the label.</p>
+      </div>
+      <div>
+        <h2>The style follows the playcaller</h2>
+        <p id="follow"></p>
+      </div>
+    </section>
+
+    <section class="wrap na-controls">
+      <div class="toggle" id="seasons" role="group" aria-label="Season"></div>
+    </section>
+
+    <section class="wrap sc-top">
+      <figure class="sc-map">
+        <figcaption><h2>The map</h2><p class="hint">Right is more under center, play action and heavy backfields; left is more shotgun, RPO and tempo. Up is more pistol, outside runs and motion. Other seasons are faint. Select a team.</p></figcaption>
+        <div class="sc-legend" id="legend"></div>
+        <svg id="map" viewBox="0 0 640 520" role="img" aria-label="Offenses placed by scheme, colored by family"></svg>
+      </figure>
+      <div class="sc-detail" id="detail" aria-live="polite"></div>
+    </section>
+
+    <section class="wrap ah-sec">
+      <div class="ah-sech"><h2>The families</h2><p class="ah-secl">Average EPA per play is for every play, all seasons in the family. It describes the group, not what the style causes: the best quarterbacks are spread across families.</p></div>
+      <div class="sc-fams" id="fams"></div>
+    </section>
+
+    <section class="wrap ah-sec">
+      <div class="ah-sech"><h2>When the playcaller moves</h2><p class="ah-secl">Each row is a playcaller in his first season with a new team. Similarity runs from 0 to 100, against every pair of offenses since 2022: 90 means closer than 90% of pairs.</p></div>
+      <div class="na-scroll"><table class="na-board fx-board sc-moves" id="moves"></table></div>
+    </section>
+
+    <section class="wrap">
+      <div class="pc-board-head">
+        <h2 id="board-h">Every offense</h2>
+        <p class="hint">Rates in neutral situations, colored against that season's league. Click a column to sort and a team for its breakdown.</p>
+      </div>
+      <div class="na-scroll"><table class="na-board fx-board" id="board"></table></div>
+    </section>
+  </main>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Charting from FTN Data via nflverse (CC BY-SA 4.0), play-by-play from nflverse, regular season. Playcallers from our playcaller table. See <a href="/methodology/">the method</a> for details.</p>
+      <p>Not affiliated with the NFL or any team.</p>
+    </div>
+  </footer>
+
+  <script src="/qbstyle/common.js?v=1"></script>
+  <script src="/schemes/sc.js?v=2"></script>
+  <script src="/nav.js?v=1" defer></script>
+</body>
+</html>
