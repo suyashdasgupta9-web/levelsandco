@@ -1179,3 +1179,13 @@ table.ah-mates { width: 100%; border-collapse: collapse; font-size: 0.85rem; fon
 .ah-ci { stroke: #e46f3a; stroke-opacity: 0.5; stroke-width: 3; stroke-linecap: round; }
 .ah-posfig figcaption { margin-top: 8px; max-width: 80ch; }
 .ah-moreq { margin-top: 12px; }
+/* Playoffs */
+.po-fig { margin: 0 0 30px; max-width: 900px; }
+.po-fig svg { width: 100%; height: auto; display: block; overflow: visible; }
+.po-diag { stroke: var(--text-3); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.po-zone { font-size: 12px; fill: var(--text-3); }
+.po-lab { font-size: 11px; fill: var(--text-2); pointer-events: none; }
+.po-dot { cursor: pointer; }
+.po-dot:hover circle, .po-dot.on circle, .po-dot:focus circle { stroke: var(--text); stroke-width: 2; }
+.po-dot:focus { outline: none; }
+#board tr.sel td { background: rgba(59, 147, 230, 0.1); }
