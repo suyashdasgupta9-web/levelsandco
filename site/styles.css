@@ -1154,3 +1154,9 @@ table.ah-mates { width: 100%; border-collapse: collapse; font-size: 0.85rem; fon
   .ah-row > svg { grid-column: 1 / -1; grid-row: 2; }
   .ah-axis > svg { grid-row: 2; }
 }
+.ah-nmbox { border-left: 3px solid #b48ae6; padding: 10px 16px; margin: 0 0 22px; font-size: 0.86rem; color: var(--text-2); }
+.ah-nmbox p { margin: 0 0 8px; max-width: 80ch; line-height: 1.5; }
+.ah-nmbox ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 6px 18px; }
+.ah-nmbox li { font-size: 0.82rem; }
+.ah-nmbox li small { display: block; color: var(--text-3); font-size: 0.72rem; }
+.ah-nmt { font-size: 0.66rem; font-weight: 400; color: #b48ae6; border: 1px solid #b48ae6; border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }

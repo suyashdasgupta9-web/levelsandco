@@ -8,7 +8,7 @@
   <title>All-Pro help | Levels and Concepts</title>
   <meta name="description" content="Every 2026 starting quarterback's career record and efficiency with his full group of All-Pro teammates on the field, and with at least one of them missing.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=57">
+  <link rel="stylesheet" href="/styles.css?v=58">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -90,16 +90,20 @@
     </section>
 
     <section class="wrap na-controls fx-controls">
+      <div class="fx-ctl"><span class="fx-lab">Who counts</span><div class="toggle" id="nmode" role="group" aria-label="Who counts">
+        <button type="button" data-v="false">All-Pros</button><button type="button" data-v="true">Add near misses</button></div></div>
       <div class="fx-ctl"><span class="fx-lab">Measure</span><div class="toggle" id="metric" role="group" aria-label="Measure">
         <button type="button" data-v="epa">EPA per dropback</button><button type="button" data-v="win">Win %</button></div></div>
       <div class="fx-ctl"><span class="fx-lab">Sort</span><div class="toggle" id="sort" role="group" aria-label="Sort">
         <button type="button" data-v="drop">Biggest drop</button><button type="button" data-v="full">Best with everyone</button><button type="button" data-v="miss">Best with one missing</button></div></div>
     </section>
 
+    <section class="wrap"><div id="nm-box" class="ah-nmbox" hidden></div></section>
+
     <section class="wrap">
       <figure class="ah-fig">
         <figcaption><h2>With everyone, and with one missing</h2><p class="hint" id="fig-hint"></p></figcaption>
-        <div class="ah-key"><span><i class="ah-dot ah-full"></i>Full All-Pro group</span><span><i class="ah-dot ah-miss"></i>At least one missing</span></div>
+        <div class="ah-key"><span><i class="ah-dot ah-full"></i>Full group</span><span><i class="ah-dot ah-miss"></i>At least one missing</span></div>
         <div id="dumb" class="ah-dumb" role="list"></div>
       </figure>
     </section>
@@ -107,7 +111,7 @@
     <section class="wrap ah-sec">
       <div class="ah-sech">
         <h2>Never without one</h2>
-        <p class="ah-secl">Four 2026 starters have never started a game without at least one All-Pro teammate on the field. Mahomes has done it 140 times. For contrast, Josh Allen has made 74 starts with none, and Lamar Jackson 30.</p>
+        <p class="ah-secl" id="never-l"></p>
       </div>
       <div class="ah-key"><span><i class="ah-sw ah-full"></i>Full group</span><span><i class="ah-sw ah-miss"></i>Some missing, at least one playing</span><span><i class="ah-sw ah-none"></i>No All-Pro on the field</span><span><i class="ah-sw ah-hol"></i>Hollow is a loss</span></div>
       <div id="never" class="ah-never"></div>
@@ -146,7 +150,7 @@
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/allpro/ah.js?v=2"></script>
+  <script src="/allpro/ah.js?v=3"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>

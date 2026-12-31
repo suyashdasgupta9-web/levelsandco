@@ -2,7 +2,7 @@
   "use strict";
   const { el, $, tip, untip, heat, POS, NEG } = window.QS;
   const U = new URLSearchParams(location.search);
-  const S = { metric: "epa", sort: "drop", cur: U.get("qb"), bs: "starts", bd: -1 };
+  const S = { nm: U.get("nm") === "1", metric: "epa", sort: "drop", cur: U.get("qb"), bs: "starts", bd: -1 };
   const FULL = "#3b93e6", MISS = "#e46f3a", NONE = "#70757d";
   let D;
   const rec = (r) => `${r.w}\u2013${r.l}${r.t ? "\u2013" + r.t : ""}`;
@@ -14,7 +14,14 @@
   const qual = (q) => q.full.n >= 8 && q.miss.n >= 8;
   const last = (n) => n.split(" ").slice(-1)[0];
 
-  function setURL() { const p = new URLSearchParams(); if (S.cur) p.set("qb", S.cur); history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); }
+  const T = () => (S.nm ? "All-Pro or near miss" : "All-Pro");
+  function setMode() {
+    D.qbs = S.nm ? D.base.map((q) => ({ ...q, ...q.x, games: q.games.map((g) => [...g.slice(0, 7), g[9], g[10]]) })) : D.base.map((q) => ({ ...q, games: q.games.map((g) => g.slice(0, 9)) }));
+    const nb = $("#nm-box"); nb.hidden = !S.nm;
+    nb.innerHTML = `<p><b>Near misses counted.</b> Players who never made AP All-Pro but played at that level, picked by hand from our receiver, back and tight end values and from snub articles on linemen. Each counts in the two seasons after his near-miss year, the same rule as an All-Pro.</p><ul>${D.nm.map((n) => `<li><b>${n.name}</b> ${n.pos}<small>counts ${n.years.join(", ")}; ${n.why}</small></li>`).join("")}</ul>`;
+  }
+  function render() { setMode(); dumb(); never(); spot(); detail(); short(); board(); }
+  function setURL() { const p = new URLSearchParams(); if (S.cur) p.set("qb", S.cur); if (S.nm) p.set("nm", "1"); history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); }
 
   function dumb() {
     const box = $("#dumb"); box.innerHTML = "";
@@ -60,13 +67,16 @@
     const con = ["Josh Allen", "Lamar Jackson"].map((n) => D.qbs.find((q) => q.name === n)).filter(Boolean);
     const line = (q, contrast) => {
       const z = q.games.filter(zero), r = document.createElement("div"); r.className = "ah-nrow" + (contrast ? " con" : "");
-      r.innerHTML = `<button type="button" class="ah-name">${q.name}<span>${q.team}</span></button><p class="ah-nst"><b>${q.starts}</b> starts, ${rec(q.all)}<br>${z.length ? `<b>${z.length}</b> with no All-Pro on the field, ${rec(sumG(z))}` : "None without an All-Pro"}</p><span class="ah-nsq"></span>`;
+      r.innerHTML = `<button type="button" class="ah-name">${q.name}<span>${q.team}</span></button><p class="ah-nst"><b>${q.starts}</b> starts, ${rec(q.all)}<br>${z.length ? `<b>${z.length}</b> with no ${T()} on the field, ${rec(sumG(z))}` : `None without an ${T()}`}</p><span class="ah-nsq"></span>`;
       const sq = r.querySelector(".ah-nsq");
       q.games.forEach((g) => { const col = zero(g) ? NONE : g[8].length ? MISS : FULL; const c = document.createElement("i"); c.className = "ah-n"; c.style.borderColor = col; if (g[4] === 1) c.style.background = col; sq.appendChild(c);
-        c.addEventListener("mousemove", (e) => tip(e, `<b>${q.name}</b>, ${g[0]} week ${g[1]} vs ${g[3]}<br>${g[4] === 1 ? "Win" : g[4] === 0 ? "Loss" : "Tie"}, ${f3(g[5])} EPA per dropback<br>${zero(g) ? "No All-Pro on the field" : g[8].length ? "Missing: " + g[8].join(", ") : "Full group"}`)); c.addEventListener("mouseleave", untip); });
+        c.addEventListener("mousemove", (e) => tip(e, `<b>${q.name}</b>, ${g[0]} week ${g[1]} vs ${g[3]}<br>${g[4] === 1 ? "Win" : g[4] === 0 ? "Loss" : "Tie"}, ${f3(g[5])} EPA per dropback<br>${zero(g) ? `No ${T()} on the field` : g[8].length ? "Missing: " + g[8].join(", ") : "Full group"}`)); c.addEventListener("mouseleave", untip); });
       r.querySelector("button").addEventListener("click", () => pick(q.id));
       return r;
     };
+    const zc = (q) => (q ? q.games.filter(zero).length : 0), mh = D.qbs.find((q) => q.name === "Patrick Mahomes");
+    const nw = ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight"];
+    $("#never-l").textContent = `${nw[nev.length] || nev.length} 2026 starter${nev.length === 1 ? " has" : "s have"} never started a game without at least one ${T()} teammate on the field${mh && nev.includes(mh) ? `. Mahomes has done it ${mh.starts} times` : ""}. For contrast, Josh Allen has made ${zc(con[0])} starts with none, and Lamar Jackson ${zc(con[1])}.`;
     nev.forEach((q) => box.appendChild(line(q)));
     const h = document.createElement("p"); h.className = "ah-nsep"; h.textContent = "For contrast"; box.appendChild(h);
     con.forEach((q) => box.appendChild(line(q, true)));
@@ -80,10 +90,10 @@
     const maxOut = Math.max(...q.games.map((g) => g[8].length));
     $("#spot").innerHTML = `
       <div class="ah-sech"><h2>Mahomes, the exception</h2>
-        <p class="ah-secl">Most quarterbacks slip when a star sits. Mahomes has been better. In the 19 starts with one of his All-Pros out he is 17&ndash;2, and his EPA per dropback goes up, from ${f3(q.full.epa)} to ${f3(q.miss.epa)}. ${maxOut <= 1 ? "He has never had more than one of them out at a time, so there has always been an All-Pro beside him." : ""}</p></div>
+        <p class="ah-secl">Most quarterbacks slip when a star sits. Mahomes has been better. In the ${q.miss.n} starts with ${maxOut <= 1 ? "one" : "at least one"} of his ${S.nm ? "All-Pros or near misses" : "All-Pros"} out he is ${rec(q.miss)}, and his EPA per dropback ${q.miss.epa >= q.full.epa ? "goes up" : "slips"}, from ${f3(q.full.epa)} to ${f3(q.miss.epa)}. ${maxOut <= 1 ? `He has never had more than one of them out at a time, so there has always been an ${T()} beside him.` : `He has never been without an ${T()} beside him.`}</p></div>
       <div class="ah-spg">
-        <div class="ah-big"><div style="border-color:${FULL}"><p class="ah-cl">Full All-Pro group</p><p class="ah-bn">${rec(q.full)}</p><p class="ah-cs">${pct(wp(q.full))} wins, ${f3(q.full.epa)} EPA per dropback</p></div>
-          <div style="border-color:${MISS}"><p class="ah-cl">One missing</p><p class="ah-bn">${rec(q.miss)}</p><p class="ah-cs">${pct(wp(q.miss))} wins, ${f3(q.miss.epa)} EPA per dropback</p></div></div>
+        <div class="ah-big"><div style="border-color:${FULL}"><p class="ah-cl">Full group</p><p class="ah-bn">${rec(q.full)}</p><p class="ah-cs">${pct(wp(q.full))} wins, ${f3(q.full.epa)} EPA per dropback</p></div>
+          <div style="border-color:${MISS}"><p class="ah-cl">${maxOut <= 1 ? "One missing" : "At least one missing"}</p><p class="ah-bn">${rec(q.miss)}</p><p class="ah-cs">${pct(wp(q.miss))} wins, ${f3(q.miss.epa)} EPA per dropback</p></div></div>
         <div><h3 class="na-h3">Who was missing</h3>
           ${mates.map((x) => `<div class="ah-out"><p><b>${x.n}</b><small>${x.m && x.m.pos ? x.m.pos + ", " : ""}out ${x.r.n} start${x.r.n === 1 ? "" : "s"} in ${x.yrs.join(" and ")}</small></p><p class="ah-or">${rec(x.r)}<small>${f3(x.r.epa)}</small></p></div>`).join("")}
           <button type="button" class="comp-link ah-more">See his full breakdown</button></div>
@@ -131,12 +141,12 @@
       <div class="ah-dh"><div><h2>${q.name}</h2><p class="hint">${q.team}, starts ${q.seasons}. ${q.starts} regular-season starts, ${rec(q.all)}.</p></div>
         <label class="zn-pick"><span class="sr">Quarterback</span><select id="pick">${D.qbs.slice().sort((a, b) => last(a.name).localeCompare(last(b.name))).map((x) => `<option value="${x.id}"${x.id === q.id ? " selected" : ""}>${x.name} (${x.team})</option>`).join("")}</select></label></div>
       <p class="ah-story">${story(q)}</p>
-      <div class="ah-cards${q.none.n ? "" : " ah-cards2"}">${card("Full All-Pro group", q.full, FULL)}${card("At least one missing", q.miss, MISS)}${q.none.n ? card("No All-Pro group that season", q.none, NONE) : ""}</div>
+      <div class="ah-cards${q.none.n ? "" : " ah-cards2"}">${card("Full group", q.full, FULL)}${card("At least one missing", q.miss, MISS)}${q.none.n ? card(S.nm ? "No All-Pro or near miss that season" : "No All-Pro group that season", q.none, NONE) : ""}</div>
       ${q.grp.n ? `<div class="ah-two">
         <div><h3 class="na-h3">By how many were missing</h3>${q.bym.map((r, i) => `<div class="ah-bm"><span>${bm[i]}</span><span class="ah-bmr">${r.n ? rec(r) : "\u2013"}</span><span class="na-bar ah-bb">${r.n ? bar(r.epa, i ? MISS : FULL) : ""}</span><span class="na-pv">${r.n ? f3(r.epa) : ""}</span></div>`).join("")}</div>
         <div><h3 class="na-h3">Teammate by teammate</h3><p class="hint">Only seasons when he was in the group. Bars are EPA per dropback with him (blue) and without (orange).</p>
           <table class="ah-mates"><thead><tr><th class="left">Teammate</th><th>With him</th><th>Without</th><th class="ah-bh"></th></tr></thead><tbody>
-          ${mates.map((m) => `<tr><td class="left"><b>${m.name}</b><small>${m.pos ? m.pos + ", " : ""}All-Pro ${m.sel.join(", ")}</small></td><td>${rec(m.on)}<small>${f3(m.on.epa)}</small></td><td>${m.off.n ? rec(m.off) : "never out"}<small>${m.off.n ? f3(m.off.epa) : ""}</small></td>
+          ${mates.map((m) => `<tr><td class="left"><b>${m.name}</b>${m.nm ? ' <span class="ah-nmt">near miss</span>' : ""}<small>${m.pos ? m.pos + ", " : ""}${m.nm ? `near miss ${m.sel.join(", ")} (${m.why})` : "All-Pro " + m.sel.join(", ")}</small></td><td>${rec(m.on)}<small>${f3(m.on.epa)}</small></td><td>${m.off.n ? rec(m.off) : "never out"}<small>${m.off.n ? f3(m.off.epa) : ""}</small></td>
             <td class="ah-pair"><span class="na-bar ah-bb">${bar(m.on.epa, FULL)}</span><span class="na-bar ah-bb">${m.off.n ? bar(m.off.epa, MISS) : ""}</span></td></tr>`).join("")}</tbody></table></div></div>` : ""}
       <h3 class="na-h3">Every start</h3><p class="hint">One square per game, a row per season. Filled is a win, hollow a loss. Blue: full group playing; orange: at least one missing; gray: no All-Pro group that season.</p>
       <div class="ah-strip" id="strip"></div>`;
@@ -176,10 +186,11 @@
   }
 
   ["metric", "sort"].forEach((id) => { const b = $("#" + id); b.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(S[id] === x.dataset.v)); x.addEventListener("click", () => { S[id] = x.dataset.v; b.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); dumb(); }); }); });
-  fetch("/data/allpro_help.json?v=2").then((r) => r.json()).then((d) => {
-    D = d; $("#m-n").textContent = d.qbs.length; $("#m-s").textContent = d.qbs.reduce((s, q) => s + q.starts, 0).toLocaleString(); $("#m-t").textContent = d.through;
+  fetch("/data/allpro_help.json?v=3").then((r) => r.json()).then((d) => {
+    D = d; D.base = d.qbs; $("#m-n").textContent = d.qbs.length; $("#m-s").textContent = d.qbs.reduce((s, q) => s + q.starts, 0).toLocaleString(); $("#m-t").textContent = d.through;
     if (S.cur && !d.qbs.find((q) => q.id === S.cur)) S.cur = null;
-    dumb(); never(); spot(); detail(); short(); board();
+    const nmb = $("#nmode"); nmb.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(String(S.nm) === x.dataset.v)); x.addEventListener("click", () => { S.nm = x.dataset.v === "true"; nmb.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); render(); setURL(); }); });
+    render();
     let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(dumb, 150); });
   });
 })();
