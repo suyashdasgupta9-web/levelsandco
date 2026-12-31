@@ -235,7 +235,7 @@
   }
 
   ["metric", "sort"].forEach((id) => { const b = $("#" + id); b.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(S[id] === x.dataset.v)); x.addEventListener("click", () => { const was = S.metric; S[id] = x.dataset.v; b.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); if (id === "metric" && (was === "adj" || S.metric === "adj")) refresh(); else dumb(); }); }); });
-  fetch("/data/allpro_help2.json?v=7").then((r) => r.json()).then((d) => {
+  fetch("/data/allpro_help2.json?v=8").then((r) => r.json()).then((d) => {
     D = d; D.raw = d.qbs;
     const cnt = {}; d.players.forEach((p) => (cnt[p[0]] = (cnt[p[0]] || 0) + 1));
     D.labels = []; D.byLabel = new Map();
