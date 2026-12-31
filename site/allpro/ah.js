@@ -15,13 +15,61 @@
   const last = (n) => n.split(" ").slice(-1)[0];
 
   const T = () => (S.nm ? "All-Pro or near miss" : "All-Pro");
-  function setMode() {
-    D.qbs = S.nm ? D.base.map((q) => ({ ...q, ...q.x, games: q.games.map((g) => [...g.slice(0, 7), g[9], g[10]]) })) : D.base.map((q) => ({ ...q, games: q.games.map((g) => g.slice(0, 9)) }));
-    const nb = $("#nm-box"); nb.hidden = !S.nm;
-    nb.innerHTML = `<p><b>Near misses counted.</b> Players who never made AP All-Pro but played at that level, picked by hand from our receiver, back and tight end values and from snub articles on linemen. Each counts in the two seasons after his near-miss year, the same rule as an All-Pro.</p><ul>${D.nm.map((n) => `<li><b>${n.name}</b> ${n.pos}<small>counts ${n.years.join(", ")}; ${n.why}</small></li>`).join("")}</ul>`;
+  // near-miss selection: preset on/off and custom additions
+  const NMS = { off: new Set((U.get("off") || "").split(",").filter(Boolean).map(Number)), add: (U.get("add") || "").split(",").filter(Boolean).map((x) => { const [p, y] = x.split("."); return { p: +p, years: [+y], why: "your pick", custom: true }; }) };
+  const span = (ys, only) => only || [...new Set(ys.flatMap((y) => [y, y + 1, y + 2]))].filter((y) => y <= 2026).sort();
+  function eligMap() {
+    const E = new Map();
+    const put = (p, seasons, info) => { const e = E.get(p) || { seasons: new Set(), info }; seasons.forEach((y) => e.seasons.add(y)); E.set(p, e); };
+    D.ap.forEach((a) => put(a.p, span(a.years), { nm: false, sel: a.years }));
+    if (S.nm) nmList().forEach((n) => { if (!NMS.off.has(n.p)) put(n.p, span(n.years, n.only), { nm: true, sel: n.years, why: n.why }); });
+    return E;
   }
-  function render() { setMode(); dumb(); never(); detail(); short(); board(); }
-  function setURL() { const p = new URLSearchParams(); if (S.cur) p.set("qb", S.cur); if (S.nm) p.set("nm", "1"); history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); }
+  function applyURLExtras() { NMS.add = NMS.add.filter((c) => { const pre = D.nm.find((n) => n.p === c.p); if (!pre) return true; c.years.forEach((y) => { if (!pre.years.includes(y)) { pre.years = [...pre.years, y].sort(); pre._extra = [...(pre._extra || []), y]; } }); return false; }); const m = new Map(); NMS.add.forEach((c) => { const e = m.get(c.p); e ? e.years.push(...c.years) : m.set(c.p, c); }); NMS.add = [...m.values()]; }
+  const nmList = () => [...D.nm, ...NMS.add.filter((c) => !D.nm.some((n) => n.p === c.p))];
+  const sumG = (gs) => { const w = gs.filter((g) => g[4] === 1).length, l = gs.filter((g) => g[4] === 0).length, t = gs.length - w - l, db = gs.reduce((s, g) => s + g[6], 0); return { w, l, t, n: gs.length, epa: db ? gs.reduce((s, g) => s + g[5] * g[6], 0) / db : null }; };
+  function compute() {
+    const E = eligMap(), nameOf = (p) => D.players[p][0];
+    const grpCache = {};
+    const group = (t, s) => { const k = t + "|" + s; if (!(k in grpCache)) grpCache[k] = (D.tsp[k] || []).filter((p) => { const e = E.get(p); return e && e.seasons.has(s); }); return grpCache[k]; };
+    D.qbs = D.raw.map((q) => {
+      const games = [], mates = new Map();
+      q.games.forEach((g) => {
+        const grp = group(g[2], g[0]), pres = new Set(g[7]), miss = grp.filter((p) => !pres.has(p));
+        games.push([g[0], g[1], g[2], g[3], g[4], g[5], g[6], grp.length, miss.map(nameOf)]);
+        grp.forEach((p) => { const m = mates.get(p) || { on: [], off: [], seasons: new Set() }; (pres.has(p) ? m.on : m.off).push(games[games.length - 1]); m.seasons.add(g[0]); mates.set(p, m); });
+      });
+      const G = games.filter((g) => g[7]);
+      const yrs = games.map((g) => g[0]);
+      return { id: q.id, name: q.name, team: q.team, games, starts: games.length, seasons: `${Math.min(...yrs)}-${Math.max(...yrs)}`,
+        all: sumG(games), grp: sumG(G), full: sumG(G.filter((g) => !g[8].length)), miss: sumG(G.filter((g) => g[8].length)), none: sumG(games.filter((g) => !g[7])),
+        bym: [sumG(G.filter((g) => !g[8].length)), sumG(G.filter((g) => g[8].length === 1)), sumG(G.filter((g) => g[8].length >= 2))],
+        mates: [...mates].map(([p, m]) => { const i = E.get(p).info; return { name: nameOf(p), pos: D.players[p][1], sel: i.sel, nm: i.nm, why: i.why, seasons: [...m.seasons].sort(), on: sumG(m.on), off: sumG(m.off) }; }) };
+    });
+  }
+  function nmBox() {
+    const nb = $("#nm-box"); nb.hidden = !S.nm; if (!S.nm) return;
+    const row = (n) => `<li><label><input type="checkbox" data-p="${n.p}"${NMS.off.has(n.p) ? "" : " checked"}> <b>${D.players[n.p][0]}</b> ${D.players[n.p][1]}</label><small>near miss ${n.years.join(", ")}; counts ${span(n.years, n.only).join(", ")}; ${n.why}</small>${n.custom ? `<button type="button" class="ah-x" data-rm="${n.p}" aria-label="Remove ${D.players[n.p][0]}">Remove</button>` : ""}</li>`;
+    nb.innerHTML = `<p><b>Near misses.</b> Players who never made AP All-Pro but played at that level. Each counts in his near-miss season and the two after it, the same rule as an All-Pro. Untick anyone you don't buy, or add your own.</p>
+      <ul>${nmList().map(row).join("")}</ul>
+      <form class="ah-add" id="nm-add"><label>Player <input list="nm-names" id="nm-name" autocomplete="off" placeholder="Start typing a name"></label>
+        <label>Near-miss season <select id="nm-year">${Array.from({ length: 14 }, (_, i) => 2026 - i).map((y) => `<option${y === 2025 ? " selected" : ""}>${y}</option>`).join("")}</select></label>
+        <button type="submit" class="comp-link">Add player</button><span class="hint" id="nm-msg"></span></form>
+      <datalist id="nm-names">${D.labels.map((l) => `<option value="${l}">`).join("")}</datalist>`;
+    nb.querySelectorAll("input[type=checkbox]").forEach((c) => c.addEventListener("change", () => { const p = +c.dataset.p; c.checked ? NMS.off.delete(p) : NMS.off.add(p); refresh(); }));
+    nb.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { const p = +b.dataset.rm; NMS.add = NMS.add.filter((c) => c.p !== p); NMS.off.delete(p); refresh(true); }));
+    $("#nm-add").addEventListener("submit", (e) => {
+      e.preventDefault(); const v = $("#nm-name").value.trim(), y = +$("#nm-year").value, p = D.byLabel.get(v);
+      if (p == null) { $("#nm-msg").textContent = "Pick a name from the list. Linemen and skill players from 2013 on."; return; }
+      if (D.ap.some((a) => a.p === p)) { $("#nm-msg").textContent = `${D.players[p][0]} is already counted as an All-Pro.`; return; }
+      const ex = nmList().find((n) => n.p === p);
+      if (ex) { if (!ex.years.includes(y)) { ex.years = [...ex.years, y].sort(); if (!ex.custom) ex._extra = [...(ex._extra || []), y]; } } else NMS.add.push({ p, years: [y], why: "your pick", custom: true });
+      NMS.off.delete(p); refresh(true);
+    });
+  }
+  function refresh(box) { compute(); if (box) nmBox(); dumb(); never(); detail(); short(); board(); setURL(); }
+  function render() { compute(); nmBox(); dumb(); never(); detail(); short(); board(); }
+  function setURL() { const p = new URLSearchParams(); if (S.cur) p.set("qb", S.cur); if (S.nm) { p.set("nm", "1"); if (NMS.off.size) p.set("off", [...NMS.off].join(",")); const ad = []; NMS.add.forEach((c) => c.years.forEach((y) => ad.push(c.p + "." + y))); D.nm.forEach((n) => n._extra && n._extra.forEach((y) => ad.push(n.p + "." + y))); if (ad.length) p.set("add", ad.join(",")); } history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); }
 
   function dumb() {
     const box = $("#dumb"); box.innerHTML = "";
@@ -59,7 +107,6 @@
   }
 
   const zero = (g) => !g[7] || g[8].length >= g[7];
-  const sumG = (gs) => { const w = gs.filter((g) => g[4] === 1).length, l = gs.filter((g) => g[4] === 0).length, t = gs.length - w - l, db = gs.reduce((s, g) => s + g[6], 0); return { w, l, t, n: gs.length, epa: db ? gs.reduce((s, g) => s + g[5] * g[6], 0) / db : null }; };
 
   function never() {
     const box = $("#never"); box.innerHTML = "";
@@ -181,11 +228,16 @@
   }
 
   ["metric", "sort"].forEach((id) => { const b = $("#" + id); b.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(S[id] === x.dataset.v)); x.addEventListener("click", () => { S[id] = x.dataset.v; b.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); dumb(); }); }); });
-  fetch("/data/allpro_help.json?v=3").then((r) => r.json()).then((d) => {
-    D = d; D.base = d.qbs; $("#m-n").textContent = d.qbs.length; $("#m-s").textContent = d.qbs.reduce((s, q) => s + q.starts, 0).toLocaleString(); $("#m-t").textContent = d.through;
+  fetch("/data/allpro_help2.json?v=1").then((r) => r.json()).then((d) => {
+    D = d; D.raw = d.qbs;
+    const cnt = {}; d.players.forEach((p) => (cnt[p[0]] = (cnt[p[0]] || 0) + 1));
+    D.labels = []; D.byLabel = new Map();
+    d.players.forEach((p, i) => { if (p[1] === "QB" || !p[1]) return; const l = cnt[p[0]] > 1 ? `${p[0]} (${p[1]}, ${i})` : p[0]; D.labels.push(l); D.byLabel.set(l, i); });
+    D.labels.sort();
+    $("#m-n").textContent = d.qbs.length; $("#m-s").textContent = d.qbs.reduce((s, q) => s + q.games.length, 0).toLocaleString(); $("#m-t").textContent = d.through;
     if (S.cur && !d.qbs.find((q) => q.id === S.cur)) S.cur = null;
     const nmb = $("#nmode"); nmb.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(String(S.nm) === x.dataset.v)); x.addEventListener("click", () => { S.nm = x.dataset.v === "true"; nmb.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); render(); setURL(); }); });
-    render();
+    applyURLExtras(); render();
     let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(dumb, 150); });
   });
 })();

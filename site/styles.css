@@ -1164,3 +1164,11 @@ table.ah-mates { width: 100%; border-collapse: collapse; font-size: 0.85rem; fon
 .ah-rise h3 { margin: 0 0 6px; font-size: 1rem; }
 .ah-rise > p { margin: 0 0 8px; color: var(--text-2); line-height: 1.5; max-width: 80ch; }
 .ah-rl { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); column-gap: 28px; }
+.ah-nmbox li label { cursor: pointer; }
+.ah-nmbox li input { accent-color: #b48ae6; margin: 0 4px 0 0; vertical-align: -1px; }
+.ah-nmbox li small { padding-left: 20px; }
+.ah-x { font: inherit; font-size: 0.7rem; color: var(--text-3); background: none; border: 0; padding: 0 0 0 20px; cursor: pointer; text-decoration: underline; }
+.ah-add { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule-2); }
+.ah-add label { display: flex; flex-direction: column; gap: 3px; font-size: 0.74rem; color: var(--text-3); }
+.ah-add input, .ah-add select { font: inherit; font-size: 0.86rem; color: var(--text); background: var(--bg); border: 1px solid var(--rule-2); border-radius: 4px; padding: 6px 8px; min-width: 15rem; }
+.ah-add select { min-width: 6rem; }
