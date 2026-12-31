@@ -1189,3 +1189,7 @@ table.ah-mates { width: 100%; border-collapse: collapse; font-size: 0.85rem; fon
 .po-dot:hover circle, .po-dot.on circle, .po-dot:focus circle { stroke: var(--text); stroke-width: 2; }
 .po-dot:focus { outline: none; }
 #board tr.sel td { background: rgba(59, 147, 230, 0.1); }
+.po-why { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .po-why { grid-template-columns: 1fr; } }
+.po-fig .toggle { margin: 6px 0 8px; }
+td.po-pva { cursor: help; text-decoration: underline dotted var(--text-3); text-underline-offset: 3px; }

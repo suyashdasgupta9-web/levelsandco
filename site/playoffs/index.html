@@ -8,7 +8,7 @@
   <title>Playoff quarterbacks | Levels and Concepts</title>
   <meta name="description" content="Every quarterback with 100 or more playoff dropbacks since 2000: EPA per dropback, ANY/A, win probability added, record, and how each compares with his own regular season.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=63">
+  <link rel="stylesheet" href="/styles.css?v=64">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -70,7 +70,7 @@
     <section class="wrap titlebar">
       <div>
         <h1>Playoff quarterbacks</h1>
-        <p class="lede">Every quarterback with at least 100 playoff dropbacks since 2000, measured the same way as the regular season and set against his own regular seasons in the same years.</p>
+        <p class="lede">Every quarterback with at least 100 playoff dropbacks since 2000, ranked by playoff value over replacement and set against his own regular seasons in the same years.</p>
       </div>
       <dl class="meta">
         <div><dt>Quarterbacks</dt><dd id="m-n"></dd></div>
@@ -79,10 +79,14 @@
       </dl>
     </section>
 
-    <section class="wrap na-why">
+    <section class="wrap na-why po-why">
       <div>
         <h2>The numbers</h2>
         <p>EPA per dropback is the expected points a quarterback adds each time he drops back to pass, sacks and scrambles included. ANY/A is passing yards plus 20 for each touchdown, minus 45 for each interception and the yards lost to sacks, per dropback. Win probability added (WPA) is how much his dropbacks moved his team's chance of winning, summed over his playoff games, so it rewards the big moments that EPA treats like any other play. CPOE is completion percentage over expected, from 2006 on.</p>
+      </div>
+      <div>
+        <h2>Playoff value over replacement</h2>
+        <p>Our passer value added, run on playoff dropbacks. It starts from EPA and takes out what the quarterback didn't control: a third of the gap between actual and expected yards after the catch, dropped passes and dropped interceptions, fumble luck, the down, distance and field position he was handed, and how good the defense across from him was. It gives back part of the value of pass interference he drew and of plays erased by his own team's penalties. Over replacement adds what a backup would have lost on the same dropbacks: backups, quarterbacks with fewer than four starts that season, run <span id="rep"></span> per dropback below average. The yards-after-catch part starts in 2006 and drop credits in 2022, when the charting data begins.</p>
       </div>
       <div>
         <h2>Against his own regular season</h2>
@@ -92,7 +96,7 @@
 
     <section class="wrap">
       <figure class="po-fig">
-        <figcaption><h2>Who rises in January</h2><p class="hint">Regular-season EPA per dropback across, playoff EPA per dropback up, in the same seasons. Above the line, better in the playoffs. Dot size is playoff dropbacks. Select a dot to find him in the table.</p></figcaption>
+        <figcaption><h2>Who rises in January</h2><div class="toggle" id="metric" role="group" aria-label="Measure"><button type="button" data-v="pva">PVA per dropback</button><button type="button" data-v="epa">EPA per dropback</button></div><p class="hint">Regular season across, playoffs up, in the same seasons. Above the line, better in the playoffs. Dot size is playoff dropbacks. Select a dot to find him in the table.</p></figcaption>
         <svg id="scatter" viewBox="0 0 760 520" role="img" aria-label="Regular season against playoff EPA per dropback, one dot per quarterback"></svg>
       </figure>
     </section>
@@ -121,7 +125,7 @@
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/playoffs/po.js?v=5"></script>
+  <script src="/playoffs/po.js?v=7"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
