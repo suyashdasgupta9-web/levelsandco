@@ -26,7 +26,7 @@
     return E;
   }
   function applyURLExtras() { NMS.add = NMS.add.filter((c) => { const pre = D.nm.find((n) => n.p === c.p); if (!pre) return true; c.years.forEach((y) => { if (!pre.years.includes(y)) { pre.years = [...pre.years, y].sort(); pre._extra = [...(pre._extra || []), y]; } }); return false; }); const m = new Map(); NMS.add.forEach((c) => { const e = m.get(c.p); e ? e.years.push(...c.years) : m.set(c.p, c); }); NMS.add = [...m.values()]; }
-  const nmList = () => [...D.nm, ...NMS.add.filter((c) => !D.nm.some((n) => n.p === c.p))];
+  const nmList = () => [...D.nm.filter((n) => S.all || !n.hist), ...NMS.add.filter((c) => !D.nm.some((n) => n.p === c.p))];
   const sumG = (gs) => { const w = gs.filter((g) => g[4] === 1).length, l = gs.filter((g) => g[4] === 0).length, t = gs.length - w - l, db = gs.reduce((s, g) => s + g[6], 0); return { w, l, t, n: gs.length, epa: db ? gs.reduce((s, g) => s + g[5] * g[6], 0) / db : null }; };
   function compute() {
     const E = eligMap(), nameOf = (p) => D.players[p][0];
@@ -235,7 +235,7 @@
   }
 
   ["metric", "sort"].forEach((id) => { const b = $("#" + id); b.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(S[id] === x.dataset.v)); x.addEventListener("click", () => { const was = S.metric; S[id] = x.dataset.v; b.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); if (id === "metric" && (was === "adj" || S.metric === "adj")) refresh(); else dumb(); }); }); });
-  fetch("/data/allpro_help2.json?v=8").then((r) => r.json()).then((d) => {
+  fetch("/data/allpro_help2.json?v=9").then((r) => r.json()).then((d) => {
     D = d; D.raw = d.qbs;
     const cnt = {}; d.players.forEach((p) => (cnt[p[0]] = (cnt[p[0]] || 0) + 1));
     D.labels = []; D.byLabel = new Map();
