@@ -1160,3 +1160,7 @@ table.ah-mates { width: 100%; border-collapse: collapse; font-size: 0.85rem; fon
 .ah-nmbox li { font-size: 0.82rem; }
 .ah-nmbox li small { display: block; color: var(--text-3); font-size: 0.72rem; }
 .ah-nmt { font-size: 0.66rem; font-weight: 400; color: #b48ae6; border: 1px solid #b48ae6; border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
+.ah-rise { border: 1px solid #3b93e6; border-left-width: 4px; border-radius: 4px; padding: 14px 18px; margin: 0 0 20px; background: rgba(59, 147, 230, 0.07); }
+.ah-rise h3 { margin: 0 0 6px; font-size: 1rem; }
+.ah-rise > p { margin: 0 0 8px; color: var(--text-2); line-height: 1.5; max-width: 80ch; }
+.ah-rl { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); column-gap: 28px; }

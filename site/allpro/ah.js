@@ -20,7 +20,7 @@
     const nb = $("#nm-box"); nb.hidden = !S.nm;
     nb.innerHTML = `<p><b>Near misses counted.</b> Players who never made AP All-Pro but played at that level, picked by hand from our receiver, back and tight end values and from snub articles on linemen. Each counts in the two seasons after his near-miss year, the same rule as an All-Pro.</p><ul>${D.nm.map((n) => `<li><b>${n.name}</b> ${n.pos}<small>counts ${n.years.join(", ")}; ${n.why}</small></li>`).join("")}</ul>`;
   }
-  function render() { setMode(); dumb(); never(); spot(); detail(); short(); board(); }
+  function render() { setMode(); dumb(); never(); detail(); short(); board(); }
   function setURL() { const p = new URLSearchParams(); if (S.cur) p.set("qb", S.cur); if (S.nm) p.set("nm", "1"); history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); }
 
   function dumb() {
@@ -82,23 +82,17 @@
     con.forEach((q) => box.appendChild(line(q, true)));
   }
 
-  function spot() {
-    const q = D.qbs.find((x) => x.name === "Patrick Mahomes"); if (!q) return;
+  function riser(q) {
+    if (!(q.full.n >= 5 && q.miss.n >= 5 && q.miss.epa - q.full.epa > 0.04)) return "";
     const out = {}; q.games.forEach((g) => g[8].forEach((m) => (out[m] = out[m] || []).push(g)));
-    const mates = Object.keys(out).map((n) => ({ n, m: q.mates.find((x) => x.name === n), r: sumG(out[n]), yrs: [...new Set(out[n].map((g) => g[0]))] })).sort((a, b) => b.r.n - a.r.n);
-    const ever = q.mates.filter((m) => !m.off.n).map((m) => m.name.split(" ").slice(-1)[0]);
+    const ms = Object.keys(out).map((n) => ({ n, m: q.mates.find((x) => x.name === n), r: sumG(out[n]), yrs: [...new Set(out[n].map((g) => g[0]))] })).sort((a, b) => b.r.n - a.r.n);
     const maxOut = Math.max(...q.games.map((g) => g[8].length));
-    $("#spot").innerHTML = `
-      <div class="ah-sech"><h2>Mahomes, the exception</h2>
-        <p class="ah-secl">Most quarterbacks slip when a star sits. Mahomes has been better. In the ${q.miss.n} starts with ${maxOut <= 1 ? "one" : "at least one"} of his ${S.nm ? "All-Pros or near misses" : "All-Pros"} out he is ${rec(q.miss)}, and his EPA per dropback ${q.miss.epa >= q.full.epa ? "goes up" : "slips"}, from ${f3(q.full.epa)} to ${f3(q.miss.epa)}. ${maxOut <= 1 ? `He has never had more than one of them out at a time, so there has always been an ${T()} beside him.` : `He has never been without an ${T()} beside him.`}</p></div>
-      <div class="ah-spg">
-        <div class="ah-big"><div style="border-color:${FULL}"><p class="ah-cl">Full group</p><p class="ah-bn">${rec(q.full)}</p><p class="ah-cs">${pct(wp(q.full))} wins, ${f3(q.full.epa)} EPA per dropback</p></div>
-          <div style="border-color:${MISS}"><p class="ah-cl">${maxOut <= 1 ? "One missing" : "At least one missing"}</p><p class="ah-bn">${rec(q.miss)}</p><p class="ah-cs">${pct(wp(q.miss))} wins, ${f3(q.miss.epa)} EPA per dropback</p></div></div>
-        <div><h3 class="na-h3">Who was missing</h3>
-          ${mates.map((x) => `<div class="ah-out"><p><b>${x.n}</b><small>${x.m && x.m.pos ? x.m.pos + ", " : ""}out ${x.r.n} start${x.r.n === 1 ? "" : "s"} in ${x.yrs.join(" and ")}</small></p><p class="ah-or">${rec(x.r)}<small>${f3(x.r.epa)}</small></p></div>`).join("")}
-          <button type="button" class="comp-link ah-more">See his full breakdown</button></div>
-      </div>`;
-    $("#spot .ah-more").addEventListener("click", () => pick(q.id));
+    const small = q.full.n < 8 || q.miss.n < 8;
+    const others = D.qbs.filter((x) => x.full.n >= 8 && x.miss.n >= 8).length;
+    const better = D.qbs.filter((x) => x.full.n >= 8 && x.miss.n >= 8 && x.miss.epa > x.full.epa).length;
+    return `<div class="ah-rise"><h3>Better with someone out</h3>
+      <p>${last(q.name)}'s EPA per dropback goes up when ${maxOut <= 1 ? "one of his" : "any of his"} ${S.nm ? "All-Pros or near misses" : "All-Pros"} sits, from ${f3(q.full.epa)} to ${f3(q.miss.epa)}, and his record goes from ${rec(q.full)} to ${rec(q.miss)}. ${small ? "The sample is small, so treat it with care." : `Only ${better} of the ${others} quarterbacks with eight starts each way have done that.`}${maxOut <= 1 && q.games.every((g) => g[7] && g[8].length < g[7]) ? ` He has never had more than one out at a time, and never started without an ${T()} beside him.` : ""}</p>
+      <div class="ah-rl">${ms.map((x) => `<div class="ah-out"><p><b>${x.n}</b><small>${x.m && x.m.pos ? x.m.pos + ", " : ""}out ${x.r.n} start${x.r.n === 1 ? "" : "s"} in ${x.yrs.join(", ")}</small></p><p class="ah-or">${rec(x.r)}<small>${f3(x.r.epa)}</small></p></div>`).join("")}</div></div>`;
   }
 
   function short() {
@@ -141,6 +135,7 @@
       <div class="ah-dh"><div><h2>${q.name}</h2><p class="hint">${q.team}, starts ${q.seasons}. ${q.starts} regular-season starts, ${rec(q.all)}.</p></div>
         <label class="zn-pick"><span class="sr">Quarterback</span><select id="pick">${D.qbs.slice().sort((a, b) => last(a.name).localeCompare(last(b.name))).map((x) => `<option value="${x.id}"${x.id === q.id ? " selected" : ""}>${x.name} (${x.team})</option>`).join("")}</select></label></div>
       <p class="ah-story">${story(q)}</p>
+      ${riser(q)}
       <div class="ah-cards${q.none.n ? "" : " ah-cards2"}">${card("Full group", q.full, FULL)}${card("At least one missing", q.miss, MISS)}${q.none.n ? card(S.nm ? "No All-Pro or near miss that season" : "No All-Pro group that season", q.none, NONE) : ""}</div>
       ${q.grp.n ? `<div class="ah-two">
         <div><h3 class="na-h3">By how many were missing</h3>${q.bym.map((r, i) => `<div class="ah-bm"><span>${bm[i]}</span><span class="ah-bmr">${r.n ? rec(r) : "\u2013"}</span><span class="na-bar ah-bb">${r.n ? bar(r.epa, i ? MISS : FULL) : ""}</span><span class="na-pv">${r.n ? f3(r.epa) : ""}</span></div>`).join("")}</div>
