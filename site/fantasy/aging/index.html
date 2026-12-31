@@ -87,7 +87,7 @@
         <h2>How the bands are built</h2>
         <p>Production band is a player's per-game PPR rank at his position over his last two seasons. Workload is heavier or lighter than others in that band, by targets and carries per game (attempts and carries for quarterbacks) adjusted for era. Starter means top 24 per game for backs and receivers and top 12 for tight ends and quarterbacks, with six or more games. Players who get hurt, lose the job or retire count as not starters, so nothing is hidden by who drops out.</p>
         <p>Projections are PPR points per game when he plays: the average of the band model and an age and talent model. The chance he stops being a starter, through injury, losing the job or leaving the league, is in the starter years instead. Tested on 2008 to 2025, next season's projection missed by 10% to 12% less than assuming a player repeats his season, and on average landed within half a point of what happened.</p>
-        <p>Projections use what a player has done in the league, never where he was drafted. On top of production and age, they use his role: expected fantasy points per game, for 2016 on. A back or tight end whose role is bigger than his production tends to lose work the next year, by about 0.3 points per game for every point of gap for backs; a strong last eight weeks of role pulls the other way. Adding role cut next-season error by about 1% for backs and receivers; for quarterbacks it made projections worse, so they use production alone.</p>
+        <p>Projections use what a player has done in the league, never where he was drafted. On top of production and age, they use his role: expected fantasy points per game, for 2016 on. For backs and tight ends they also use a talent score, so two players at the same points per game are told apart by career efficiency and how often they have finished top 12. A back or tight end whose role is bigger than his production tends to lose work the next year, by about 0.3 points per game for every point of gap for backs; a strong last eight weeks of role pulls the other way. Adding role cut next-season error by about 1% for backs and receivers; for quarterbacks it made projections worse, so they use production alone.</p>
       </div>
     </section>
 
@@ -131,7 +131,7 @@
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/fantasy/aging/ag.js?v=9"></script>
+  <script src="/fantasy/aging/ag.js?v=10"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
