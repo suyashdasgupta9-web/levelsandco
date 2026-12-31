@@ -55,14 +55,14 @@
     nb.innerHTML = `<p><b>Near misses.</b> Players who never made AP All-Pro but played at that level. Each counts in his near-miss season and the two after it, the same rule as an All-Pro. Untick anyone you don't buy, or add your own.</p>
       <ul>${nmList().map(row).join("")}</ul>
       <form class="ah-add" id="nm-add"><label>Player <input list="nm-names" id="nm-name" autocomplete="off" placeholder="Start typing a name"></label>
-        <label>Near-miss season <select id="nm-year">${Array.from({ length: 14 }, (_, i) => 2026 - i).map((y) => `<option${y === 2025 ? " selected" : ""}>${y}</option>`).join("")}</select></label>
+        <label>Near-miss season <select id="nm-year">${Array.from({ length: 27 }, (_, i) => 2026 - i).map((y) => `<option${y === 2025 ? " selected" : ""}>${y}</option>`).join("")}</select></label>
         <button type="submit" class="comp-link">Add player</button><span class="hint" id="nm-msg"></span></form>
       <datalist id="nm-names">${D.labels.map((l) => `<option value="${l}">`).join("")}</datalist>`;
     nb.querySelectorAll("input[type=checkbox]").forEach((c) => c.addEventListener("change", () => { const p = +c.dataset.p; c.checked ? NMS.off.delete(p) : NMS.off.add(p); refresh(); }));
     nb.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { const p = +b.dataset.rm; NMS.add = NMS.add.filter((c) => c.p !== p); NMS.off.delete(p); refresh(true); }));
     $("#nm-add").addEventListener("submit", (e) => {
       e.preventDefault(); const v = $("#nm-name").value.trim(), y = +$("#nm-year").value, p = D.byLabel.get(v);
-      if (p == null) { $("#nm-msg").textContent = "Pick a name from the list. Linemen and skill players from 2013 on."; return; }
+      if (p == null) { $("#nm-msg").textContent = "Pick a name from the list. Linemen and skill players from 2000 on."; return; }
       const apy = (D.ap.find((a) => a.p === p) || {}).years;
       if (apy && span([y]).every((s) => span(apy).includes(s))) { $("#nm-msg").textContent = `${D.players[p][0]} already counts in ${span([y]).join(", ")} as an All-Pro.`; return; }
       const ex = nmList().find((n) => n.p === p);
@@ -235,7 +235,7 @@
   }
 
   ["metric", "sort"].forEach((id) => { const b = $("#" + id); b.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(S[id] === x.dataset.v)); x.addEventListener("click", () => { const was = S.metric; S[id] = x.dataset.v; b.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); if (id === "metric" && (was === "adj" || S.metric === "adj")) refresh(); else dumb(); }); }); });
-  fetch("/data/allpro_help2.json?v=6").then((r) => r.json()).then((d) => {
+  fetch("/data/allpro_help2.json?v=7").then((r) => r.json()).then((d) => {
     D = d; D.raw = d.qbs;
     const cnt = {}; d.players.forEach((p) => (cnt[p[0]] = (cnt[p[0]] || 0) + 1));
     D.labels = []; D.byLabel = new Map();
