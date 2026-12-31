@@ -6,7 +6,7 @@
   const SC = ["#bcdcf7", "#8fc1f0", "#5aa3e8", "#2f7fd0", "#1d5aa0"];
   let D;
   const pct = (v) => Math.round(v * 100) + "%";
-  const lvl = () => (D.th[S.pos] === 24 ? "top 24" : "top 12");
+  const lvl = () => (S.pos === "QB" ? "an NFL starter" : D.th[S.pos] === 24 ? "top 24 per game" : "top 12 per game");
   const cells = () => D.tables[S.pos].filter((r) => r.perf === S.perf && r.vol === S.vol);
 
   function curve() {
@@ -22,7 +22,7 @@
     });
     svg.addEventListener("mouseleave", untip);
     let lx = L; cells().forEach((c, i) => { el("rect", { x: lx, y: 10, width: 14, height: 4, rx: 2, fill: SC[i] }, svg); const tt = el("text", { x: lx + 19, y: 16, class: "na-ax" }, svg); tt.textContent = c.stage; lx += c.stage.length * 6.2 + 34; });
-    $("#c-hint").textContent = `${S.pos === "QB" ? "Quarterbacks" : S.pos === "RB" ? "Running backs" : S.pos === "WR" ? "Receivers" : "Tight ends"} ranked ${S.perf === "Below 36" ? "outside the top 36" : S.perf.replace("-", " to ").toLowerCase()} per game over two seasons${S.vol === "All" ? "" : ", " + S.vol.toLowerCase()}: the share still ${lvl()} per game each season after, by age.`;
+    $("#c-hint").textContent = `${S.pos === "QB" ? "Quarterbacks" : S.pos === "RB" ? "Running backs" : S.pos === "WR" ? "Receivers" : "Tight ends"} ranked ${S.perf === "Below 36" ? "outside the top 36" : S.perf.replace("-", " to ").toLowerCase()} per game over two seasons${S.vol === "All" ? "" : ", " + S.vol.toLowerCase()}: the share still ${lvl()} each season after, by age.`;
   }
 
   function grid() {
@@ -36,7 +36,7 @@
     const pa = p.path;
     return `<tr class="ag-comps"><td></td><td colspan="${span}"><div class="ag-det">
       <div><p class="ag-ch"><b>${p.arch}</b>, ${p.stage_c.toLowerCase()}: ${p.arch_n} past player seasons from 2000 on. The line is his projection, the band is the middle 80% of what this career type did next.</p><svg class="ag-path" viewBox="0 0 460 170" role="img" aria-label="Projected points per game with range, next five seasons"></svg>
-      <p class="ag-ch">Odds by season: ${pa.map((x) => `${yr(x.h)} plays 6+ games ${Math.round(x.play * 100)}%, starter ${Math.round(x.start * 100)}%`).slice(0, 3).join("; ")}.</p></div>
+      <p class="ag-ch">Odds by season: ${pa.map((x) => `${yr(x.h)} plays 6+ games ${Math.round(x.play * 100)}%, ${p.pos === "QB" ? "NFL starter" : "fantasy starter"} ${Math.round(x.start * 100)}%`).slice(0, 3).join("; ")}.</p></div>
       <div><p class="ag-ch">Past players in this career type most like him, and their next season</p><ul>${p.ex.map((e) => `<li><b>${e.n}</b> ${e.s}: ${e.pp.toFixed(1)} per game \u2192 ${e.nx == null ? "fewer than 6 games" : e.nx.toFixed(1)}</li>`).join("")}</ul></div></div></td></tr>`;
   }
   function pathChart(svg, p) {
@@ -57,11 +57,11 @@
     const tb = $("#board");
     const rows = D.players.filter((p) => p.pos === S.pos);
     const RD = { R1: 1, R2: 2, R3: 3, "Day3/UDFA": 4 };
-    const v = (p, k) => (k === "drop" ? (p.drop == null ? 9 : p.drop) : k === "perf" ? -D.perf.indexOf(p.perf) : k === "xg" ? (p.xg == null ? -1 : p.xg) : k === "arch" ? 0 : p[k]);
+    const v = (p, k) => (k === "drop" ? (p.drop == null ? 9 : p.drop) : k === "perf" ? -D.perf.indexOf(p.perf) : k === "xg" ? (p.xg == null ? -1 : p.xg) : k === "l6" ? (p.l6 == null ? -1 : p.l6) : k === "arch" ? 0 : p[k]);
     rows.sort((a, b) => S.dir * (v(a, S.sort) - v(b, S.sort)));
-    const cols = [["age", "Age"], ["exp", "Yr"], ["perf", "Band"], ["arch", "Career type"], ["ppg2", "Last 2 seasons"], ["ppg", "2026"], ["xg", "Role"], ["yrs", "Starter years"], ["drop", "Under 50%"], ["p1", "2027"], ["p2", "2028"], ["p3", "2029"]];
+    const cols = [["age", "Age"], ["exp", "Yr"], ["perf", "Band"], ["arch", "Career type"], ["ppg2", "Last 2 seasons"], ["ppg", "2026"], ["l6", "Last 6"], ["xg", "Role"], ["yrs", "Starter years"], ["drop", "Under 50%"], ["p1", "2027"], ["p2", "2028"], ["p3", "2029"]];
     tb.innerHTML = `<thead><tr class="cols"><th class="left">#</th><th class="left">Player</th>${cols.map(([k, l]) => `<th${k === "perf" ? ' class="left"' : ""}><button type="button" class="comp-link" data-k="${k}">${l}${S.sort === k ? (S.dir < 0 ? " \u2193" : " \u2191") : ""}</button></th>`).join("")}</tr></thead>
-      <tbody>${rows.map((p, i) => `<tr data-id="${p.id}"${p.id === S.sel ? ' class="sel"' : ""}><td class="left rk">${i + 1}</td><td class="left tmn">${p.name}</td><td>${p.age}</td><td>${p.exp}</td><td class="left ag-bd">${p.perf === "Below 36" ? "Outside 36" : p.perf.replace("-", " to ")}<span>${p.vol.replace(" workload", "")}</span></td><td class="left ag-arch">${p.stage_c}: ${p.arch.charAt(0).toLowerCase() + p.arch.slice(1)}</td><td>${p.ppg2.toFixed(1)}</td><td>${p.ppg.toFixed(1)}</td><td class="ag-n">${p.xg == null ? "\u2013" : p.xg.toFixed(1)}</td>
+      <tbody>${rows.map((p, i) => `<tr data-id="${p.id}"${p.id === S.sel ? ' class="sel"' : ""}><td class="left rk">${i + 1}</td><td class="left tmn">${p.name}</td><td>${p.age}</td><td>${p.exp}</td><td class="left ag-bd">${p.perf === "Below 36" ? "Outside 36" : p.perf.replace("-", " to ")}<span>${p.vol.replace(" workload", "")}</span></td><td class="left ag-arch">${p.stage_c}: ${p.arch.charAt(0).toLowerCase() + p.arch.slice(1)}</td><td>${p.ppg2.toFixed(1)}</td><td>${p.ppg.toFixed(1)}</td><td class="ag-n">${p.l6 == null ? "\u2013" : p.l6.toFixed(1)}</td><td class="ag-n">${p.xg == null ? "\u2013" : p.xg.toFixed(1)}</td>
         <td class="heat"><span style="background:${heat((p.yrs - 2.5) / 1.2, 2)}">${p.yrs.toFixed(1)}</span></td><td>${p.drop == null ? "Not within 5" : p.drop === 1 ? "2027" : 2026 + p.drop}</td><td><b>${p.p1.toFixed(1)}</b></td><td>${p.p2.toFixed(1)}</td><td>${p.p3.toFixed(1)}</td></tr>${p.id === S.sel ? detailRow(p, cols.length + 2) : ""}`).join("")}</tbody>`;
     const ps = tb.querySelector(".ag-path"); if (ps) pathChart(ps, D.players.find((x) => x.id === S.sel));
     tb.querySelectorAll(".comp-link").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.k; if (S.sort === k) S.dir *= -1; else { S.sort = k; S.dir = k === "drop" || k === "age" ? 1 : -1; } board(); }));
@@ -80,5 +80,5 @@
     history.replaceState(null, "", p.toString() ? "?" + p : location.pathname);
   }
   ["pos", "perf", "vol"].forEach((id) => $("#" + id).querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { S[id] = b.dataset.v; syncToggles(); render(); })));
-  fetch("/data/bands_2026.json?v=8").then((r) => r.json()).then((d) => { D = d; syncToggles(); render(); });
+  fetch("/data/bands_2026.json?v=9").then((r) => r.json()).then((d) => { D = d; syncToggles(); render(); });
 })();

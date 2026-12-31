@@ -85,9 +85,10 @@
       </div>
       <div>
         <h2>How the bands are built</h2>
-        <p>Production band is a player's per-game PPR rank at his position over his last two seasons. Workload is heavier or lighter than others in that band, by targets and carries per game (attempts and carries for quarterbacks) adjusted for era. Starter means top 24 per game for backs and receivers and top 12 for tight ends and quarterbacks, with six or more games. Players who get hurt, lose the job or retire count as not starters, so nothing is hidden by who drops out.</p>
+        <p>Production band is a player's per-game PPR rank at his position over his last two seasons. Workload is heavier or lighter than others in that band, by targets and carries per game (attempts and carries for quarterbacks) adjusted for era. A starter means a fantasy starter for backs, receivers and tight ends: top 24 per game for backs and receivers, top 12 for tight ends, with six or more games. For quarterbacks it means an NFL starter: eight or more games with 20 or more pass attempts a game. Players who get hurt, lose the job or retire count as not starters, so nothing is hidden by who drops out.</p>
         <p>Projections are PPR points per game when he plays: the average of the band model and an age and talent model. The chance he stops being a starter, through injury, losing the job or leaving the league, is in the starter years instead. Tested on 2008 to 2025, next season's projection missed by 10% to 12% less than assuming a player repeats his season, and on average landed within half a point of what happened.</p>
         <p>Projections use what a player has done in the league, never where he was drafted. On top of production and age, they use his role: expected fantasy points per game, for 2016 on. For backs and tight ends they also use a talent score, so two players at the same points per game are told apart by career efficiency and how often they have finished top 12. A back or tight end whose role is bigger than his production tends to lose work the next year, by about 0.3 points per game for every point of gap for backs; a strong last eight weeks of role pulls the other way. Adding role cut next-season error by about 1% for backs and receivers; for quarterbacks it made projections worse, so they use production alone.</p>
+        <p>How a season ended matters too. For backs, tight ends and quarterbacks, the last six games count on top of the season average: players who finished with a run of games well above their average carried more of it into the next season than a flat season at the same average. Receivers did the opposite, so for them a late burst does not change the projection: receivers whose last six games ran four or more points above their season average fell back further than the rest the next year. A quarterback's best past seasons also count, fading by half every two years.</p>
       </div>
     </section>
 
@@ -115,7 +116,7 @@
     <section class="wrap">
       <div class="pc-board-head">
         <h2>Every current player</h2>
-        <p class="hint">Band from 2025 and 2026. Yr is his season in the league; Role is his expected fantasy points per game this season. Starter years is out of the next five; "under 50%" is the first season his band's odds of being a starter fall below half. Projections are PPR points per game when he plays. Career type groups past players by production only: level, the last three seasons, best season, trend, workload, games and age, within his stage of career. Select a player to see his range for the next five seasons and the past players most like him.</p>
+        <p class="hint">Band from 2025 and 2026. Yr is his season in the league; Role is his expected fantasy points per game this season; Last 6 is his points per game over his last six games. Starter years is out of the next five: for backs, receivers and tight ends, seasons as a fantasy starter (top 24 per game, top 12 for tight ends); for quarterbacks, seasons as an NFL starter (eight or more games, 20 or more attempts a game). Starter years is out of the next five; "under 50%" is the first season his band's odds of being a starter fall below half. Projections are PPR points per game when he plays. Career type groups past players by production only: level, the last three seasons, best season, trend, workload, games and age, within his stage of career. Select a player to see his range for the next five seasons and the past players most like him.</p>
       </div>
       <div class="na-scroll"><table class="na-board fx-board" id="board"></table></div>
     </section>
@@ -131,7 +132,7 @@
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/fantasy/aging/ag.js?v=10"></script>
+  <script src="/fantasy/aging/ag.js?v=11"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
