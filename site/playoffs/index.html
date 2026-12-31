@@ -86,7 +86,7 @@
       </div>
       <div>
         <h2>Playoff value over replacement</h2>
-        <p>Our passer value added, run on playoff dropbacks. It starts from EPA and takes out what the quarterback didn't control: a third of the gap between actual and expected yards after the catch, dropped passes and dropped interceptions, fumble luck, the down, distance and field position he was handed, and how good the defense across from him was. It gives back part of the value of pass interference he drew and of plays erased by his own team's penalties. Over replacement adds what a backup would have lost on the same dropbacks: backups, quarterbacks with fewer than four starts that season, run <span id="rep"></span> per dropback below average. The yards-after-catch part starts in 2006 and drop credits in 2022, when the charting data begins.</p>
+        <p>Our passer value added, run on playoff dropbacks. It starts from EPA and takes out what the quarterback didn't control: a third of the gap between actual and expected yards after the catch, dropped passes and dropped interceptions, fumble luck, the down, distance and field position he was handed, and, with the opponent switch on, how good the defense across from him was. It gives back part of the value of pass interference he drew and of plays erased by his own team's penalties. Over replacement adds what a backup would have lost on the same dropbacks: backups, quarterbacks with fewer than four starts that season, run <span id="rep"></span> per dropback below average. The yards-after-catch part starts in 2006 and drop credits in 2022, when the charting data begins.</p>
       </div>
       <div>
         <h2>Against his own regular season</h2>
@@ -102,6 +102,8 @@
     </section>
 
     <section class="wrap na-controls fx-controls">
+      <div class="fx-ctl"><span class="fx-lab">Opponent adjustment</span><div class="toggle" id="opp" role="group" aria-label="Opponent adjustment">
+        <button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
       <div class="fx-ctl"><span class="fx-lab">Minimum playoff dropbacks</span><div class="toggle" id="min" role="group" aria-label="Minimum dropbacks">
         <button type="button" data-v="100">100</button><button type="button" data-v="250">250</button><button type="button" data-v="500">500</button></div></div>
     </section>
@@ -125,7 +127,7 @@
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/playoffs/po.js?v=7"></script>
+  <script src="/playoffs/po.js?v=8"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>

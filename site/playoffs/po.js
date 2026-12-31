@@ -2,14 +2,15 @@
   "use strict";
   const { $, tip, untip, heat } = window.QS;
   const U = new URLSearchParams(location.search);
-  const S = { min: +(U.get("min") || 100), bs: "pvar", bd: -1, hi: null, m: U.get("m") === "epa" ? "epa" : "pva" };
+  const S = { opp: U.get("opp") !== "0", min: +(U.get("min") || 100), bs: "pvar", bd: -1, hi: null, m: U.get("m") === "epa" ? "epa" : "pva" };
   let D;
   const f3 = (v) => (v == null ? "\u2013" : (v >= 0 ? "+" : "\u2212") + Math.abs(v).toFixed(3));
   const f2 = (v, d = 2) => (v == null ? "\u2013" : (v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(d));
   const sg = (v, d = 2) => (v == null ? "\u2013" : (v >= 0 ? "+" : "\u2212") + Math.abs(v).toFixed(d));
   const yrs = (s) => (s.length === 1 ? `${s[0]}` : `${s[0]}\u2013${String(s[s.length - 1]).slice(2)}`);
   const NS = "http://www.w3.org/2000/svg";
-  const rows = () => D.rows.filter((r) => r.db >= S.min);
+  const PV = (r, k) => (S.opp ? r[k] : r[k + "0"]);
+  const rows = () => D.rows.filter((r) => r.db >= S.min).map((r) => ({ ...r, pva: PV(r, "pva"), pvar: PV(r, "pvar"), pvadb: PV(r, "pvadb"), reg_pvadb: PV(r, "reg_pvadb") }));
 
   function scatter() {
     const svg = $("#scatter"); svg.innerHTML = "";
@@ -58,16 +59,17 @@
     tb.querySelectorAll(".comp-link").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.k; if (S.bs === k) S.bd *= -1; else { S.bs = k; S.bd = -1; } board(); }));
     tb.querySelectorAll("tbody tr").forEach((tr) => tr.addEventListener("click", () => { S.hi = tr.dataset.id; scatter(); board(); }));
     const PL = { raw: "Raw EPA", yac: "YAC (1/3 to expected)", drops: "Drops and dropped interceptions", fum: "Fumble luck", base: "Situation baseline", sched: "Opponents", pen: "Pass interference and erased plays" };
-    tb.querySelectorAll(".po-pva").forEach((td) => { const r = D.rows.find((x) => x.id === td.dataset.id); td.addEventListener("mousemove", (e) => tip(e, `<b>${r.name}</b>, playoff PVA ${f2(r.pva, 1)}<br>${Object.entries(PL).map(([k, l]) => `${l}: ${sg(r.parts[k], 1)}`).join("<br>")}<br>Over replacement: ${f2(r.pvar, 1)}`)); td.addEventListener("mouseleave", untip); });
+    tb.querySelectorAll(".po-pva").forEach((td) => { const r = R.find((x) => x.id === td.dataset.id); td.addEventListener("mousemove", (e) => tip(e, `<b>${r.name}</b>, playoff PVA ${f2(r.pva, 1)}<br>${Object.entries(PL).filter(([k]) => S.opp || k !== "sched").map(([k, l]) => `${l}: ${sg(r.parts[k], 1)}`).join("<br>")}${S.opp ? "" : "<br><i>Opponent adjustment off</i>"}<br>Over replacement: ${f2(r.pvar, 1)}`)); td.addEventListener("mouseleave", untip); });
     $("#m-n").textContent = R.length;
   }
 
+  const ob = $("#opp"); ob.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String((x.dataset.v === "1") === S.opp)); x.addEventListener("click", () => { S.opp = x.dataset.v === "1"; ob.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); $("#rep").textContent = Math.abs(S.opp ? D.rep : D.rep0).toFixed(3); const p = new URLSearchParams(location.search); S.opp ? p.delete("opp") : p.set("opp", "0"); history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); scatter(); board(); }); });
   const mt = $("#metric"); mt.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(x.dataset.v === S.m)); x.addEventListener("click", () => { S.m = x.dataset.v; mt.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); scatter(); }); });
   const mb = $("#min");
   mb.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(+x.dataset.v === S.min)); x.addEventListener("click", () => { S.min = +x.dataset.v; mb.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); const p = new URLSearchParams(); if (S.min !== 100) p.set("min", S.min); history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); scatter(); board(); }); });
-  fetch("/data/playoffs_qb.json?v=2").then((r) => r.json()).then((d) => {
+  fetch("/data/playoffs_qb.json?v=3").then((r) => r.json()).then((d) => {
     D = d; $("#m-lg").textContent = f3(d.league.epadb); $("#m-t").textContent = d.through;
-    $("#lg-po").textContent = f3(d.league.epadb); $("#rep").textContent = Math.abs(d.rep).toFixed(3); $("#lg-reg").textContent = f3(d.league.reg_epadb);
+    $("#lg-po").textContent = f3(d.league.epadb); $("#rep").textContent = Math.abs(S.opp ? d.rep : d.rep0).toFixed(3); $("#lg-reg").textContent = f3(d.league.reg_epadb);
     scatter(); board();
   });
 })();
