@@ -35,11 +35,11 @@
     const tb = $("#board");
     const rows = D.players.filter((p) => p.pos === S.pos);
     const RD = { R1: 1, R2: 2, R3: 3, "Day3/UDFA": 4 };
-    const v = (p, k) => (k === "drop" ? (p.drop == null ? 9 : p.drop) : k === "perf" ? -D.perf.indexOf(p.perf) : k === "rd" ? -RD[p.rd] : p[k]);
+    const v = (p, k) => (k === "drop" ? (p.drop == null ? 9 : p.drop) : k === "perf" ? -D.perf.indexOf(p.perf) : k === "xg" ? (p.xg == null ? -1 : p.xg) : p[k]);
     rows.sort((a, b) => S.dir * (v(a, S.sort) - v(b, S.sort)));
-    const cols = [["age", "Age"], ["exp", "Yr"], ["rd", "Drafted"], ["perf", "Band"], ["ppg2", "Last 2 seasons"], ["ppg", "2026"], ["yrs", "Starter years"], ["drop", "Under 50%"], ["p1", "2027"], ["p2", "2028"], ["p3", "2029"]];
+    const cols = [["age", "Age"], ["exp", "Yr"], ["perf", "Band"], ["ppg2", "Last 2 seasons"], ["ppg", "2026"], ["xg", "Role"], ["yrs", "Starter years"], ["drop", "Under 50%"], ["p1", "2027"], ["p2", "2028"], ["p3", "2029"]];
     tb.innerHTML = `<thead><tr class="cols"><th class="left">#</th><th class="left">Player</th>${cols.map(([k, l]) => `<th${k === "perf" ? ' class="left"' : ""}><button type="button" class="comp-link" data-k="${k}">${l}${S.sort === k ? (S.dir < 0 ? " \u2193" : " \u2191") : ""}</button></th>`).join("")}</tr></thead>
-      <tbody>${rows.map((p, i) => `<tr data-id="${p.id}"${p.id === S.sel ? ' class="sel"' : ""}><td class="left rk">${i + 1}</td><td class="left tmn">${p.name}</td><td>${p.age}</td><td>${p.exp}</td><td class="ag-n">${p.rd === "Day3/UDFA" ? "Day 3 or UDFA" : "Round " + p.rd.slice(1)}</td><td class="left ag-bd">${p.perf === "Below 36" ? "Outside 36" : p.perf.replace("-", " to ")}<span>${p.vol.replace(" workload", "")}</span></td><td>${p.ppg2.toFixed(1)}</td><td>${p.ppg.toFixed(1)}</td>
+      <tbody>${rows.map((p, i) => `<tr data-id="${p.id}"${p.id === S.sel ? ' class="sel"' : ""}><td class="left rk">${i + 1}</td><td class="left tmn">${p.name}</td><td>${p.age}</td><td>${p.exp}</td><td class="left ag-bd">${p.perf === "Below 36" ? "Outside 36" : p.perf.replace("-", " to ")}<span>${p.vol.replace(" workload", "")}</span></td><td>${p.ppg2.toFixed(1)}</td><td>${p.ppg.toFixed(1)}</td><td class="ag-n">${p.xg == null ? "\u2013" : p.xg.toFixed(1)}</td>
         <td class="heat"><span style="background:${heat((p.yrs - 2.5) / 1.2, 2)}">${p.yrs.toFixed(1)}</span></td><td>${p.drop == null ? "Not within 5" : p.drop === 1 ? "2027" : 2026 + p.drop}</td><td><b>${p.p1.toFixed(1)}</b></td><td>${p.p2.toFixed(1)}</td><td>${p.p3.toFixed(1)}</td></tr>`).join("")}</tbody>`;
     tb.querySelectorAll(".comp-link").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.k; if (S.sort === k) S.dir *= -1; else { S.sort = k; S.dir = k === "drop" || k === "age" ? 1 : -1; } board(); }));
     tb.querySelectorAll("tbody tr").forEach((tr) => tr.addEventListener("click", () => {
@@ -56,5 +56,5 @@
     history.replaceState(null, "", p.toString() ? "?" + p : location.pathname);
   }
   ["pos", "perf", "vol"].forEach((id) => $("#" + id).querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { S[id] = b.dataset.v; syncToggles(); render(); })));
-  fetch("/data/bands_2026.json?v=3").then((r) => r.json()).then((d) => { D = d; syncToggles(); render(); });
+  fetch("/data/bands_2026.json?v=4").then((r) => r.json()).then((d) => { D = d; syncToggles(); render(); });
 })();
