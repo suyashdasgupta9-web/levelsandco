@@ -2,7 +2,7 @@
   "use strict";
   const { el, $, tip, untip, heat, POS, NEG } = window.QS;
   const U = new URLSearchParams(location.search);
-  const S = { nm: U.get("nm") === "1", metric: "epa", sort: "drop", cur: U.get("qb"), bs: "starts", bd: -1 };
+  const S = { all: U.get("all") === "1", more: false, nm: U.get("nm") === "1", metric: "epa", sort: "drop", cur: U.get("qb"), bs: "starts", bd: -1 };
   const FULL = "#3b93e6", MISS = "#e46f3a", NONE = "#70757d";
   let D;
   const rec = (r) => `${r.w}\u2013${r.l}${r.t ? "\u2013" + r.t : ""}`;
@@ -32,7 +32,7 @@
     const E = eligMap(), nameOf = (p) => D.players[p][0];
     const grpCache = {};
     const group = (t, s) => { const k = t + "|" + s; if (!(k in grpCache)) grpCache[k] = (D.tsp[k] || []).filter((p) => { const e = E.get(p); return e && e.seasons.has(s); }); return grpCache[k]; };
-    D.qbs = D.raw.map((q) => {
+    D.qbs = D.raw.filter((q) => S.all || q.cur).map((q) => {
       const games = [], mates = new Map();
       q.games.forEach((g) => {
         const grp = group(g[2], g[0]), pres = new Set(g[8]), miss = grp.filter((p) => !pres.has(p));
@@ -41,7 +41,7 @@
       });
       const G = games.filter((g) => g[7]);
       const yrs = games.map((g) => g[0]);
-      return { id: q.id, name: q.name, team: q.team, games, starts: games.length, seasons: `${Math.min(...yrs)}-${Math.max(...yrs)}`,
+      return { id: q.id, name: q.name, team: q.team, cur: q.cur, games, starts: games.length, seasons: `${Math.min(...yrs)}-${Math.max(...yrs)}`,
         all: sumG(games), grp: sumG(G), full: sumG(G.filter((g) => !g[8].length)), miss: sumG(G.filter((g) => g[8].length)), none: sumG(games.filter((g) => !g[7])),
         bym: [sumG(G.filter((g) => !g[8].length)), sumG(G.filter((g) => g[8].length === 1)), sumG(G.filter((g) => g[8].length >= 2))],
         mates: [...mates].map(([p, m]) => { const i = E.get(p).info; return { name: nameOf(p), pos: D.players[p][1], sel: i.sel, nm: i.nm, nmSel: i.nmSel, why: i.why, seasons: [...m.seasons].sort(), on: sumG(m.on), off: sumG(m.off) }; }) };
@@ -68,15 +68,18 @@
       NMS.off.delete(p); refresh(true);
     });
   }
-  function refresh(box) { compute(); if (box) nmBox(); dumb(); never(); detail(); short(); board(); setURL(); }
-  function render() { compute(); nmBox(); dumb(); never(); detail(); short(); board(); }
-  function setURL() { const p = new URLSearchParams(); if (S.cur) p.set("qb", S.cur); if (S.nm) { p.set("nm", "1"); if (NMS.off.size) p.set("off", [...NMS.off].join(",")); const ad = []; NMS.add.forEach((c) => c.years.forEach((y) => ad.push(c.p + "." + y))); D.nm.forEach((n) => n._extra && n._extra.forEach((y) => ad.push(n.p + "." + y))); if (ad.length) p.set("add", ad.join(",")); } history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); }
+  function refresh(box) { compute(); scopeUI(); if (box) nmBox(); dumb(); never(); detail(); short(); board(); setURL(); }
+  function scopeUI() { $("#m-n").textContent = D.qbs.length; $("#m-s").textContent = D.qbs.reduce((s, q) => s + q.starts, 0).toLocaleString(); $("#short-sec").hidden = S.all; $("#board-h").textContent = S.all ? "Every quarterback since 2000" : "Every 2026 starter"; $("#board-p").textContent = S.all ? "Every quarterback who started a regular-season game from 2000 on, including those whose teams never had an All-Pro on offense in the window. Click a column to sort and a name for his breakdown." : "All quarterbacks who started a game in 2026, including those whose teams never had an All-Pro on offense in the window. Click a column to sort and a name for his breakdown."; }
+  function render() { compute(); if (S.cur && !D.qbs.find((q) => q.id === S.cur)) S.cur = null; scopeUI(); nmBox(); dumb(); never(); detail(); short(); board(); }
+  function setURL() { const p = new URLSearchParams(); if (S.cur) p.set("qb", S.cur); if (S.all) p.set("all", "1"); if (S.nm) { p.set("nm", "1"); if (NMS.off.size) p.set("off", [...NMS.off].join(",")); const ad = []; NMS.add.forEach((c) => c.years.forEach((y) => ad.push(c.p + "." + y))); D.nm.forEach((n) => n._extra && n._extra.forEach((y) => ad.push(n.p + "." + y))); if (ad.length) p.set("add", ad.join(",")); } history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); }
 
   function dumb() {
     const box = $("#dumb"); box.innerHTML = "";
     let Q = D.qbs.filter(qual);
     const key = { drop: (q) => val(q.full) - val(q.miss), full: (q) => val(q.full), miss: (q) => val(q.miss) }[S.sort];
     Q.sort((a, b) => key(b) - key(a));
+    const nQ = Q.length, LIM = 30;
+    if (!S.more && Q.length > LIM) Q = Q.slice(0, LIM);
     const epa = S.metric !== "win";
     const lo = epa ? -0.25 : 0, hi = epa ? 0.35 : 1;
     const ticks = epa ? [-0.2, -0.1, 0, 0.1, 0.2, 0.3] : [0, 0.25, 0.5, 0.75, 1];
@@ -104,7 +107,8 @@
       row.querySelector("svg").addEventListener("mouseleave", untip);
       box.appendChild(row);
     });
-    $("#fig-hint").textContent = `${Q.length} quarterbacks with at least 8 starts each way. ${S.metric === "adj" ? "EPA per dropback adjusted for each opponent's pass defense" : epa ? "EPA per dropback" : "Win percentage"}, regular season. The number over each line is the change when someone is missing. Select a row for his breakdown.`;
+    if (nQ > LIM) { const mb = document.createElement("button"); mb.type = "button"; mb.className = "comp-link ah-moreq"; mb.textContent = S.more ? "Show fewer" : `Show all ${nQ}`; mb.addEventListener("click", () => { S.more = !S.more; dumb(); }); box.appendChild(mb); }
+    $("#fig-hint").textContent = `${nQ} quarterbacks with at least 8 starts each way${nQ > LIM && !S.more ? `, top ${LIM} shown` : ""}. ${S.metric === "adj" ? "EPA per dropback adjusted for each opponent's pass defense" : epa ? "EPA per dropback" : "Win percentage"}, regular season. The number over each line is the change when someone is missing. Select a row for his breakdown.`;
   }
 
   const zero = (g) => !g[7] || g[8].length >= g[7];
@@ -124,7 +128,7 @@
     };
     const zc = (q) => (q ? q.games.filter(zero).length : 0), mh = D.qbs.find((q) => q.name === "Patrick Mahomes");
     const nw = ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight"];
-    $("#never-l").textContent = `${nw[nev.length] || nev.length} 2026 starter${nev.length === 1 ? " has" : "s have"} never started a game without at least one ${T()} teammate on the field${mh && nev.includes(mh) ? `. Mahomes has done it ${mh.starts} times` : ""}. For contrast, Josh Allen has made ${zc(con[0])} starts with none, and Lamar Jackson ${zc(con[1])}.`;
+    $("#never-l").textContent = `${nw[nev.length] || nev.length} ${S.all ? "quarterback" : "2026 starter"}${nev.length === 1 ? " has" : "s have"} never started a game without at least one ${T()} teammate on the field${nev.length ? `. ${last(nev[0].name)} has done it ${nev[0].starts} times` : ""}. For contrast, Josh Allen has made ${zc(con[0])} starts with none, and Lamar Jackson ${zc(con[1])}.`;
     nev.forEach((q) => box.appendChild(line(q)));
     const h = document.createElement("p"); h.className = "ah-nsep"; h.textContent = "For contrast"; box.appendChild(h);
     con.forEach((q) => box.appendChild(line(q, true)));
@@ -167,7 +171,7 @@
     const d = q.full.epa - q.miss.epa, dw = wp(q.full) - wp(q.miss);
     const worst = q.mates.filter((m) => m.off.n >= 3 && m.on.n >= 3).sort((a, b) => (b.on.epa - b.off.epa) - (a.on.epa - a.off.epa))[0];
     let s = `With his full group, ${last(q.name)} is ${rec(q.full)} (${f3(q.full.epa)}); with at least one missing, ${rec(q.miss)} (${f3(q.miss.epa)}).`;
-    s += d > 0.08 ? ` That is one of the bigger drops among 2026 starters.` : d < -0.03 ? ` He has been better with someone out, which is rare.` : ` His efficiency barely moves.`;
+    s += d > 0.08 ? ` That is one of the bigger drops among ${S.all ? "quarterbacks since 2000" : "2026 starters"}.` : d < -0.03 ? ` He has been better with someone out, which is rare.` : ` His efficiency barely moves.`;
     if (worst && worst.on.epa - worst.off.epa > 0.05) s += ` The absence that has hurt most is ${worst.name}: ${rec(worst.on)} with him, ${rec(worst.off)} without.`;
     return s;
   }
@@ -229,14 +233,14 @@
   }
 
   ["metric", "sort"].forEach((id) => { const b = $("#" + id); b.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(S[id] === x.dataset.v)); x.addEventListener("click", () => { const was = S.metric; S[id] = x.dataset.v; b.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); if (id === "metric" && (was === "adj" || S.metric === "adj")) refresh(); else dumb(); }); }); });
-  fetch("/data/allpro_help2.json?v=5").then((r) => r.json()).then((d) => {
+  fetch("/data/allpro_help2.json?v=6").then((r) => r.json()).then((d) => {
     D = d; D.raw = d.qbs;
     const cnt = {}; d.players.forEach((p) => (cnt[p[0]] = (cnt[p[0]] || 0) + 1));
     D.labels = []; D.byLabel = new Map();
     d.players.forEach((p, i) => { if (p[1] === "QB" || !p[1]) return; const l = cnt[p[0]] > 1 ? `${p[0]} (${p[1]}, ${i})` : p[0]; D.labels.push(l); D.byLabel.set(l, i); });
     D.labels.sort();
-    $("#m-n").textContent = d.qbs.length; $("#m-s").textContent = d.qbs.reduce((s, q) => s + q.games.length, 0).toLocaleString(); $("#m-t").textContent = d.through;
-    if (S.cur && !d.qbs.find((q) => q.id === S.cur)) S.cur = null;
+     $("#m-s").textContent = d.qbs.reduce((s, q) => s + q.games.length, 0).toLocaleString(); $("#m-t").textContent = d.through;
+    const scb = $("#scope"); scb.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(String(S.all) === x.dataset.v)); x.addEventListener("click", () => { S.all = x.dataset.v === "true"; S.more = false; scb.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); render(); setURL(); }); });
     const nmb = $("#nmode"); nmb.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(String(S.nm) === x.dataset.v)); x.addEventListener("click", () => { S.nm = x.dataset.v === "true"; nmb.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); render(); setURL(); }); });
     applyURLExtras(); render();
     let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(dumb, 150); });

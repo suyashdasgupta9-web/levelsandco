@@ -1178,3 +1178,4 @@ table.ah-mates { width: 100%; border-collapse: collapse; font-size: 0.85rem; fon
 .ah-pn { font-size: 11px; fill: var(--text-3); }
 .ah-ci { stroke: #e46f3a; stroke-opacity: 0.5; stroke-width: 3; stroke-linecap: round; }
 .ah-posfig figcaption { margin-top: 8px; max-width: 80ch; }
+.ah-moreq { margin-top: 12px; }
