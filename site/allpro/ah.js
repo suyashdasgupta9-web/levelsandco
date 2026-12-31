@@ -21,25 +21,86 @@
     let Q = D.qbs.filter(qual);
     const key = { drop: (q) => val(q.full) - val(q.miss), full: (q) => val(q.full), miss: (q) => val(q.miss) }[S.sort];
     Q.sort((a, b) => key(b) - key(a));
-    const lo = S.metric === "epa" ? -0.25 : 0, hi = S.metric === "epa" ? 0.35 : 1;
-    const W = 560, L = 12, R = 12, X = (v) => L + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - L - R);
-    const ticks = S.metric === "epa" ? [-0.2, -0.1, 0, 0.1, 0.2, 0.3] : [0, 0.25, 0.5, 0.75, 1];
+    const epa = S.metric === "epa";
+    const lo = epa ? -0.25 : 0, hi = epa ? 0.35 : 1;
+    const ticks = epa ? [-0.2, -0.1, 0, 0.1, 0.2, 0.3] : [0, 0.25, 0.5, 0.75, 1];
+    const tl = (t) => (epa ? (t > 0 ? "+" : t < 0 ? "\u2212" : "") + Math.abs(t).toFixed(1) : Math.round(t * 100) + "%");
     const ax = document.createElement("div"); ax.className = "ah-row ah-axis";
-    ax.innerHTML = `<span></span><svg viewBox="0 0 ${W} 20" preserveAspectRatio="none">${ticks.map((t) => `<text x="${X(t)}" y="14" text-anchor="middle" class="na-ax">${S.metric === "epa" ? (t > 0 ? "+" : t < 0 ? "\u2212" : "") + Math.abs(t).toFixed(1) : Math.round(t * 100) + "%"}</text>`).join("")}</svg><span class="ah-rh">Full group</span><span class="ah-rh">One missing</span>`;
+    ax.innerHTML = `<span></span><svg></svg><span class="ah-rh">Full group</span><span class="ah-rh">One missing</span>`;
     box.appendChild(ax);
+    const W = Math.max(120, Math.round(ax.querySelector("svg").getBoundingClientRect().width)), P = 10;
+    const X = (v) => P + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - 2 * P);
+    const H = 36, cy = H / 2;
+    const axs = ax.querySelector("svg"); axs.setAttribute("viewBox", `0 0 ${W} 22`); axs.setAttribute("width", W); axs.setAttribute("height", 22);
+    axs.innerHTML = ticks.map((t) => `<text x="${X(t)}" y="15" text-anchor="middle" class="na-ax">${tl(t)}</text>`).join("");
     Q.forEach((q) => {
-      const row = document.createElement("div"); row.className = "ah-row" + (q.id === S.cur ? " sel" : ""); row.setAttribute("role", "listitem");
-      const a = X(val(q.full)), b = X(val(q.miss));
+      const row = document.createElement("div"); row.className = "ah-row ah-drow" + (q.id === S.cur ? " sel" : ""); row.setAttribute("role", "listitem");
+      const vf = val(q.full), vm = val(q.miss), a = X(vf), b = X(vm);
+      const up = vm > vf;
       row.innerHTML = `<button type="button" class="ah-name">${q.name}<span>${q.team}</span></button>
-        <svg viewBox="0 0 ${W} 26" preserveAspectRatio="none">${ticks.map((t) => `<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="26" class="${t === 0 && S.metric === "epa" ? "na-diag0" : "na-grid"}"/>`).join("")}
-          <line x1="${a}" x2="${b}" y1="13" y2="13" class="ah-conn"/><circle cx="${b}" cy="13" r="6" fill="${MISS}" class="ah-c"/><circle cx="${a}" cy="13" r="6" fill="${FULL}" class="ah-c"/></svg>
-        <span class="ah-rec">${rec(q.full)} <small>${fmt(val(q.full))}</small></span><span class="ah-rec">${rec(q.miss)} <small>${fmt(val(q.miss))}</small></span>`;
-      row.querySelector("button").addEventListener("click", () => pick(q.id));
-      row.querySelector("svg").addEventListener("mousemove", (e) => tip(e, `<b>${q.name}</b><br>Full group: ${rec(q.full)}, ${f3(q.full.epa)} EPA per dropback<br>At least one missing: ${rec(q.miss)}, ${f3(q.miss.epa)}`));
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${ticks.map((t) => `<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H}" class="${t === 0 && epa ? "ah-zero" : "ah-grid"}"/>`).join("")}
+          <line x1="${a}" x2="${b}" y1="${cy}" y2="${cy}" class="ah-conn${up ? " up" : ""}"/>
+          <circle cx="${b}" cy="${cy}" r="7" fill="${MISS}" class="ah-c"/><circle cx="${a}" cy="${cy}" r="7" fill="${FULL}" class="ah-c"/>
+          <text x="${(a + b) / 2}" y="${cy - 9}" text-anchor="middle" class="ah-dl">${Math.abs(b - a) > 46 ? (epa ? f3(vm - vf) : (vm - vf > 0 ? "+" : "\u2212") + Math.round(Math.abs(vm - vf) * 100)) : ""}</text></svg>
+        <span class="ah-rec">${rec(q.full)} <small>${fmt(vf)}</small></span><span class="ah-rec">${rec(q.miss)} <small>${fmt(vm)}</small></span>`;
+      row.addEventListener("click", () => pick(q.id));
+      row.querySelector("svg").addEventListener("mousemove", (e) => tip(e, `<b>${q.name}</b><br>Full group: ${rec(q.full)}, ${pct(wp(q.full))} wins, ${f3(q.full.epa)} EPA per dropback<br>At least one missing: ${rec(q.miss)}, ${pct(wp(q.miss))} wins, ${f3(q.miss.epa)}`));
       row.querySelector("svg").addEventListener("mouseleave", untip);
       box.appendChild(row);
     });
-    $("#fig-hint").textContent = `${Q.length} quarterbacks with at least 8 starts each way. ${S.metric === "epa" ? "EPA per dropback" : "Win percentage"}, regular season. Select a name for his breakdown.`;
+    $("#fig-hint").textContent = `${Q.length} quarterbacks with at least 8 starts each way. ${epa ? "EPA per dropback" : "Win percentage"}, regular season. The number over each line is the change when someone is missing. Select a row for his breakdown.`;
+  }
+
+  const zero = (g) => !g[7] || g[8].length >= g[7];
+  const sumG = (gs) => { const w = gs.filter((g) => g[4] === 1).length, l = gs.filter((g) => g[4] === 0).length, t = gs.length - w - l, db = gs.reduce((s, g) => s + g[6], 0); return { w, l, t, n: gs.length, epa: db ? gs.reduce((s, g) => s + g[5] * g[6], 0) / db : null }; };
+
+  function never() {
+    const box = $("#never"); box.innerHTML = "";
+    const nev = D.qbs.filter((q) => q.starts >= 10 && !q.games.some(zero)).sort((a, b) => b.starts - a.starts);
+    const con = ["Josh Allen", "Lamar Jackson"].map((n) => D.qbs.find((q) => q.name === n)).filter(Boolean);
+    const line = (q, contrast) => {
+      const z = q.games.filter(zero), r = document.createElement("div"); r.className = "ah-nrow" + (contrast ? " con" : "");
+      r.innerHTML = `<button type="button" class="ah-name">${q.name}<span>${q.team}</span></button><p class="ah-nst"><b>${q.starts}</b> starts, ${rec(q.all)}<br>${z.length ? `<b>${z.length}</b> with no All-Pro on the field, ${rec(sumG(z))}` : "None without an All-Pro"}</p><span class="ah-nsq"></span>`;
+      const sq = r.querySelector(".ah-nsq");
+      q.games.forEach((g) => { const col = zero(g) ? NONE : g[8].length ? MISS : FULL; const c = document.createElement("i"); c.className = "ah-n"; c.style.borderColor = col; if (g[4] === 1) c.style.background = col; sq.appendChild(c);
+        c.addEventListener("mousemove", (e) => tip(e, `<b>${q.name}</b>, ${g[0]} week ${g[1]} vs ${g[3]}<br>${g[4] === 1 ? "Win" : g[4] === 0 ? "Loss" : "Tie"}, ${f3(g[5])} EPA per dropback<br>${zero(g) ? "No All-Pro on the field" : g[8].length ? "Missing: " + g[8].join(", ") : "Full group"}`)); c.addEventListener("mouseleave", untip); });
+      r.querySelector("button").addEventListener("click", () => pick(q.id));
+      return r;
+    };
+    nev.forEach((q) => box.appendChild(line(q)));
+    const h = document.createElement("p"); h.className = "ah-nsep"; h.textContent = "For contrast"; box.appendChild(h);
+    con.forEach((q) => box.appendChild(line(q, true)));
+  }
+
+  function spot() {
+    const q = D.qbs.find((x) => x.name === "Patrick Mahomes"); if (!q) return;
+    const out = {}; q.games.forEach((g) => g[8].forEach((m) => (out[m] = out[m] || []).push(g)));
+    const mates = Object.keys(out).map((n) => ({ n, m: q.mates.find((x) => x.name === n), r: sumG(out[n]), yrs: [...new Set(out[n].map((g) => g[0]))] })).sort((a, b) => b.r.n - a.r.n);
+    const ever = q.mates.filter((m) => !m.off.n).map((m) => m.name.split(" ").slice(-1)[0]);
+    const maxOut = Math.max(...q.games.map((g) => g[8].length));
+    $("#spot").innerHTML = `
+      <div class="ah-sech"><h2>Mahomes, the exception</h2>
+        <p class="ah-secl">Most quarterbacks slip when a star sits. Mahomes has been better. In the 19 starts with one of his All-Pros out he is 17&ndash;2, and his EPA per dropback goes up, from ${f3(q.full.epa)} to ${f3(q.miss.epa)}. ${maxOut <= 1 ? "He has never had more than one of them out at a time, so there has always been an All-Pro beside him." : ""}</p></div>
+      <div class="ah-spg">
+        <div class="ah-big"><div style="border-color:${FULL}"><p class="ah-cl">Full All-Pro group</p><p class="ah-bn">${rec(q.full)}</p><p class="ah-cs">${pct(wp(q.full))} wins, ${f3(q.full.epa)} EPA per dropback</p></div>
+          <div style="border-color:${MISS}"><p class="ah-cl">One missing</p><p class="ah-bn">${rec(q.miss)}</p><p class="ah-cs">${pct(wp(q.miss))} wins, ${f3(q.miss.epa)} EPA per dropback</p></div></div>
+        <div><h3 class="na-h3">Who was missing</h3>
+          ${mates.map((x) => `<div class="ah-out"><p><b>${x.n}</b><small>${x.m && x.m.pos ? x.m.pos + ", " : ""}out ${x.r.n} start${x.r.n === 1 ? "" : "s"} in ${x.yrs.join(" and ")}</small></p><p class="ah-or">${rec(x.r)}<small>${f3(x.r.epa)}</small></p></div>`).join("")}
+          <button type="button" class="comp-link ah-more">See his full breakdown</button></div>
+      </div>`;
+    $("#spot .ah-more").addEventListener("click", () => pick(q.id));
+  }
+
+  function short() {
+    const box = $("#short");
+    const rest = D.qbs.filter((q) => !qual(q));
+    const groups = [
+      ["No All-Pro group yet", "No offensive All-Pro teammate in the two-season window in any of his seasons.", rest.filter((q) => !q.grp.n), (q) => `${q.starts} start${q.starts === 1 ? "" : "s"}, ${rec(q.all)}`],
+      ["Everyone has always played", "He has had an All-Pro group, and every member has played in every one of those starts.", rest.filter((q) => q.grp.n && !q.miss.n), (q) => `${rec(q.full)} with the full group, ${f3(q.full.epa)}`],
+      ["Too few starts one way", "Fewer than eight starts with the full group or with one missing.", rest.filter((q) => q.grp.n && q.miss.n), (q) => `Full ${rec(q.full)}, missing ${rec(q.miss)}`],
+    ];
+    box.innerHTML = groups.map(([h, d, qs, f]) => `<div class="ah-sg"><h3 class="na-h3">${h} <span>${qs.length}</span></h3><p class="hint">${d}</p><ul>${qs.sort((a, b) => b.starts - a.starts).map((q) => `<li><button type="button" data-id="${q.id}"><b>${q.name}</b> <span class="tm">${q.team}</span><small>${f(q)}</small></button></li>`).join("")}</ul></div>`).join("");
+    box.querySelectorAll("button[data-id]").forEach((b) => b.addEventListener("click", () => pick(b.dataset.id)));
   }
 
   function pick(id) { S.cur = id; dumb(); detail(); board(); setURL(); $("#detail-wrap").scrollIntoView({ behavior: "smooth", block: "start" }); }
@@ -115,9 +176,10 @@
   }
 
   ["metric", "sort"].forEach((id) => { const b = $("#" + id); b.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(S[id] === x.dataset.v)); x.addEventListener("click", () => { S[id] = x.dataset.v; b.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); dumb(); }); }); });
-  fetch("/data/allpro_help.json?v=1").then((r) => r.json()).then((d) => {
+  fetch("/data/allpro_help.json?v=2").then((r) => r.json()).then((d) => {
     D = d; $("#m-n").textContent = d.qbs.length; $("#m-s").textContent = d.qbs.reduce((s, q) => s + q.starts, 0).toLocaleString(); $("#m-t").textContent = d.through;
     if (S.cur && !d.qbs.find((q) => q.id === S.cur)) S.cur = null;
-    dumb(); detail(); board();
+    dumb(); never(); spot(); detail(); short(); board();
+    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(dumb, 150); });
   });
 })();
