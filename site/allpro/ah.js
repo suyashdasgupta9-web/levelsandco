@@ -41,7 +41,9 @@
       });
       const G = games.filter((g) => g[7]);
       const yrs = games.map((g) => g[0]);
-      return { id: q.id, name: q.name, team: q.team, cur: q.cur, games, starts: games.length, seasons: `${Math.min(...yrs)}-${Math.max(...yrs)}`,
+      const tc = {}; games.forEach((g) => (tc[g[2]] = (tc[g[2]] || 0) + 1));
+      const main = Object.keys(tc).sort((a, b) => tc[b] - tc[a] || (games.findLast((g) => g[2] === b)[0] - games.findLast((g) => g[2] === a)[0]))[0];
+      return { id: q.id, name: q.name, team: S.all ? main : q.team, cur: q.cur, games, starts: games.length, seasons: `${Math.min(...yrs)}-${Math.max(...yrs)}`,
         all: sumG(games), grp: sumG(G), full: sumG(G.filter((g) => !g[8].length)), miss: sumG(G.filter((g) => g[8].length)), none: sumG(games.filter((g) => !g[7])),
         bym: [sumG(G.filter((g) => !g[8].length)), sumG(G.filter((g) => g[8].length === 1)), sumG(G.filter((g) => g[8].length >= 2))],
         mates: [...mates].map(([p, m]) => { const i = E.get(p).info; return { name: nameOf(p), pos: D.players[p][1], sel: i.sel, nm: i.nm, nmSel: i.nmSel, why: i.why, seasons: [...m.seasons].sort(), on: sumG(m.on), off: sumG(m.off) }; }) };
