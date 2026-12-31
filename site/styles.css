@@ -1051,3 +1051,56 @@ table.ag-grid { min-width: 0; margin-top: 10px; }
 .ag-path { width: 100%; max-width: 460px; height: auto; display: block; }
 .ag-band-fill { fill: var(--pos); opacity: 0.16; }
 @media (max-width: 860px) { .ag-det { grid-template-columns: 1fr; } }
+
+/* All-Pro help */
+.ah-fig { margin: 0 0 30px; }
+.ah-fig figcaption h2 { margin: 0 0 4px; }
+.ah-key { display: flex; gap: 18px; font-size: 0.8rem; color: var(--text-3); margin: 8px 0 6px; }
+.ah-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.ah-full { background: #3b93e6; } .ah-miss { background: #e46f3a; }
+.ah-row { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 6.5rem 6.5rem; gap: 12px; align-items: center; min-height: 30px; border-bottom: 1px solid var(--rule-2); }
+.ah-row svg { width: 100%; height: 26px; display: block; }
+.ah-axis { border-bottom: 1px solid var(--text-2); min-height: 24px; }
+.ah-axis svg { height: 20px; }
+.ah-rh { font-size: 0.74rem; color: var(--text-3); text-align: right; }
+.ah-name { font: inherit; font-size: 0.88rem; text-align: left; background: none; border: 0; color: var(--text); cursor: pointer; padding: 0; }
+.ah-name span { margin-left: 6px; font-size: 0.72rem; color: var(--text-3); }
+.ah-name:hover { text-decoration: underline; }
+.ah-row.sel .ah-name { text-decoration: underline; font-weight: 600; }
+.ah-conn { stroke: var(--text-3); stroke-width: 2; }
+.ah-c { stroke: var(--bg); stroke-width: 1.5; }
+.ah-rec { text-align: right; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.ah-rec small { display: block; color: var(--text-3); font-size: 0.72rem; }
+.ah-detail { border-top: 1px solid var(--text-2); padding-top: 18px; margin-bottom: 40px; }
+.ah-dh { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.ah-dh h2 { margin: 0 0 2px; }
+.ah-story { font-size: 1rem; line-height: 1.55; color: var(--text); max-width: 70ch; margin: 12px 0 18px; }
+.ah-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 8px; }
+.ah-card { border-top: 3px solid; padding: 10px 2px 4px; }
+.ah-cl { margin: 0; font-size: 0.78rem; color: var(--text-3); }
+.ah-cr { margin: 2px 0; font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ah-cs { margin: 0; font-size: 0.82rem; color: var(--text-2); }
+.ah-cn { margin: 2px 0 0; font-size: 0.74rem; color: var(--text-3); }
+.ah-two { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 34px; }
+.ah-bm { display: grid; grid-template-columns: 7.5rem 3.6rem 1fr 3.6rem; gap: 10px; align-items: center; height: 28px; font-size: 0.85rem; }
+.ah-bmr { font-variant-numeric: tabular-nums; }
+.ah-bb { display: block; height: 10px; }
+table.ah-mates { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.ah-mates th { font-weight: 400; color: var(--text-3); font-size: 0.76rem; text-align: right; padding: 0 6px 6px; border-bottom: 1px solid var(--text-2); }
+.ah-mates td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--rule-2); vertical-align: middle; }
+.ah-mates .left { text-align: left; }
+.ah-mates td small { display: block; color: var(--text-3); font-size: 0.72rem; }
+.ah-mates .ah-pair { width: 34%; }
+.ah-pair .ah-bb { margin: 3px 0; }
+.ah-strip { margin-top: 6px; }
+.ah-srow { display: grid; grid-template-columns: 3rem 1fr 3.5rem; gap: 10px; align-items: center; min-height: 20px; }
+.ah-sy, .ah-ss { font-size: 0.78rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.ah-ss { text-align: right; }
+.ah-sq { display: flex; flex-wrap: wrap; gap: 3px; }
+.ah-g { display: inline-block; width: 13px; height: 13px; border: 2px solid; border-radius: 2px; box-sizing: border-box; cursor: default; }
+@media (max-width: 860px) {
+  .ah-row { grid-template-columns: 7.5rem minmax(0, 1fr) 4.6rem 4.6rem; gap: 6px; }
+  .ah-cards { grid-template-columns: 1fr; }
+  .ah-two { grid-template-columns: 1fr; }
+}
+.ah-cards2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
