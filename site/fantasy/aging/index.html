@@ -8,7 +8,7 @@
   <title>Dynasty aging | Levels and Concepts</title>
   <meta name="description" content="How fantasy production changes with age at each position, split by talent band (career top-12 finishes) and into role and efficiency, with a 2027 projection for every current player.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=50">
+  <link rel="stylesheet" href="/styles.css?v=52">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -68,10 +68,10 @@
     <section class="wrap titlebar">
       <div>
         <h1>Dynasty aging</h1>
-        <p class="lede">How a player's PPR points per game change from one season to the next at each age, split by how many top-12 finishes he already has, and a 2027 projection for every current player.</p>
+        <p class="lede">Players grouped by how well they've produced and how much work they've had over their last two seasons, and at what age. Every player from 2000 on shows how long each group stays fantasy starters, and every current player is placed in his group.</p>
       </div>
       <dl class="meta">
-        <div><dt>Seasons</dt><dd>2016 to 2026</dd></div>
+        <div><dt>Seasons</dt><dd>2000 to 2026</dd></div>
         <div><dt>Through</dt><dd id="m-through"></dd></div>
         <div><dt>Scoring</dt><dd>PPR</dd></div>
       </dl>
@@ -79,39 +79,42 @@
 
     <section class="wrap na-why">
       <div>
-        <h2>What the curves show</h2>
-        <p>Decline is mostly lost work. From the mid-twenties on, a back's or receiver's expected points per game, the size of his role, fall much faster than his points over expected. Running backs start losing role at 24 and drop more than a point per game a year from 27. Receivers hold until 25 and fall faster from 27.</p>
-        <p>Proven players lose more points per year from 24 on than players without a top-12 finish, partly because they start higher and partly because a top-12 season is often a peak. Their projections still start from a higher level.</p>
+        <h2>What the bands show</h2>
+        <p>Running backs have the shortest shelf life even at the top. A back in the top six per game over two seasons stays a top-24 back for about 3.4 of the next five years at 24 or younger, 2.5 at 25 to 26, 1.9 at 27 to 28 and 1.5 at 29 to 30. Elite receivers hold at 3.2 to 3.6 of five years through 28 and only drop to 2.5 at 29 to 30. Elite tight ends hold steady from 27 to 30, at about 2.7 of five years as a top-12 tight end, before fading after 31.</p>
+        <p>At the same production, workload matters most for receivers and tight ends. Elite tight ends with the heavier workloads in their band stayed starters for 2.2 of the next three years, against 1.5 for those producing on less volume; receivers 2.3 against 2.1. For running backs there was almost no difference, and no sign that heavy workloads wear them out sooner than lighter ones at the same production.</p>
       </div>
       <div>
-        <h2>What efficiency buys</h2>
-        <p>Beating expected points earns a bigger role the next year. Each point per game over expected adds about half a point of expected points the next season for running backs, and about 0.4 for receivers and tight ends. The efficiency itself only carries over at about a quarter.</p>
-        <p>The 2027 projection uses this season's points per game, age and talent band. Out of sample it misses by about 8% less than assuming a player repeats his season (3.3 points per game for receivers, 3.8 for backs). The curves only include players who played the next season, so true decline is steeper than shown.</p>
+        <h2>How the bands are built</h2>
+        <p>Production band is a player's per-game PPR rank at his position over his last two seasons. Workload is heavier or lighter than others in that band, by targets and carries per game (attempts and carries for quarterbacks) adjusted for era. Starter means top 24 per game for backs and receivers and top 12 for tight ends and quarterbacks, with six or more games. Players who get hurt, lose the job or retire count as not starters, so nothing is hidden by who drops out.</p>
+        <p>Projections are expected PPR points per team game, missed games counting as zero: the average of the band model and an age and talent model. Tested on 2008 to 2023, that average beat either alone over three seasons at every position, by 1% to 2%.</p>
       </div>
     </section>
 
     <section class="wrap na-controls fx-controls">
       <div class="fx-ctl"><span class="fx-lab">Position</span><div class="toggle" id="pos" role="group" aria-label="Position">
         <button type="button" data-v="RB">RB</button><button type="button" data-v="WR">WR</button><button type="button" data-v="TE">TE</button><button type="button" data-v="QB">QB</button></div></div>
-      <div class="fx-ctl"><span class="fx-lab">Talent band</span><div class="toggle" id="band" role="group" aria-label="Talent band">
-        <button type="button" data-v="all">All</button><button type="button" data-v="0">No top-12</button><button type="button" data-v="1">One</button><button type="button" data-v="2+">Two or more</button></div></div>
+      <div class="fx-ctl"><span class="fx-lab">Production, last two seasons</span><div class="toggle" id="perf" role="group" aria-label="Production band">
+        <button type="button" data-v="Top 6">Top 6</button><button type="button" data-v="7-12">7 to 12</button><button type="button" data-v="13-24">13 to 24</button><button type="button" data-v="25-36">25 to 36</button></div></div>
+      <div class="fx-ctl"><span class="fx-lab">Workload within the band</span><div class="toggle" id="vol" role="group" aria-label="Workload">
+        <button type="button" data-v="All">All</button><button type="button" data-v="Heavier workload">Heavier</button><button type="button" data-v="Lighter workload">Lighter</button></div></div>
     </section>
 
     <section class="wrap ag-charts">
       <figure class="na-quad">
-        <figcaption><h2>Change in points per game the next season</h2><p class="hint">By age at the start of the season and career top-12 finishes so far. Bigger dots have more players; hollow dots have fewer than 10.</p></figcaption>
-        <svg id="curve" viewBox="0 0 560 360" role="img" aria-label="Year-over-year change in PPR points per game by age and talent band"></svg>
+        <figcaption><h2 id="c-title">How long they stay starters</h2><p class="hint" id="c-hint"></p></figcaption>
+        <svg id="curve" viewBox="0 0 560 360" role="img" aria-label="Share of players still starters in each of the next five seasons, by age"></svg>
       </figure>
-      <figure class="na-quad">
-        <figcaption><h2>Role or efficiency</h2><p class="hint">The same change split into expected points (role) and points over expected (efficiency), all players.</p></figcaption>
-        <svg id="split" viewBox="0 0 560 360" role="img" aria-label="Change in role and in efficiency by age"></svg>
-      </figure>
+      <div>
+        <h2 class="ag-h2">The band by age</h2>
+        <p class="hint">Share still a starter each season after, and starter seasons out of the next five. Small groups lean toward the band's overall rate.</p>
+        <table class="na-board ag-grid" id="grid"></table>
+      </div>
     </section>
 
     <section class="wrap">
       <div class="pc-board-head">
-        <h2>2027 projections</h2>
-        <p class="hint">PPR points per game. Age is at the start of 2026. Efficiency's push is how much his points over expected this year should add to (or take from) his 2027 role. Click a column to sort.</p>
+        <h2>Every current player</h2>
+        <p class="hint">Band from 2025 and 2026. Starter years is out of the next five; "under 50%" is the first season his band's odds of being a starter fall below half. Projections are PPR points per team game. Select a player to show his band above.</p>
       </div>
       <div class="na-scroll"><table class="na-board fx-board" id="board"></table></div>
     </section>
@@ -121,13 +124,13 @@
 
   <footer class="site-foot">
     <div class="wrap">
-      <p>Play-by-play from nflverse, 2000 to 2026 for top-12 finishes (season PPR totals), 2016 to 2026 for the curves. Players with six or more games in both seasons. Ages from nflverse player data. See <a href="/methodology/">the method</a> for details.</p>
+      <p>Play-by-play from nflverse, 2000 to 2026. Bands are learned from 2000 to 2021, the seasons with five years observed after them. Ages from nflverse player data. See <a href="/methodology/">the method</a> for details.</p>
       <p>Not affiliated with the NFL or any team.</p>
     </div>
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/fantasy/aging/ag.js?v=1"></script>
+  <script src="/fantasy/aging/ag.js?v=3"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>

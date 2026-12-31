@@ -1029,3 +1029,20 @@ table.na-board { border-collapse: separate; border-spacing: 0; width: 100%; min-
 .ag-line { fill: none; stroke-width: 2; }
 .ag-band { display: inline-block; min-width: 1.6rem; text-align: center; border: 1.5px solid; border-radius: 10px; padding: 0 6px; }
 @media (max-width: 860px) { .ag-charts { grid-template-columns: 1fr; } }
+.ag-tiers { margin: 4px 0 14px; }
+.ag-tier { display: inline-block; border: 1.5px solid; border-radius: 10px; padding: 0 8px; font-size: 0.78rem; }
+.ag-rng { color: var(--text-2); }
+.ag-comps td { height: auto !important; padding: 10px 8px 14px !important; background: var(--bg-2, rgba(255,255,255,0.02)); }
+.ag-comps ul { margin: 0; padding-left: 18px; }
+.ag-comps li { margin: 3px 0; font-size: 0.85rem; color: var(--text-2); white-space: normal; text-align: left; }
+.ag-comps li b { color: var(--text); font-weight: 600; }
+.ag-ch { margin: 0 0 6px; font-size: 0.8rem; color: var(--text-3); text-align: left; }
+.ag-test { margin-top: 14px; max-width: 80ch; }
+.fx-board .ag-comps td { text-align: left; }
+.ag-h2 { margin: 0 0 4px; }
+table.ag-grid { min-width: 0; margin-top: 10px; }
+.ag-grid th, .ag-grid td { padding: 0 4px; }
+.ag-n { color: var(--text-3); }
+.ag-bd span { margin-left: 7px; font-size: 0.74rem; color: var(--text-3); }
+.ag-charts > div { overflow-x: auto; min-width: 0; }
+.ag-charts > figure { min-width: 0; }
