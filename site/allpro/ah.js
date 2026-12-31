@@ -9,8 +9,8 @@
   const wp = (r) => (r.n ? (r.w + 0.5 * r.t) / r.n : null);
   const f3 = (v) => (v == null ? "\u2013" : (v >= 0 ? "+" : "\u2212") + Math.abs(v).toFixed(3));
   const pct = (v) => (v == null ? "\u2013" : Math.round(v * 100) + "%");
-  const val = (r) => (S.metric === "epa" ? r.epa : wp(r));
-  const fmt = (v) => (S.metric === "epa" ? f3(v) : pct(v));
+  const val = (r) => (S.metric !== "win" ? r.epa : wp(r));
+  const fmt = (v) => (S.metric !== "win" ? f3(v) : pct(v));
   const qual = (q) => q.full.n >= 8 && q.miss.n >= 8;
   const last = (n) => n.split(" ").slice(-1)[0];
 
@@ -35,8 +35,8 @@
     D.qbs = D.raw.map((q) => {
       const games = [], mates = new Map();
       q.games.forEach((g) => {
-        const grp = group(g[2], g[0]), pres = new Set(g[7]), miss = grp.filter((p) => !pres.has(p));
-        games.push([g[0], g[1], g[2], g[3], g[4], g[5], g[6], grp.length, miss.map(nameOf)]);
+        const grp = group(g[2], g[0]), pres = new Set(g[8]), miss = grp.filter((p) => !pres.has(p));
+        games.push([g[0], g[1], g[2], g[3], g[4], S.metric === "adj" ? g[7] : g[5], g[6], grp.length, miss.map(nameOf)]);
         grp.forEach((p) => { const m = mates.get(p) || { on: [], off: [], seasons: new Set() }; (pres.has(p) ? m.on : m.off).push(games[games.length - 1]); m.seasons.add(g[0]); mates.set(p, m); });
       });
       const G = games.filter((g) => g[7]);
@@ -77,7 +77,7 @@
     let Q = D.qbs.filter(qual);
     const key = { drop: (q) => val(q.full) - val(q.miss), full: (q) => val(q.full), miss: (q) => val(q.miss) }[S.sort];
     Q.sort((a, b) => key(b) - key(a));
-    const epa = S.metric === "epa";
+    const epa = S.metric !== "win";
     const lo = epa ? -0.25 : 0, hi = epa ? 0.35 : 1;
     const ticks = epa ? [-0.2, -0.1, 0, 0.1, 0.2, 0.3] : [0, 0.25, 0.5, 0.75, 1];
     const tl = (t) => (epa ? (t > 0 ? "+" : t < 0 ? "\u2212" : "") + Math.abs(t).toFixed(1) : Math.round(t * 100) + "%");
@@ -104,7 +104,7 @@
       row.querySelector("svg").addEventListener("mouseleave", untip);
       box.appendChild(row);
     });
-    $("#fig-hint").textContent = `${Q.length} quarterbacks with at least 8 starts each way. ${epa ? "EPA per dropback" : "Win percentage"}, regular season. The number over each line is the change when someone is missing. Select a row for his breakdown.`;
+    $("#fig-hint").textContent = `${Q.length} quarterbacks with at least 8 starts each way. ${S.metric === "adj" ? "EPA per dropback adjusted for each opponent's pass defense" : epa ? "EPA per dropback" : "Win percentage"}, regular season. The number over each line is the change when someone is missing. Select a row for his breakdown.`;
   }
 
   const zero = (g) => !g[7] || g[8].length >= g[7];
@@ -228,8 +228,8 @@
     tb.querySelectorAll("tbody tr").forEach((tr) => tr.addEventListener("click", () => pick(tr.dataset.id)));
   }
 
-  ["metric", "sort"].forEach((id) => { const b = $("#" + id); b.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(S[id] === x.dataset.v)); x.addEventListener("click", () => { S[id] = x.dataset.v; b.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); dumb(); }); }); });
-  fetch("/data/allpro_help2.json?v=4").then((r) => r.json()).then((d) => {
+  ["metric", "sort"].forEach((id) => { const b = $("#" + id); b.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(S[id] === x.dataset.v)); x.addEventListener("click", () => { const was = S.metric; S[id] = x.dataset.v; b.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); if (id === "metric" && (was === "adj" || S.metric === "adj")) refresh(); else dumb(); }); }); });
+  fetch("/data/allpro_help2.json?v=5").then((r) => r.json()).then((d) => {
     D = d; D.raw = d.qbs;
     const cnt = {}; d.players.forEach((p) => (cnt[p[0]] = (cnt[p[0]] || 0) + 1));
     D.labels = []; D.byLabel = new Map();

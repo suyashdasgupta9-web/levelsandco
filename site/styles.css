@@ -1172,3 +1172,9 @@ table.ah-mates { width: 100%; border-collapse: collapse; font-size: 0.85rem; fon
 .ah-add label { display: flex; flex-direction: column; gap: 3px; font-size: 0.74rem; color: var(--text-3); }
 .ah-add input, .ah-add select { font: inherit; font-size: 0.86rem; color: var(--text); background: var(--bg); border: 1px solid var(--rule-2); border-radius: 4px; padding: 6px 8px; min-width: 15rem; }
 .ah-add select { min-width: 6rem; }
+.ah-posfig { margin: 6px 0 0; max-width: 760px; }
+.ah-posfig svg { width: 100%; height: auto; display: block; }
+.ah-pl { font-size: 13px; fill: var(--text); }
+.ah-pn { font-size: 11px; fill: var(--text-3); }
+.ah-ci { stroke: #e46f3a; stroke-opacity: 0.5; stroke-width: 3; stroke-linecap: round; }
+.ah-posfig figcaption { margin-top: 8px; max-width: 80ch; }
