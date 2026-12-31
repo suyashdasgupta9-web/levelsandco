@@ -17,7 +17,7 @@
   const T = () => (S.nm ? "All-Pro or near miss" : "All-Pro");
   // near-miss selection: preset on/off and custom additions
   const NMS = { off: new Set((U.get("off") || "").split(",").filter(Boolean).map(Number)), add: (U.get("add") || "").split(",").filter(Boolean).map((x) => { const [p, y] = x.split("."); return { p: +p, years: [+y], why: "your pick", custom: true }; }) };
-  const span = (ys, only) => only || [...new Set(ys.flatMap((y) => [y, y + 1, y + 2]))].filter((y) => y <= 2026).sort();
+  const span = (ys, only) => only || [...new Set(ys.flatMap((y) => [y, y + 1]))].filter((y) => y <= 2026).sort();
   function eligMap() {
     const E = new Map();
     const put = (p, seasons, info) => { let e = E.get(p); if (!e) { e = { seasons: new Set(), info }; E.set(p, e); } else if (info.nm) { e.info = { ...e.info, nmSel: info.sel, why: info.why }; } seasons.forEach((y) => e.seasons.add(y)); };
@@ -50,7 +50,7 @@
   function nmBox() {
     const nb = $("#nm-box"); nb.hidden = !S.nm; if (!S.nm) return;
     const row = (n) => `<li><label><input type="checkbox" data-p="${n.p}"${NMS.off.has(n.p) ? "" : " checked"}> <b>${D.players[n.p][0]}</b> ${D.players[n.p][1]}</label><small>${(D.ap.find((x) => x.p === n.p) || {}).years ? `All-Pro ${D.ap.find((x) => x.p === n.p).years.join(", ")}; ` : ""}near miss ${n.years.join(", ")}; counts ${span(n.years, n.only).join(", ")}; ${n.why}</small>${n.custom ? `<button type="button" class="ah-x" data-rm="${n.p}" aria-label="Remove ${D.players[n.p][0]}">Remove</button>` : ""}</li>`;
-    nb.innerHTML = `<p><b>Near misses.</b> Players who never made AP All-Pro but played at that level. Each counts in his near-miss season and the two after it, the same rule as an All-Pro. Untick anyone you don't buy, or add your own.</p>
+    nb.innerHTML = `<p><b>Near misses.</b> Players who never made AP All-Pro but played at that level. Each counts in his near-miss season and the one after it, the same rule as an All-Pro. Untick anyone you don't buy, or add your own.</p>
       <ul>${nmList().map(row).join("")}</ul>
       <form class="ah-add" id="nm-add"><label>Player <input list="nm-names" id="nm-name" autocomplete="off" placeholder="Start typing a name"></label>
         <label>Near-miss season <select id="nm-year">${Array.from({ length: 14 }, (_, i) => 2026 - i).map((y) => `<option${y === 2025 ? " selected" : ""}>${y}</option>`).join("")}</select></label>
