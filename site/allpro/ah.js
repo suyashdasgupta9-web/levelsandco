@@ -20,7 +20,7 @@
   const span = (ys, only) => only || [...new Set(ys.flatMap((y) => [y, y + 1, y + 2]))].filter((y) => y <= 2026).sort();
   function eligMap() {
     const E = new Map();
-    const put = (p, seasons, info) => { const e = E.get(p) || { seasons: new Set(), info }; seasons.forEach((y) => e.seasons.add(y)); E.set(p, e); };
+    const put = (p, seasons, info) => { let e = E.get(p); if (!e) { e = { seasons: new Set(), info }; E.set(p, e); } else if (info.nm) { e.info = { ...e.info, nmSel: info.sel, why: info.why }; } seasons.forEach((y) => e.seasons.add(y)); };
     D.ap.forEach((a) => put(a.p, span(a.years), { nm: false, sel: a.years }));
     if (S.nm) nmList().forEach((n) => { if (!NMS.off.has(n.p)) put(n.p, span(n.years, n.only), { nm: true, sel: n.years, why: n.why }); });
     return E;
@@ -44,12 +44,12 @@
       return { id: q.id, name: q.name, team: q.team, games, starts: games.length, seasons: `${Math.min(...yrs)}-${Math.max(...yrs)}`,
         all: sumG(games), grp: sumG(G), full: sumG(G.filter((g) => !g[8].length)), miss: sumG(G.filter((g) => g[8].length)), none: sumG(games.filter((g) => !g[7])),
         bym: [sumG(G.filter((g) => !g[8].length)), sumG(G.filter((g) => g[8].length === 1)), sumG(G.filter((g) => g[8].length >= 2))],
-        mates: [...mates].map(([p, m]) => { const i = E.get(p).info; return { name: nameOf(p), pos: D.players[p][1], sel: i.sel, nm: i.nm, why: i.why, seasons: [...m.seasons].sort(), on: sumG(m.on), off: sumG(m.off) }; }) };
+        mates: [...mates].map(([p, m]) => { const i = E.get(p).info; return { name: nameOf(p), pos: D.players[p][1], sel: i.sel, nm: i.nm, nmSel: i.nmSel, why: i.why, seasons: [...m.seasons].sort(), on: sumG(m.on), off: sumG(m.off) }; }) };
     });
   }
   function nmBox() {
     const nb = $("#nm-box"); nb.hidden = !S.nm; if (!S.nm) return;
-    const row = (n) => `<li><label><input type="checkbox" data-p="${n.p}"${NMS.off.has(n.p) ? "" : " checked"}> <b>${D.players[n.p][0]}</b> ${D.players[n.p][1]}</label><small>near miss ${n.years.join(", ")}; counts ${span(n.years, n.only).join(", ")}; ${n.why}</small>${n.custom ? `<button type="button" class="ah-x" data-rm="${n.p}" aria-label="Remove ${D.players[n.p][0]}">Remove</button>` : ""}</li>`;
+    const row = (n) => `<li><label><input type="checkbox" data-p="${n.p}"${NMS.off.has(n.p) ? "" : " checked"}> <b>${D.players[n.p][0]}</b> ${D.players[n.p][1]}</label><small>${(D.ap.find((x) => x.p === n.p) || {}).years ? `All-Pro ${D.ap.find((x) => x.p === n.p).years.join(", ")}; ` : ""}near miss ${n.years.join(", ")}; counts ${span(n.years, n.only).join(", ")}; ${n.why}</small>${n.custom ? `<button type="button" class="ah-x" data-rm="${n.p}" aria-label="Remove ${D.players[n.p][0]}">Remove</button>` : ""}</li>`;
     nb.innerHTML = `<p><b>Near misses.</b> Players who never made AP All-Pro but played at that level. Each counts in his near-miss season and the two after it, the same rule as an All-Pro. Untick anyone you don't buy, or add your own.</p>
       <ul>${nmList().map(row).join("")}</ul>
       <form class="ah-add" id="nm-add"><label>Player <input list="nm-names" id="nm-name" autocomplete="off" placeholder="Start typing a name"></label>
@@ -61,7 +61,8 @@
     $("#nm-add").addEventListener("submit", (e) => {
       e.preventDefault(); const v = $("#nm-name").value.trim(), y = +$("#nm-year").value, p = D.byLabel.get(v);
       if (p == null) { $("#nm-msg").textContent = "Pick a name from the list. Linemen and skill players from 2013 on."; return; }
-      if (D.ap.some((a) => a.p === p)) { $("#nm-msg").textContent = `${D.players[p][0]} is already counted as an All-Pro.`; return; }
+      const apy = (D.ap.find((a) => a.p === p) || {}).years;
+      if (apy && span([y]).every((s) => span(apy).includes(s))) { $("#nm-msg").textContent = `${D.players[p][0]} already counts in ${span([y]).join(", ")} as an All-Pro.`; return; }
       const ex = nmList().find((n) => n.p === p);
       if (ex) { if (!ex.years.includes(y)) { ex.years = [...ex.years, y].sort(); if (!ex.custom) ex._extra = [...(ex._extra || []), y]; } } else NMS.add.push({ p, years: [y], why: "your pick", custom: true });
       NMS.off.delete(p); refresh(true);
@@ -188,7 +189,7 @@
         <div><h3 class="na-h3">By how many were missing</h3>${q.bym.map((r, i) => `<div class="ah-bm"><span>${bm[i]}</span><span class="ah-bmr">${r.n ? rec(r) : "\u2013"}</span><span class="na-bar ah-bb">${r.n ? bar(r.epa, i ? MISS : FULL) : ""}</span><span class="na-pv">${r.n ? f3(r.epa) : ""}</span></div>`).join("")}</div>
         <div><h3 class="na-h3">Teammate by teammate</h3><p class="hint">Only seasons when he was in the group. Bars are EPA per dropback with him (blue) and without (orange).</p>
           <table class="ah-mates"><thead><tr><th class="left">Teammate</th><th>With him</th><th>Without</th><th class="ah-bh"></th></tr></thead><tbody>
-          ${mates.map((m) => `<tr><td class="left"><b>${m.name}</b>${m.nm ? ' <span class="ah-nmt">near miss</span>' : ""}<small>${m.pos ? m.pos + ", " : ""}${m.nm ? `near miss ${m.sel.join(", ")} (${m.why})` : "All-Pro " + m.sel.join(", ")}</small></td><td>${rec(m.on)}<small>${f3(m.on.epa)}</small></td><td>${m.off.n ? rec(m.off) : "never out"}<small>${m.off.n ? f3(m.off.epa) : ""}</small></td>
+          ${mates.map((m) => `<tr><td class="left"><b>${m.name}</b>${m.nm || m.nmSel ? ' <span class="ah-nmt">near miss</span>' : ""}<small>${m.pos ? m.pos + ", " : ""}${m.nm ? `near miss ${m.sel.join(", ")} (${m.why})` : "All-Pro " + m.sel.join(", ") + (m.nmSel ? `; near miss ${m.nmSel.join(", ")} (${m.why})` : "")}</small></td><td>${rec(m.on)}<small>${f3(m.on.epa)}</small></td><td>${m.off.n ? rec(m.off) : "never out"}<small>${m.off.n ? f3(m.off.epa) : ""}</small></td>
             <td class="ah-pair"><span class="na-bar ah-bb">${bar(m.on.epa, FULL)}</span><span class="na-bar ah-bb">${m.off.n ? bar(m.off.epa, MISS) : ""}</span></td></tr>`).join("")}</tbody></table></div></div>` : ""}
       <h3 class="na-h3">Every start</h3><p class="hint">One square per game, a row per season. Filled is a win, hollow a loss. Blue: full group playing; orange: at least one missing; gray: no All-Pro group that season.</p>
       <div class="ah-strip" id="strip"></div>`;
