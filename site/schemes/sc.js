@@ -14,7 +14,7 @@
   function setURL() { const p = new URLSearchParams(); if (S.s !== 2026) p.set("s", S.s); if (S.cur) p.set("t", S.cur); history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); }
   const curRow = () => D.rows.find((r) => r.s === S.s && r.t === S.cur) || D.rows.filter((r) => r.s === S.s).sort((a, b) => b.epa - a.epa)[0];
 
-  function legend() { $("#legend").innerHTML = D.fams.map((f) => `<span><i style="background:${COL[f.id]}"></i>${f.name}</span>`).join(""); }
+  function legend() { $("#legend").innerHTML = $("#legend2").innerHTML = D.fams.map((f) => `<span><i style="background:${COL[f.id]}"></i>${f.name}</span>`).join(""); }
 
   function map() {
     const svg = $("#map"), W = 640, H = 520, P = 30;
@@ -51,7 +51,7 @@
     }).join("");
     const own = r.caller ? D.rows.filter((x) => x.caller === r.caller && key(x) !== key(r)).sort((a, b) => a.s - b.s) : [];
     const zz = (a, b) => Math.sqrt(F.reduce((s, k) => s + (a.z[k] - b.z[k]) ** 2, 0));
-    $("#detail").innerHTML = `<div class="sc-dh"><div><h2>${r.t} ${r.s}</h2><p class="hint">${r.caller ? `Playcaller: ${r.caller}. ` : ""}${f3(r.epa)} EPA per play, ${Math.round(r.sr * 100)}% success.</p></div>
+    $("#detail").innerHTML = `<div class="sc-dh"><div><h2>${r.t} ${r.s}</h2><p class="hint">${r.caller ? `Playcaller: ${r.caller}. ` : ""}${f3(r.epa)} EPA per play (${ordn(r.rk)}), ${Math.round(r.sr * 100)}% success. Dropbacks ${f3(r.pe)}, runs ${f3(r.re)}.</p></div>
         <label class="zn-pick"><span class="sr">Team</span><select id="pick">${D.rows.filter((x) => x.s === S.s).sort((a, b) => a.t.localeCompare(b.t)).map((x) => `<option${x.t === r.t ? " selected" : ""}>${x.t}</option>`).join("")}</select></label></div>
       <p class="sc-fam"><i style="background:${COL[r.fam]}"></i><b>${fm.name}.</b> ${fm.desc}</p>
       <h3 class="na-h3">Habits against the league</h3><p class="hint">Bars run from the league average in the middle; longest first.</p><div class="sc-bars">${bars}</div>
@@ -75,6 +75,26 @@
     $("#follow").textContent = `In ${b} of the ${n} cases since 2023 where a playcaller changed teams, his new offense looked more like his old one than like what his new team ran the year before: average similarity ${avgO} against ${avgT}. Mike McDaniel's 2026 Chargers look like his Dolphins (91) and nothing like the 2025 Chargers (25); Kellen Moore's Saints look like his Eagles (89), not the 2024 Saints (28). The exception is Arthur Smith, whose Steelers looked like the Steelers (85), not his Falcons (14).`;
   }
 
+  function coaches() {
+    const C = D.coaches.slice(), Y = [2022, 2023, 2024, 2025, 2026];
+    const k = { avgsim: (c) => -c.avgsim, change: (c) => c.avgsim, epa: (c) => -c.epa }[S.cs || "avgsim"];
+    C.sort((a, b) => k(a) - k(b));
+    const rows = C.map((c) => {
+      const by = {}; c.seasons.forEach((x, i) => (by[x.s] = { ...x, sim: i ? c.sims[i - 1] : null }));
+      const cells = Y.map((y) => { const x = by[y]; if (!x) return `<div class="sc-cc empty" role="cell"></div>`; const r = D.rows.find((o) => o.t === x.t && o.s === x.s);
+        return `<div class="sc-cc" role="cell">${x.sim != null ? `<span class="sc-sim">${x.sim}</span>` : ""}<button type="button" class="sc-blk" data-t="${x.t}" data-s="${x.s}" style="background:${COL[x.fam]}"><b>${x.t}</b><span>${f3(x.epa)}</span></button></div>`; }).join("");
+      return `<div class="sc-cr" role="row"><div class="sc-cn" role="cell">${c.name}</div>${cells}<div class="sc-cs" role="cell">${c.nfam === 1 ? "One family" : c.nfam + " families"}<small>similarity ${Math.round(c.avgsim)}, ${f3(c.epa)} EPA</small></div></div>`;
+    }).join("");
+    $("#coaches").innerHTML = `<div class="sc-cr sc-ch" role="row"><div class="sc-cn" role="columnheader">Playcaller</div>${Y.map((y) => `<div class="sc-cc" role="columnheader">${y}</div>`).join("")}<div class="sc-cs" role="columnheader">Summary</div></div>` + rows;
+    document.querySelectorAll("#coaches .sc-blk").forEach((b) => {
+      const r = D.rows.find((o) => o.t === b.dataset.t && o.s === +b.dataset.s);
+      b.addEventListener("mousemove", (e) => tip(e, `<b>${r.t} ${r.s}</b>, ${r.caller}<br>${fam(r.fam).name}<br>${f3(r.epa)} EPA per play, ${ordn(r.rk)} of 32; ${Math.round(r.sr * 100)}% success<br>Dropbacks ${f3(r.pe)} EPA, ${Math.round(r.psr * 100)}% success<br>Runs ${f3(r.re)} EPA, ${Math.round(r.rsr * 100)}% success`));
+      b.addEventListener("mouseleave", untip);
+      b.addEventListener("click", () => { S.s = r.s; S.cur = r.t; seasons(); render(); $(".sc-top").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    });
+  }
+  const ordn = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
+
   function board() {
     const cols = ["motion", "play_action", "under_center", "pistol", "rpo", "screen", "no_huddle", "heavy", "empty", "outside_run", "gun_run", "on_move", "pass_oe", "adot"];
     const R = D.rows.filter((r) => r.s === S.s).sort((a, b) => S.bd * ((S.bs === "epa" ? a.epa - b.epa : S.bs === "fam" ? a.fam - b.fam : a.z[S.bs] - b.z[S.bs])));
@@ -91,10 +111,11 @@
   }
   function render() { map(); detail(); fams(); board(); setURL(); }
 
-  fetch("/data/schemes.json?v=1").then((r) => r.json()).then((d) => {
+  fetch("/data/schemes.json?v=2").then((r) => r.json()).then((d) => {
     D = d; F = d.features; $("#m-n").textContent = d.rows.length;
     ALL = []; for (let i = 0; i < d.rows.length; i++) for (let j = i + 1; j < d.rows.length; j++) ALL.push(Math.sqrt(F.reduce((s, k) => s + (d.rows[i].z[k] - d.rows[j].z[k]) ** 2, 0)));
     ALL.sort((a, b) => a - b);
-    legend(); seasons(); moves(); render();
+    legend(); seasons(); moves(); render(); coaches();
+    const cb = $("#csort"); cb.querySelectorAll("button").forEach((x) => x.addEventListener("click", () => { S.cs = x.dataset.v; cb.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); coaches(); }));
   });
 })();

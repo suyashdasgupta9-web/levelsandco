@@ -1229,3 +1229,16 @@ td.po-pva { cursor: help; text-decoration: underline dotted var(--text-3); text-
 .sc-cm button:hover { background: var(--text-3); }
 .sc-mv { color: var(--text-2); }
 @media (max-width: 900px) { .sc-top, .sc-two { grid-template-columns: 1fr; } .sc-fams { grid-template-columns: 1fr; } .sc-bar { grid-template-columns: 8.5rem 1fr 4rem; } }
+.sc-coaches { min-width: 860px; }
+.sc-cr { display: grid; grid-template-columns: 11rem repeat(5, minmax(0, 1fr)) 11rem; align-items: center; border-bottom: 1px solid var(--rule-2); min-height: 52px; }
+.sc-ch { min-height: 30px; font-size: 0.76rem; color: var(--text-3); border-bottom-color: var(--text-3); }
+.sc-cn { font-size: 0.88rem; }
+.sc-cc { position: relative; padding: 0 6px 0 22px; }
+.sc-ch .sc-cc { padding-left: 22px; }
+.sc-sim { position: absolute; left: 0; width: 22px; text-align: center; top: 50%; transform: translateY(-50%); font-size: 0.7rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.sc-blk { display: flex; justify-content: space-between; align-items: baseline; width: 100%; border: 0; border-radius: 4px; padding: 6px 8px; font: inherit; color: #111; cursor: pointer; }
+.sc-blk b { font-size: 0.82rem; }
+.sc-blk span { font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+.sc-blk:hover, .sc-blk:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.sc-cs { font-size: 0.84rem; padding-left: 10px; }
+.sc-cs small { display: block; color: var(--text-3); font-size: 0.72rem; }

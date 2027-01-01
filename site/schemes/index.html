@@ -8,7 +8,7 @@
   <title>Offensive scheme families | Levels and Concepts</title>
   <meta name="description" content="Every NFL offense since 2022 mapped by what it does before and at the snap: motion, play action, under center, RPOs, screens, tempo and more, grouped into scheme families, with how each playcaller's style travels when he changes teams.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=65">
+  <link rel="stylesheet" href="/styles.css?v=66">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -114,6 +114,13 @@
       <div class="na-scroll"><table class="na-board fx-board sc-moves" id="moves"></table></div>
     </section>
 
+    <section class="wrap ah-sec">
+      <div class="ah-sech"><h2>Coaches through time</h2><p class="ah-secl" id="coach-l">Every playcaller with two or more seasons since 2022, one block per season, colored by family. The number between two blocks is how similar that season's offense was to his previous one, from 0 to 100. Select a block to see that offense. Sticking with a style has almost nothing to do with how well it works: the eight most consistent playcallers average +0.017 EPA per play, the least consistent +0.014. Shanahan and Hackett are equally set in their ways, at opposite ends of the league.</p></div>
+      <div class="sc-legend" id="legend2"></div>
+      <div class="na-controls"><div class="toggle" id="csort" role="group" aria-label="Sort coaches"><button type="button" data-v="avgsim" aria-pressed="true">Most consistent</button><button type="button" data-v="change">Most change</button><button type="button" data-v="epa">Best EPA per play</button></div></div>
+      <div class="na-scroll"><div class="sc-coaches" id="coaches" role="table"></div></div>
+    </section>
+
     <section class="wrap">
       <div class="pc-board-head">
         <h2 id="board-h">Every offense</h2>
@@ -133,7 +140,7 @@
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/schemes/sc.js?v=2"></script>
+  <script src="/schemes/sc.js?v=4"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
