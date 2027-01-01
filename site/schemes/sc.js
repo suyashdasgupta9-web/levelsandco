@@ -51,7 +51,7 @@
     }).join("");
     const own = r.caller ? D.rows.filter((x) => x.caller === r.caller && key(x) !== key(r)).sort((a, b) => a.s - b.s) : [];
     const zz = (a, b) => Math.sqrt(F.reduce((s, k) => s + (a.z[k] - b.z[k]) ** 2, 0));
-    $("#detail").innerHTML = `<div class="sc-dh"><div><h2>${r.t} ${r.s}</h2><p class="hint">${r.caller ? `Playcaller: ${r.caller}. ` : ""}${f3(r.epa)} EPA per play (${ordn(r.rk)}), ${Math.round(r.sr * 100)}% success. Dropbacks ${f3(r.pe)}, runs ${f3(r.re)}.</p></div>
+    $("#detail").innerHTML = `<div class="sc-dh"><div><h2>${r.t} ${r.s}</h2><p class="hint">${r.caller ? `Playcaller: ${r.caller}${r.cnote ? ` (${r.cnote})` : ""}. ` : ""}${f3(r.epa)} EPA per play (${ordn(r.rk)}), ${Math.round(r.sr * 100)}% success. Dropbacks ${f3(r.pe)}, runs ${f3(r.re)}.</p></div>
         <label class="zn-pick"><span class="sr">Team</span><select id="pick">${D.rows.filter((x) => x.s === S.s).sort((a, b) => a.t.localeCompare(b.t)).map((x) => `<option${x.t === r.t ? " selected" : ""}>${x.t}</option>`).join("")}</select></label></div>
       <p class="sc-fam"><i style="background:${COL[r.fam]}"></i><b>${fm.name}.</b> ${fm.desc}</p>
       <h3 class="na-h3">Habits against the league</h3><p class="hint">Bars run from the league average in the middle; longest first.</p><div class="sc-bars">${bars}</div>
@@ -72,7 +72,7 @@
   function moves() {
     $("#moves").innerHTML = `<thead><tr class="cols"><th class="left">Playcaller</th><th class="left">Move</th><th>Like his old offense</th><th>Like his new team's old offense</th><th class="left"></th></tr></thead><tbody>${D.moves.map((m) => `<tr><td class="left">${m.caller}</td><td class="left">${m.frm} ${m.s - 1} \u2192 ${m.to} ${m.s}</td><td class="heat"><span style="background:${heat(m.own - 50, 50)}">${m.own}</span></td><td class="heat"><span style="background:${heat(m.team - 50, 50)}">${m.team}</span></td><td class="left sc-mv">${m.own > m.team + 5 ? "Brought his style" : m.team > m.own + 5 ? "Took on the team's style" : "About even"}</td></tr>`).join("")}</tbody>`;
     const n = D.moves.length, b = D.moves.filter((m) => m.own > m.team).length, avgO = Math.round(D.moves.reduce((s, m) => s + m.own, 0) / n), avgT = Math.round(D.moves.reduce((s, m) => s + m.team, 0) / n);
-    $("#follow").textContent = `In ${b} of the ${n} cases since 2023 where a playcaller changed teams, his new offense looked more like his old one than like what his new team ran the year before: average similarity ${avgO} against ${avgT}. Mike McDaniel's 2026 Chargers look like his Dolphins (91) and nothing like the 2025 Chargers (25); Kellen Moore's Saints look like his Eagles (89), not the 2024 Saints (28). The exception is Arthur Smith, whose Steelers looked like the Steelers (85), not his Falcons (14).`;
+    $("#follow").textContent = `In ${b} of the ${n} cases since 2023 where a playcaller changed teams, his new offense looked more like his old one than like what his new team ran the year before: average similarity ${avgO} against ${avgT}. Mike McDaniel's 2026 Chargers look like his Dolphins (91) and nothing like the 2025 Chargers (25); Klint Kubiak's 2025 Seahawks matched his Saints (100), not the 2024 Seahawks (31). The exceptions go the other way hard: Arthur Smith's Steelers looked like the Steelers (85), not his Falcons (14), and Drew Petzing's 2026 Lions look like the Lions (95) more than his Cardinals (64).`;
   }
 
   function coaches() {
@@ -88,7 +88,7 @@
     $("#coaches").innerHTML = `<div class="sc-cr sc-ch" role="row"><div class="sc-cn" role="columnheader">Playcaller</div>${Y.map((y) => `<div class="sc-cc" role="columnheader">${y}</div>`).join("")}<div class="sc-cs" role="columnheader">Summary</div></div>` + rows;
     document.querySelectorAll("#coaches .sc-blk").forEach((b) => {
       const r = D.rows.find((o) => o.t === b.dataset.t && o.s === +b.dataset.s);
-      b.addEventListener("mousemove", (e) => tip(e, `<b>${r.t} ${r.s}</b>, ${r.caller}<br>${fam(r.fam).name}<br>${f3(r.epa)} EPA per play, ${ordn(r.rk)} of 32; ${Math.round(r.sr * 100)}% success<br>Dropbacks ${f3(r.pe)} EPA, ${Math.round(r.psr * 100)}% success<br>Runs ${f3(r.re)} EPA, ${Math.round(r.rsr * 100)}% success`));
+      b.addEventListener("mousemove", (e) => tip(e, `<b>${r.t} ${r.s}</b>, ${r.caller}${r.cnote ? `<br><small>${r.cnote}</small>` : ""}<br>${fam(r.fam).name}<br>${f3(r.epa)} EPA per play, ${ordn(r.rk)} of 32; ${Math.round(r.sr * 100)}% success<br>Dropbacks ${f3(r.pe)} EPA, ${Math.round(r.psr * 100)}% success<br>Runs ${f3(r.re)} EPA, ${Math.round(r.rsr * 100)}% success`));
       b.addEventListener("mouseleave", untip);
       b.addEventListener("click", () => { S.s = r.s; S.cur = r.t; seasons(); render(); $(".sc-top").scrollIntoView({ behavior: "smooth", block: "start" }); });
     });
@@ -111,7 +111,7 @@
   }
   function render() { map(); detail(); fams(); board(); setURL(); }
 
-  fetch("/data/schemes.json?v=2").then((r) => r.json()).then((d) => {
+  fetch("/data/schemes.json?v=3").then((r) => r.json()).then((d) => {
     D = d; F = d.features; $("#m-n").textContent = d.rows.length;
     ALL = []; for (let i = 0; i < d.rows.length; i++) for (let j = i + 1; j < d.rows.length; j++) ALL.push(Math.sqrt(F.reduce((s, k) => s + (d.rows[i].z[k] - d.rows[j].z[k]) ** 2, 0)));
     ALL.sort((a, b) => a - b);
