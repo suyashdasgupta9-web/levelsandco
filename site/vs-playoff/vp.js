@@ -74,14 +74,13 @@
     table("#best", R, S.bb, S.bbd, (k) => { if (S.bb === k) S.bbd *= -1; else { S.bb = k; S.bbd = -1; } best(); }, true);
   }
   function drops() {
-    const P = {};
-    D.rows.forEach((r0) => { const r = V(r0); if (!r || r.f.epa == null || r.o.epa == null || r.s < 2024) return; const k = r.name; const o = (P[k] = P[k] || { name: r.name, team: r.team, fd: 0, fv: 0, od: 0, ov: 0, yrs: [] }); o.fd += r.f.db; o.fv += r.f.epa * r.f.db; o.od += r.o.db; o.ov += r.o.epa * r.o.db; o.yrs.push(r.s); o.team = r.team; });
-    const L = Object.values(P).filter((o) => o.fd >= 250).map((o) => ({ ...o, f: o.fv / o.fd, o: o.ov / o.od, d: o.fv / o.fd - o.ov / o.od })).sort((a, b) => a.d - b.d);
-    const row = (o) => `<tr><td class="left tmn">${o.name}<span class="tm">${o.team}</span></td><td class="left">${o.yrs.sort().join(", ")}</td><td>${o.fd}</td><td>${f3(o.f)}</td><td>${f3(o.o)}</td><td class="heat"><span style="background:${heat(o.d, 0.2)}">${f3(o.d)}</span></td></tr>`;
-    const head = `<thead><tr class="cols"><th class="left">QB</th><th class="left">Seasons</th><th>Dropbacks against them</th><th>${ML()}/db against them</th><th>${ML()}/db against the rest</th><th>Gap</th></tr></thead>`;
-    $("#drops").innerHTML = head + `<tbody>${L.slice(0, 12).map(row).join("")}</tbody>`;
-    $("#holds").innerHTML = head + `<tbody>${L.slice(-6).reverse().map(row).join("")}</tbody>`;
-    $("#drops-h").textContent = `Biggest drops against ${GL()}, 2024\u20132026`;
+    const L = rows().filter((r) => r.o.epa != null).map((r) => ({ ...r, d: r.f.epa - r.o.epa })).sort((a, b) => a.d - b.d);
+    const row = (o) => `<tr><td class="left tmn">${o.name}<span class="tm">${o.team}</span></td><td>${o.f.db}</td><td>${f3(o.f.epa)}</td><td>${rec(o.fr)}</td><td>${f3(o.o.epa)}</td><td>${rec(o.orr)}</td><td class="heat"><span style="background:${heat(o.d, 0.2)}">${f3(o.d)}</span></td></tr>`;
+    const head = `<thead><tr class="cols"><th class="left">QB</th><th>Dropbacks against them</th><th>${ML()}/db against them</th><th>Record</th><th>${ML()}/db against the rest</th><th>Record</th><th>Gap</th></tr></thead>`;
+    $("#drops").innerHTML = L.length ? head + `<tbody>${L.slice(0, 12).map(row).join("")}</tbody>` : "";
+    $("#holds").innerHTML = L.length ? head + `<tbody>${L.slice(-6).reverse().map(row).join("")}</tbody>` : "";
+    $("#drops-h").textContent = `Biggest drops against ${GL()}, ${S.s}`;
+    $("#drops-p").textContent = L.length ? `Quarterbacks with at least ${S.min} dropbacks against ${GL()}, by ${ML()} per dropback against them minus against everyone else.${S.m === "pva" ? " PVA already adjusts for how good each defense is, so a drop here is worse play than even a tough opponent explains." : ""}` : "PVA covers 2024 to 2026; switch the measure to EPA for this season.";
   }
   function render() { text(); dumb(); board(); drops(); setURL(); }
 
