@@ -83,7 +83,7 @@
 
     <section class="wrap na-why">
       <div>
-        <h2>Who counts as the field</h2>
+        <h2 id="who-h">Who counts as the field</h2>
         <p id="field-p"></p>
       </div>
       <div>
@@ -93,14 +93,15 @@
     </section>
 
     <section class="wrap na-controls fx-controls">
+      <div class="fx-ctl"><span class="fx-lab">Opponents</span><div class="toggle" id="grp" role="group" aria-label="Opponents"><button type="button" data-v="field">Playoff field</button><button type="button" data-v="t10">Top-10 pass defenses</button></div></div>
       <div class="fx-ctl"><span class="fx-lab">Season</span><label class="zn-pick"><span class="sr">Season</span><select id="season"></select></label></div>
-      <div class="fx-ctl"><span class="fx-lab">Minimum dropbacks against the field</span><div class="toggle" id="min" role="group" aria-label="Minimum dropbacks"><button type="button" data-v="75">75</button><button type="button" data-v="150">150</button></div></div>
-      <div class="fx-ctl"><span class="fx-lab">Sort</span><div class="toggle" id="sort" role="group" aria-label="Sort"><button type="button" data-v="f">Against the field</button><button type="button" data-v="gap">Field minus the rest</button></div></div>
+      <div class="fx-ctl"><span class="fx-lab">Minimum dropbacks against them</span><div class="toggle" id="min" role="group" aria-label="Minimum dropbacks"><button type="button" data-v="75">75</button><button type="button" data-v="150">150</button></div></div>
+      <div class="fx-ctl"><span class="fx-lab">Sort</span><div class="toggle" id="sort" role="group" aria-label="Sort"><button type="button" data-v="f">Against them</button><button type="button" data-v="gap">Gap to the rest</button></div></div>
     </section>
 
     <section class="wrap">
       <figure class="ah-fig">
-        <div class="ah-key"><span><i class="ah-dot" style="background:#d6b04a"></i>Against the playoff field</span><span><i class="ah-dot" style="background:#8a9099"></i>Against everyone else</span></div>
+        <div class="ah-key"><span><i class="ah-dot" style="background:#d6b04a"></i><span class="vp-gl">Against the playoff field</span></span><span><i class="ah-dot" style="background:#8a9099"></i>Against everyone else</span></div>
         <div id="dumb" class="ah-dumb" role="list"></div>
         <figcaption class="hint" id="fig-hint"></figcaption>
       </figure>
@@ -112,7 +113,7 @@
     </section>
 
     <section class="wrap ah-sec">
-      <div class="ah-sech"><h2>Best seasons against the field since 2006</h2><p class="ah-secl">At least 150 dropbacks against playoff teams in the season.</p></div>
+      <div class="ah-sech"><h2 id="best-h">Best seasons against the field since 2006</h2><p class="ah-secl" id="best-p">At least 150 dropbacks against playoff teams in the season.</p></div>
       <div class="na-scroll"><table class="na-board fx-board" id="best"></table></div>
     </section>
   </main>
@@ -127,7 +128,7 @@
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/vs-playoff/vp.js?v=1"></script>
+  <script src="/vs-playoff/vp.js?v=2"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
