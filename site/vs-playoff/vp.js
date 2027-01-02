@@ -2,16 +2,18 @@
   "use strict";
   const { $, tip, untip, heat } = window.QS;
   const U = new URLSearchParams(location.search);
-  const S = { g: U.get("g") === "t10" ? "t10" : "field", s: +(U.get("s") || 2026), min: +(U.get("min") || 75), sort: "f", bs: "fe", bd: -1, bb: "fe", bbd: -1 };
+  const S = { m: U.get("m") === "pva" ? "pva" : "epa", g: U.get("g") === "t10" ? "t10" : "field", s: +(U.get("s") || 2026), min: +(U.get("min") || 75), sort: "f", bs: "fe", bd: -1, bb: "fe", bbd: -1 };
   const FC = "#d6b04a", OC = "#8a9099";
   let D;
   const f3 = (v) => (v == null ? "\u2013" : (v >= 0 ? "+" : "\u2212") + Math.abs(v).toFixed(3));
   const f2 = (v) => (v == null ? "\u2013" : (v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(2));
   const rec = (r) => `${r[0]}\u2013${r[1]}${r[2] ? "\u2013" + r[2] : ""}`;
-  const V = (r) => (S.g === "t10" ? { ...r, f: r.t, o: r.tn, fr: r.tr, orr: r.tnr, inf: r.int10 } : r);
+  const V0 = (r) => (S.g === "t10" ? { ...r, f: r.t, o: r.tn, fr: r.tr, orr: r.tnr, inf: r.int10 } : r);
+  const V = (r) => { const v = V0(r); if (S.m !== "pva") return v; if (!r.pv) return null; const a = r.pv[S.g + "_in"], b = r.pv[S.g + "_out"]; return { ...v, f: { ...v.f, epa: a[1], db: a[0] }, o: { ...v.o, epa: b[1], db: b[0] } }; };
+  const ML = () => (S.m === "pva" ? "PVA" : "EPA");
   const GL = () => (S.g === "t10" ? "top-10 pass defenses" : "the playoff field");
-  const rows = () => D.rows.filter((r) => r.s === S.s).map(V).filter((r) => r.f.db >= S.min);
-  function setURL() { const p = new URLSearchParams(); if (S.s !== 2026) p.set("s", S.s); if (S.min !== 75) p.set("min", S.min); if (S.g === "t10") p.set("g", "t10"); history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); }
+  const rows = () => D.rows.filter((r) => r.s === S.s).map(V).filter((r) => r && r.f.epa != null && r.f.db >= S.min);
+  function setURL() { const p = new URLSearchParams(); if (S.s !== 2026) p.set("s", S.s); if (S.min !== 75) p.set("min", S.min); if (S.g === "t10") p.set("g", "t10"); if (S.m === "pva") p.set("m", "pva"); history.replaceState(null, "", p.toString() ? "?" + p : location.pathname); }
 
   function text() {
     document.querySelector("h1").textContent = S.g === "t10" ? "Against top-10 pass defenses" : "Against the playoff field";
@@ -46,12 +48,12 @@
       row.querySelector("svg").addEventListener("mouseleave", untip);
       box.appendChild(row);
     });
-    $("#fig-hint").textContent = `${R.length} quarterbacks with at least ${S.min} dropbacks against ${GL()}. Records are in games he started.`;
+    $("#fig-hint").textContent = (S.m === "pva" && S.s < 2024 ? "PVA covers 2024 to 2026. " : "") + `${R.length} quarterbacks with at least ${S.min} dropbacks against ${GL()}. ${ML()} per dropback. Records are in games he started.`;
     $("#m-n").textContent = R.length;
   }
 
   function table(id, R, sortKey, sortDir, onSort, withSeason) {
-    const C = [["fdb", "Dropbacks"], ["fe", "EPA/db"], ["fsr", "Success"], ["fa", "ANY/A"], ["fc", "CPOE"], ["fw", "Record"], ["odb", "Dropbacks"], ["oe", "EPA/db"], ["oa", "ANY/A"], ["ow", "Record"], ["gap", "Field minus rest"]];
+    const C = [["fdb", "Dropbacks"], ["fe", `${ML()}/db`], ["fsr", "Success"], ["fa", "ANY/A"], ["fc", "CPOE"], ["fw", "Record"], ["odb", "Dropbacks"], ["oe", `${ML()}/db`], ["oa", "ANY/A"], ["ow", "Record"], ["gap", "Field minus rest"]];
     const v = (r, k) => ({ fdb: r.f.db, fe: r.f.epa, fsr: r.f.sr, fa: r.f.anya, fc: r.f.cpoe, fw: r.fr[0] / Math.max(1, r.fr[0] + r.fr[1]), odb: r.o.db, oe: r.o.epa, oa: r.o.anya, ow: r.orr[0] / Math.max(1, r.orr[0] + r.orr[1]), gap: r.f.epa - r.o.epa, s: r.s }[k]);
     R = R.slice().sort((a, b) => sortDir * ((v(a, sortKey) ?? -99) - (v(b, sortKey) ?? -99)));
     const th = (k, l) => `<th><button type="button" class="comp-link" data-k="${k}">${l}${sortKey === k ? (sortDir < 0 ? " \u2193" : " \u2191") : ""}</button></th>`;
@@ -67,18 +69,28 @@
     table("#board", rows(), S.bs, S.bd, (k) => { if (S.bs === k) S.bd *= -1; else { S.bs = k; S.bd = -1; } board(); }, false);
   }
   function best() {
-    const R = D.rows.map(V).filter((r) => r.f.db >= 150).sort((a, b) => b.f.epa - a.f.epa).slice(0, 25);
-    $("#best-h").textContent = `Best seasons against ${GL()} since 2006`; $("#best-p").textContent = `At least 150 dropbacks against ${GL()} in the season.`;
+    const R = D.rows.map(V).filter((r) => r && r.f.epa != null && r.f.db >= 150).sort((a, b) => b.f.epa - a.f.epa).slice(0, 25);
+    $("#best-h").textContent = `Best seasons against ${GL()} since ${S.m === "pva" ? 2024 : 2006}, by ${ML()}`; $("#best-p").textContent = `At least 150 dropbacks against ${GL()} in the season.`;
     table("#best", R, S.bb, S.bbd, (k) => { if (S.bb === k) S.bbd *= -1; else { S.bb = k; S.bbd = -1; } best(); }, true);
   }
-  function render() { text(); dumb(); board(); setURL(); }
+  function drops() {
+    const P = {};
+    D.rows.forEach((r0) => { const r = V(r0); if (!r || r.f.epa == null || r.o.epa == null || r.s < 2024) return; const k = r.name; const o = (P[k] = P[k] || { name: r.name, team: r.team, fd: 0, fv: 0, od: 0, ov: 0, yrs: [] }); o.fd += r.f.db; o.fv += r.f.epa * r.f.db; o.od += r.o.db; o.ov += r.o.epa * r.o.db; o.yrs.push(r.s); o.team = r.team; });
+    const L = Object.values(P).filter((o) => o.fd >= 250).map((o) => ({ ...o, f: o.fv / o.fd, o: o.ov / o.od, d: o.fv / o.fd - o.ov / o.od })).sort((a, b) => a.d - b.d);
+    const row = (o) => `<tr><td class="left tmn">${o.name}<span class="tm">${o.team}</span></td><td class="left">${o.yrs.sort().join(", ")}</td><td>${o.fd}</td><td>${f3(o.f)}</td><td>${f3(o.o)}</td><td class="heat"><span style="background:${heat(o.d, 0.2)}">${f3(o.d)}</span></td></tr>`;
+    const head = `<thead><tr class="cols"><th class="left">QB</th><th class="left">Seasons</th><th>Dropbacks against them</th><th>${ML()}/db against them</th><th>${ML()}/db against the rest</th><th>Gap</th></tr></thead>`;
+    $("#drops").innerHTML = head + `<tbody>${L.slice(0, 12).map(row).join("")}</tbody>`;
+    $("#holds").innerHTML = head + `<tbody>${L.slice(-6).reverse().map(row).join("")}</tbody>`;
+    $("#drops-h").textContent = `Biggest drops against ${GL()}, 2024\u20132026`;
+  }
+  function render() { text(); dumb(); board(); drops(); setURL(); }
 
   const tog = (id, key, fn) => { const b = $(id); b.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", String(String(S[key]) === x.dataset.v)); x.addEventListener("click", () => { S[key] = isNaN(+x.dataset.v) ? x.dataset.v : +x.dataset.v; b.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); fn(); }); }); };
-  fetch("/data/vs_playoff.json?v=2").then((r) => r.json()).then((d) => {
+  fetch("/data/vs_playoff.json?v=3").then((r) => r.json()).then((d) => {
     D = d;
     const sel = $("#season"); sel.innerHTML = Object.keys(d.fields).sort((a, b) => b - a).map((y) => `<option${+y === S.s ? " selected" : ""}>${y}</option>`).join("");
     sel.addEventListener("change", () => { S.s = +sel.value; render(); });
-    tog("#min", "min", render); tog("#sort", "sort", dumb); tog("#grp", "g", () => { render(); best(); });
+    tog("#min", "min", render); tog("#sort", "sort", dumb); tog("#grp", "g", () => { render(); best(); }); tog("#meas", "m", () => { render(); best(); });
     render(); best();
     let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(dumb, 150); });
   });

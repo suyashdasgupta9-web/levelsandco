@@ -8,7 +8,7 @@
   <title>Quarterbacks against the playoff field | Levels and Concepts</title>
   <meta name="description" content="How every quarterback has played against playoff teams' defenses and against everyone else, this season and every season since 2006.">
   <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=67">
+  <link rel="stylesheet" href="/styles.css?v=68">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -88,12 +88,13 @@
       </div>
       <div>
         <h2>Reading it</h2>
-        <p>EPA per dropback is the expected points a quarterback adds each time he drops back, sacks and scrambles included; regular season only. A quarterback never faces his own team, so one whose team is in the field plays one fewer playoff opponent than he otherwise would. Samples are small: 200 dropbacks is about six games, so read differences under about 0.08 as noise.</p>
+        <p>EPA per dropback is the expected points a quarterback adds each time he drops back, sacks and scrambles included; regular season only. PVA is our passer value added for 2024 to 2026, split the same way; it already adjusts for the defense, so a gap in PVA means he played worse than even a tough opponent explains. A quarterback never faces his own team, so one whose team is in the field plays one fewer playoff opponent than he otherwise would. Samples are small: 200 dropbacks is about six games, so read differences under about 0.08 as noise.</p>
       </div>
     </section>
 
     <section class="wrap na-controls fx-controls">
       <div class="fx-ctl"><span class="fx-lab">Opponents</span><div class="toggle" id="grp" role="group" aria-label="Opponents"><button type="button" data-v="field">Playoff field</button><button type="button" data-v="t10">Top-10 pass defenses</button></div></div>
+      <div class="fx-ctl"><span class="fx-lab">Measure</span><div class="toggle" id="meas" role="group" aria-label="Measure"><button type="button" data-v="epa">EPA</button><button type="button" data-v="pva">PVA (2024&ndash;26)</button></div></div>
       <div class="fx-ctl"><span class="fx-lab">Season</span><label class="zn-pick"><span class="sr">Season</span><select id="season"></select></label></div>
       <div class="fx-ctl"><span class="fx-lab">Minimum dropbacks against them</span><div class="toggle" id="min" role="group" aria-label="Minimum dropbacks"><button type="button" data-v="75">75</button><button type="button" data-v="150">150</button></div></div>
       <div class="fx-ctl"><span class="fx-lab">Sort</span><div class="toggle" id="sort" role="group" aria-label="Sort"><button type="button" data-v="f">Against them</button><button type="button" data-v="gap">Gap to the rest</button></div></div>
@@ -113,6 +114,13 @@
     </section>
 
     <section class="wrap ah-sec">
+      <div class="ah-sech"><h2 id="drops-h">Biggest drops, 2024&ndash;2026</h2><p class="ah-secl">All three seasons pooled, weighted by dropbacks, for quarterbacks with at least 250 dropbacks against the group. With PVA, the gap is what is left after PVA's own adjustment for how good each defense is, so a drop there is not just the schedule.</p></div>
+      <div class="na-scroll"><table class="na-board fx-board" id="drops"></table></div>
+      <h3 class="na-h3 vp-h3">Held up best</h3>
+      <div class="na-scroll"><table class="na-board fx-board" id="holds"></table></div>
+    </section>
+
+    <section class="wrap ah-sec">
       <div class="ah-sech"><h2 id="best-h">Best seasons against the field since 2006</h2><p class="ah-secl" id="best-p">At least 150 dropbacks against playoff teams in the season.</p></div>
       <div class="na-scroll"><table class="na-board fx-board" id="best"></table></div>
     </section>
@@ -128,7 +136,7 @@
   </footer>
 
   <script src="/qbstyle/common.js?v=1"></script>
-  <script src="/vs-playoff/vp.js?v=2"></script>
+  <script src="/vs-playoff/vp.js?v=3"></script>
   <script src="/nav.js?v=1" defer></script>
 </body>
 </html>
