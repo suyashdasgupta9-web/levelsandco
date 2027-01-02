@@ -1242,3 +1242,4 @@ td.po-pva { cursor: help; text-decoration: underline dotted var(--text-3); text-
 .sc-blk:hover, .sc-blk:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 .sc-cs { font-size: 0.84rem; padding-left: 10px; }
 .sc-cs small { display: block; color: var(--text-3); font-size: 0.72rem; }
+.vp-conn { stroke: var(--text-3); stroke-opacity: 0.5; stroke-width: 4; stroke-linecap: round; }
